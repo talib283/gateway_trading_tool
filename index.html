@@ -1,0 +1,2854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gateway Shipping // Sirius Dispatch Terminal v2</title>
+<style>
+.modal-backdrop { position: fixed; inset: 0; background: rgba(5, 7, 10, 0.78); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
+  .modal-backdrop.hidden { display: none; }
+  .modal-card { background: var(--panel); border: 1px solid var(--gold); border-radius: 7px; max-width: 720px; width: 100%; padding: 16px; box-shadow: 0 12px 40px rgba(0,0,0,0.65); }
+  .modal-pre { background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 9px 11px; font-family: Consolas, monospace; font-size: 11.5px; color: var(--text); white-space: pre-wrap; max-height: 170px; overflow-y: auto; margin: 6px 0 10px; }
+  .bm-row { background: var(--panel2); border: 1px solid var(--border); border-radius: 5px; padding: 7px 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; transition: all 0.15s; }
+  .bm-row:hover { background: #1c222e; border-color: var(--gold); }
+  :root {
+    --bg: #0b0d11; --panel: #13171f; --panel2: #191e29; --border: #262e3d;
+    --text: #ced5e0; --muted: #7f8798; --gold: #bba672; --gold-bright: #ebd292;
+    --crimson: #8b2332; --crimson-bright: #b83346;
+    --green: #43996c; --green-bright: #5ce09a; --amber: #d49b42;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; font-size: 13px; line-height: 1.4; }
+  header { background: var(--panel); border-bottom: 2px solid var(--crimson); padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand h1 { margin: 0; font-size: 18px; letter-spacing: 1.8px; color: #edf1f7; text-transform: uppercase; }
+  .brand span { font-size: 11.5px; color: var(--gold); }
+  .container { max-width: 1560px; margin: 0 auto; padding: 14px 18px; }
+  .dropzone { border: 2px dashed var(--border); background: var(--panel); border-radius: 6px; padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .dropzone.dragover { border-color: var(--gold); background: #1a1f2b; }
+  .btn { background: var(--crimson); color: #fff; border: 1px solid var(--crimson-bright); padding: 6px 13px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 12px; }
+  .btn:hover { background: var(--crimson-bright); }
+  .btn-secondary { background: var(--panel2); border: 1px solid var(--border); color: var(--text); }
+  .btn-secondary:hover { border-color: var(--gold); color: #fff; }
+  .btn-sm { padding: 3px 8px; font-size: 11px; }
+
+  .nav-bar { background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--gold); border-radius: 6px; padding: 10px 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; margin-bottom: 12px; align-items: end; }
+  .drawer { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 12px 14px; margin-bottom: 12px; }
+  .rep-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; max-height: 260px; overflow-y: auto; margin-top: 8px; }
+  .rep-item { display: flex; justify-content: space-between; align-items: center; background: var(--panel2); border: 1px solid var(--border); padding: 4px 8px; border-radius: 4px; font-size: 11.5px; gap: 6px; }
+  .rep-item input { width: 62px; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 2px 5px; border-radius: 3px; font-family: Consolas, monospace; text-align: right; }
+  .rep-hostile { border-left: 3px solid #d94c5c; }
+  .rep-friendly { border-left: 3px solid #43996c; }
+
+  .pref-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-top: 10px; }
+  .pref-box { background: var(--panel2); border: 1px solid var(--border); border-radius: 5px; padding: 10px; }
+  .pref-results { max-height: 120px; overflow-y: auto; margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
+  .pref-cand { background: #10141c; border: 1px solid var(--border); color: var(--muted); padding: 2px 7px; border-radius: 3px; font-size: 11px; cursor: pointer; }
+  .pref-cand:hover { color: #fff; border-color: var(--gold); }
+  .pref-pinned { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; min-height: 24px; }
+  .pin-pill { display: inline-flex; align-items: center; gap: 5px; background: #2c2413; border: 1px solid var(--gold); color: var(--gold-bright); padding: 2px 7px; border-radius: 3px; font-size: 11px; font-weight: 600; }
+  .pin-pill button { background: none; border: none; color: #ff94a4; cursor: pointer; font-weight: 700; padding: 0 2px; font-size: 12px; }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  .tab { background: var(--panel); border: 1px solid var(--border); color: var(--muted); padding: 7px 14px; border-radius: 4px; cursor: pointer; font-weight: 600; }
+  .tab.active { background: var(--panel2); border-color: var(--gold); color: var(--gold); }
+  .tab-desc { color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+
+  .filters { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 11px 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 12px; align-items: end; }
+  .field label { display: block; font-size: 10.5px; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; font-weight: 700; letter-spacing: 0.4px; }
+  .field input, .field select { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 6px 8px; border-radius: 4px; font-size: 12.5px; }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--gold); }
+
+  .pill-bar { grid-column: 1 / -1; background: var(--panel2); border: 1px solid var(--border); padding: 6px 10px; border-radius: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+  .pill-bar span.title { font-size: 10.5px; text-transform: uppercase; color: var(--gold); font-weight: 700; min-width: 105px; }
+  .rpill { background: #10131a; border: 1px solid var(--border); color: var(--muted); padding: 2px 8px; border-radius: 3px; font-size: 11px; font-weight: 600; cursor: pointer; user-select: none; }
+  .rpill:hover { color: #fff; border-color: #444f63; }
+  .rpill.active { background: var(--crimson); border-color: var(--crimson-bright); color: #fff; }
+  .rpill.all-pill { background: #232836; color: var(--gold); }
+  .rpill.all-pill.active { background: var(--gold); color: #111; border-color: #e0cfa4; }
+
+  .check-inline { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; grid-column: 1 / -1; padding-top: 2px; }
+  .check-field { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px; color: var(--text); }
+  .check-field input { width: auto; margin: 0; }
+
+  .stats-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px; color: var(--muted); }
+  .table-wrap { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; text-align: left; }
+  th { background: var(--panel2); color: var(--gold); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.5px; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td { padding: 8px 10px; border-bottom: 1px solid #1a1f29; vertical-align: middle; }
+  tr:hover td { background: #171c26; }
+  .num { font-family: Consolas, monospace; text-align: right; white-space: nowrap; }
+  .profit { color: var(--green-bright); font-weight: 700; }
+  .sub { display: block; font-size: 11px; color: var(--muted); }
+
+  .tag { display: inline-block; padding: 1px 5px; font-size: 10px; border-radius: 3px; background: #232834; color: var(--text); margin-right: 3px; font-weight: 600; }
+  .tag-vol { background: #1a2738; color: #8ec3f8; border: 1px solid #2d4566; }
+  .tag-grid { background: #172433; color: #9ecbff; border: 1px solid #2e4866; font-family: Consolas, monospace; }
+  .tag-illegal { background: #361319; color: #ff8093; border: 1px solid #6b222e; }
+  .tag-tech { background: #1f2338; color: #b1b8ff; border: 1px solid #3c4270; }
+  .tag-rep { background: #2e2412; color: var(--amber); border: 1px solid #59431d; }
+  .tag-gate { background: #12291e; color: #7be0ab; border: 1px solid #24573e; }
+  .tag-hole { background: #2b2112; color: #f0b85b; border: 1px solid #63481a; }
+  .tag-unstable { background: #361319; color: #ff8093; border: 1px solid #6b222e; }
+  .tag-star { background: #2e2411; color: var(--gold-bright); border: 1px solid var(--gold); }
+
+  .path-row td { background: #0f131a !important; padding: 8px 14px; border-bottom: 1px solid var(--border); font-size: 12px; }
+  .hop-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 3px; background: var(--panel2); border: 1px solid var(--border); margin: 2px 3px 2px 0; font-size: 11px; }
+  .chain-box { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 12px 14px; margin-bottom: 12px; }
+  .chain-leg { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; background: var(--panel2); border: 1px solid var(--border); padding: 8px 12px; border-radius: 4px; margin-bottom: 6px; gap: 8px; }
+  .hidden { display: none; }
+  .empty-state { text-align: center; padding: 32px 20px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Gateway Shipping // Sirius Dispatch Terminal</h1>
+    <span>Discovery Jump-Graph, Trade Lane Chain, Nav Grid &amp; Loop Analyzer</span>
+  </div>
+  <div style="display:flex; gap:10px; align-items:center;">
+    <div id="summaryText" style="color: var(--muted); font-size: 12px;">Checking local cache...</div>
+	<button class="btn btn-secondary btn-sm" onclick="exportUserData()" title="Download a backup file with all your bookmarks, priorities & settings">Backup Data</button>
+    <button class="btn btn-secondary btn-sm" onclick="document.getElementById('importBackupInput').click()" title="Restore bookmarks & settings from a backup file">Restore Data</button>
+    <input type="file" id="importBackupInput" accept=".json" style="display:none;" onchange="importUserData(this.files[0])">
+    <button class="btn btn-secondary btn-sm" id="btnClearCache" style="display:none;" onclick="clearSavedData()">Clear Cache</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="dropzone" id="dropzone">
+    <div>
+      <strong style="color:#edf1f7;">Load Discovery Trade Bundle (<code>discovery_data.json</code>)</strong>
+      <div style="color:var(--muted); font-size:11.5px; margin-top:2px;">
+        Generated by <code>extract_discovery_data.ps1</code>. Auto-cached in browser memory.
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <input type="file" id="fileInput" accept=".json" style="display:none;">
+      <button class="btn" onclick="document.getElementById('fileInput').click()">Select discovery_data.json</button>
+    </div>
+  </div>
+
+  <!-- GLOBAL NAVIGATION / SHIP / REP SETTINGS -->
+  <div class="nav-bar">
+    <div class="field">
+      <label>Ship Jump Capability</label>
+      <select id="g-jump-mode">
+        <option value="transport">Transport / Train (Jump Gates Only)</option>
+        <option value="freighter" selected>Freighter (Gates + Jump Holes)</option>
+        <option value="all">All Connections (incl. Unstable Holes)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Ship Preset (Optional)</label>
+      <select id="g-ship-preset"><option value="">-- Custom Hold Size --</option></select>
+    </div>
+    <div class="field">
+      <label>Cargo Hold Size</label>
+      <input type="number" id="g-cargo" value="4000" min="1">
+    </div>
+	<div class="field">
+      <label>Cruise Speed (m/s)</label>
+      <input type="number" id="g-cruise-speed" value="350" min="100" max="2000" step="10">
+    </div>
+    <div class="field">
+      <label>My ID / Faction Rep Sheet</label>
+      <select id="g-rep-profile">
+        <option value="__ALL__">-- Ignore Rep (Show All Bases) --</option>
+        <option value="__NEUTRAL__">-- Neutral Freelancer (0.00 All) --</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Min Docking Rep</label>
+      <select id="g-min-dock-rep">
+        <option value="-0.59" selected>Non-Hostile (&ge; -0.59)</option>
+        <option value="0.00">Neutral+ (&ge; 0.00)</option>
+        <option value="0.60">Friendly Only (&ge; +0.60)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Exclude Regions / Systems (e.g. Ga, Omega-5)</label>
+      <input type="text" id="g-block-regions" placeholder="e.g. Ga">
+    </div>
+	<div class="field">
+      <label>Exclude Commodities (e.g. Water, Basic Alloy)</label>
+      <input type="text" id="g-block-goods" placeholder="e.g. Water, Basic Alloy">
+    </div>
+    <div class="check-inline">
+      <label class="check-field"><input type="checkbox" id="cat-standard" checked> Standard Freight</label>
+      <label class="check-field"><input type="checkbox" id="cat-tech"> PoB / Shipyard Tech</label>
+      <label class="check-field"><input type="checkbox" id="cat-contraband"> Contraband / Hot</label>
+      <label class="check-field"><input type="checkbox" id="cat-special"> Passengers / Pods / Special</label>
+      <label class="check-field" style="color:var(--amber);"><input type="checkbox" id="g-avoid-hostile-gates"> Avoid Hostile Gates</label>
+      <label class="check-field" style="color:var(--amber);"><input type="checkbox" id="g-hide-nonmbase" checked> Verified Bases Only</label>
+	  <label class="check-field" style="color:var(--green-bright);"><input type="checkbox" id="g-fast-dock"> Fast Dock / Skip Cutscenes</label>
+      <div style="margin-left:auto; display:flex; gap:6px;">
+	  <button class="btn btn-secondary btn-sm" id="btn-jump-rules">Blocked Jumps (0)</button>
+	  <button class="btn btn-secondary btn-sm" id="btn-bookmarks">★ Bookmarks (0)</button>
+        <button class="btn btn-secondary btn-sm" id="btn-pref-drawer">★ Lore &amp; Trade Priorities</button>
+        <button class="btn btn-secondary btn-sm" id="btn-rep-sheet">Inspect / Edit Rep Sheet</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- COLLAPSIBLE UNSTABLE / BLOCKED JUMP LINKS -->
+  <div id="jmp-drawer" class="drawer hidden">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+      <div>
+        <strong style="color:var(--gold-bright);">CUSTOM UNSTABLE / BLOCKED JUMP LINKS</strong>
+        <span style="color:var(--muted); font-size:11.5px; margin-left:8px;">Mark specific Jump Holes/Gates (e.g. Omicron Alpha ↔ Omicron Theta) so routes won't use them.</span>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="clearJumpRules()">Clear All Rules</button>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:end; margin-top:10px; background:var(--panel2); padding:9px; border-radius:5px; border:1px solid var(--border);">
+      <div class="field" style="min-width:190px; flex:1;">
+        <label>From System</label>
+        <select id="jmp-sys-a"></select>
+      </div>
+      <div class="field" style="min-width:210px; flex:1;">
+        <label>Connected Jump To</label>
+        <select id="jmp-sys-b"></select>
+      </div>
+      <div class="field" style="min-width:210px;">
+        <label>Rule Type</label>
+        <select id="jmp-rule-type">
+          <option value="unstable" selected>Mark Unstable (Skip Transport/Freighter)</option>
+          <option value="block">Block in All Modes</option>
+        </select>
+      </div>
+      <label class="check-field" style="padding-bottom:6px;"><input type="checkbox" id="jmp-both-ways" checked> Both Ways (A ↔ B)</label>
+      <button class="btn" onclick="addJumpRuleFromUI()">+ Add Rule</button>
+    </div>
+    <div id="jmp-rules-list" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;"></div>
+  </div>
+  
+  <!-- COLLAPSIBLE SAVED DISPATCH BOARD (BOOKMARKS) -->
+  <div id="bm-drawer" class="drawer hidden">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+      <div>
+        <strong style="color:var(--gold-bright);">★ SAVED DISPATCH BOARD (BOOKMARKS)</strong>
+        <span style="color:var(--muted); font-size:11.5px; margin-left:8px;">Profits &amp; times update live for your current ship hold &amp; cruise speed.</span>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <input type="text" id="bm-filter" placeholder="Filter bookmarks..." style="background:var(--bg); border:1px solid var(--border); color:var(--text); padding:4px 8px; border-radius:4px; font-size:12px;">
+        <button class="btn btn-secondary btn-sm" onclick="clearAllBookmarks()">Clear All</button>
+      </div>
+    </div>
+    <div id="bm-list" style="margin-top:10px; display:flex; flex-direction:column; gap:6px; max-height:500px; overflow-y:auto;"></div>
+  </div>
+
+  <!-- COLLAPSIBLE LORE & TRADE PRIORITIES DRAWER -->
+  <div id="pref-drawer" class="drawer hidden">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+      <div>
+        <strong style="color:var(--gold-bright);">★ LORE &amp; TRADE PRIORITIES (OPTIONAL)</strong>
+        <span style="color:var(--muted); font-size:11.5px; margin-left:8px;">Pin affiliations (e.g. IMG, ALG, BMM) or commodities (e.g. Niobium) to boost or filter routes.</span>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <select id="pref-mode" style="background:var(--bg); border:1px solid var(--border); color:var(--text); padding:4px 8px; border-radius:4px; font-size:12px;">
+          <option value="boost">Boost ★ Matches to Top (Keep All)</option>
+          <option value="strict_any">Strict: At Least One End ★</option>
+          <option value="strict_both">Strict: Both Ends ★</option>
+        </select>
+        <button class="btn btn-secondary btn-sm" onclick="clearPreferences()">Clear Priorities</button>
+      </div>
+    </div>
+
+    <div class="pref-cols">
+      <div class="pref-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <label style="font-size:10.5px; text-transform:uppercase; color:var(--gold); font-weight:700;">Preferred Factions / Affiliations</label>
+          <label class="check-field" style="font-size:11px;"><input type="checkbox" id="pref-fac-enabled" checked> Active</label>
+        </div>
+        <input type="text" id="pref-fac-search" placeholder="Search faction or initials (e.g. IMG, ALG, BMM)..." style="width:100%; margin-top:4px; background:var(--bg); border:1px solid var(--border); color:var(--text); padding:5px 8px; border-radius:4px; font-size:12px;">
+        <div id="pref-fac-results" class="pref-results"></div>
+        <div id="pref-fac-pinned" class="pref-pinned"></div>
+      </div>
+
+      <div class="pref-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;">
+          <label style="font-size:10.5px; text-transform:uppercase; color:var(--gold); font-weight:700;">Preferred Commodities</label>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <select id="pref-good-scope" style="background:var(--bg); border:1px solid var(--border); color:var(--text); padding:2px 5px; border-radius:3px; font-size:11px;">
+              <option value="weighted" selected>Boost Core (★★) over Secondary (★)</option>
+              <option value="core_only">Core (★★) Only</option>
+              <option value="equal">Treat All Equally</option>
+            </select>
+            <label class="check-field" style="font-size:11px;"><input type="checkbox" id="pref-good-enabled" checked> Active</label>
+          </div>
+        </div>
+        <input type="text" id="pref-good-search" placeholder="Search commodity (e.g. Niobium, Engine Components)..." style="width:100%; margin-top:4px; background:var(--bg); border:1px solid var(--border); color:var(--text); padding:5px 8px; border-radius:4px; font-size:12px;">
+        <div id="pref-good-results" class="pref-results"></div>
+        <div id="pref-good-pinned" class="pref-pinned"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COLLAPSIBLE REP SHEET INSPECTOR / EDITOR -->
+  <div id="rep-drawer" class="drawer hidden">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+      <div>
+        <strong style="color:var(--gold);">ACTIVE REPUTATION SHEET</strong>
+        <span style="color:var(--muted); font-size:11.5px; margin-left:8px;">Bases below your Min Docking Rep are hidden. Edit any number below to simulate bribes or custom ID tweaks.</span>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <input type="text" id="rep-filter" placeholder="Filter faction..." style="background:var(--bg); border:1px solid var(--border); color:var(--text); padding:4px 8px; border-radius:4px; font-size:12px;">
+        <button class="btn btn-secondary btn-sm" onclick="resetActiveReps()">Reset to Preset</button>
+      </div>
+    </div>
+    <div id="rep-grid" class="rep-grid"></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="routes">1-Way Routes</button>
+    <button class="tab" data-tab="loops">2-Way Loops (A ↔ B)</button>
+    <button class="tab" data-tab="circular">Circular Loop Finder (3-4 Legs)</button>
+    <button class="tab" data-tab="builder">Manual Multi-Leg Builder</button>
+    <button class="tab" data-tab="lookup">Commodity / Base / System Lookup</button>
+  </div>
+
+  <!-- TAB 1: 1-WAY ROUTES -->
+  <div id="tab-routes" class="tab-panel">
+    <div class="tab-desc">Single hauls routed over allowed Jump Gates / Jump Holes and dockable bases. Click <strong>Path</strong> to see exact Jump Hole grid squares, per-hop times &amp; totals.</div>
+    <div class="filters">
+      <div class="pill-bar">
+        <span class="title">Origin Region:</span>
+        <div class="rpill all-pill active" data-group="r-orig" data-val="ALL">All</div>
+        <div class="rpill" data-group="r-orig" data-val="Br">Bretonia (Br)</div>
+        <div class="rpill" data-group="r-orig" data-val="Li">Liberty (Li)</div>
+        <div class="rpill" data-group="r-orig" data-val="Rh">Rheinland (Rh)</div>
+        <div class="rpill" data-group="r-orig" data-val="Ku">Kusari (Ku)</div>
+        <div class="rpill" data-group="r-orig" data-val="Ga">Gallia (Ga)</div>
+        <div class="rpill" data-group="r-orig" data-val="Bw">Borderworlds (Bw)</div>
+        <div class="rpill" data-group="r-orig" data-val="Iw">Independent (Iw)</div>
+        <div class="rpill" data-group="r-orig" data-val="Ew">Edge Worlds (Ew)</div>
+        <div class="rpill" data-group="r-orig" data-val="Other">Other</div>
+      </div>
+      <div class="pill-bar">
+        <span class="title">Dest Region:</span>
+        <div class="rpill all-pill active" data-group="r-dest" data-val="ALL">All</div>
+        <div class="rpill" data-group="r-dest" data-val="Br">Bretonia (Br)</div>
+        <div class="rpill" data-group="r-dest" data-val="Li">Liberty (Li)</div>
+        <div class="rpill" data-group="r-dest" data-val="Rh">Rheinland (Rh)</div>
+        <div class="rpill" data-group="r-dest" data-val="Ku">Kusari (Ku)</div>
+        <div class="rpill" data-group="r-dest" data-val="Ga">Gallia (Ga)</div>
+        <div class="rpill" data-group="r-dest" data-val="Bw">Borderworlds (Bw)</div>
+        <div class="rpill" data-group="r-dest" data-val="Iw">Independent (Iw)</div>
+        <div class="rpill" data-group="r-dest" data-val="Ew">Edge Worlds (Ew)</div>
+        <div class="rpill" data-group="r-dest" data-val="Other">Other</div>
+      </div>
+      <div class="field"><label>Origin Base / System</label><input type="text" id="r-orig-q" placeholder="e.g. Kensington, New London"></div>
+      <div class="field"><label>Dest Base / System</label><input type="text" id="r-dest-q" placeholder="e.g. Los Angeles, Dortmund"></div>
+      <div class="field"><label>Commodity Filter</label><input type="text" id="r-comm-q" placeholder="e.g. H-Fuel, Gold, Niobium"></div>
+      <div class="field"><label>Max Jumps</label><input type="number" id="r-max-jumps" value="12" min="0" max="50"></div>
+      <div class="field">
+        <label>Sort By</label>
+        <select id="r-sort">
+          <option value="crMin">Est. Credits / Hour &amp; Min</option>
+          <option value="crJump">Profit / Jump</option>
+          <option value="total">Total Hold Profit</option>
+          <option value="space">Profit / m³</option>
+          <option value="jumps">Fewest Jumps</option>
+        </select>
+      </div>
+    </div>
+    <div class="stats-bar">
+      <span id="r-count">Load discovery_data.json to begin.</span>
+      <span>Showing top 120 reachable routes</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Commodity</th>
+            <th>Buy At (Origin)</th>
+            <th>Sell At (Dest)</th>
+            <th class="num">Buy → Sell</th>
+            <th class="num">Hold Profit</th>
+            <th class="num">Jumps / Time</th>
+            <th class="num">Est. cr/Hr &amp; Min</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="r-tbody"><tr><td colspan="8" class="empty-state">Waiting for data...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 2: 2-WAY LOOPS -->
+  <div id="tab-loops" class="tab-panel hidden">
+    <div class="tab-desc">Round-trip loops (A → B → A) hauling profitable cargo in both directions across dockable stations.</div>
+    <div class="filters">
+      <div class="pill-bar">
+        <span class="title">Base A Regions:</span>
+        <div class="rpill all-pill active" data-group="l-orig" data-val="ALL">All</div>
+        <div class="rpill" data-group="l-orig" data-val="Br">Br</div>
+        <div class="rpill" data-group="l-orig" data-val="Li">Li</div>
+        <div class="rpill" data-group="l-orig" data-val="Rh">Rh</div>
+        <div class="rpill" data-group="l-orig" data-val="Ku">Ku</div>
+        <div class="rpill" data-group="l-orig" data-val="Ga">Ga</div>
+        <div class="rpill" data-group="l-orig" data-val="Bw">Bw</div>
+        <div class="rpill" data-group="l-orig" data-val="Iw">Iw</div>
+        <div class="rpill" data-group="l-orig" data-val="Ew">Ew</div>
+        <div class="rpill" data-group="l-orig" data-val="Other">Other</div>
+      </div>
+      <div class="pill-bar">
+        <span class="title">Base B Regions:</span>
+        <div class="rpill all-pill active" data-group="l-dest" data-val="ALL">All</div>
+        <div class="rpill" data-group="l-dest" data-val="Br">Br</div>
+        <div class="rpill" data-group="l-dest" data-val="Li">Li</div>
+        <div class="rpill" data-group="l-dest" data-val="Rh">Rh</div>
+        <div class="rpill" data-group="l-dest" data-val="Ku">Ku</div>
+        <div class="rpill" data-group="l-dest" data-val="Ga">Ga</div>
+        <div class="rpill" data-group="l-dest" data-val="Bw">Bw</div>
+        <div class="rpill" data-group="l-dest" data-val="Iw">Iw</div>
+        <div class="rpill" data-group="l-dest" data-val="Ew">Ew</div>
+        <div class="rpill" data-group="l-dest" data-val="Other">Other</div>
+      </div>
+      <div class="field"><label>Base A Filter</label><input type="text" id="l-orig-q" placeholder="Base or system..."></div>
+      <div class="field"><label>Base B Filter</label><input type="text" id="l-dest-q" placeholder="Base or system..."></div>
+      <div class="field"><label>Max Jumps (One Way)</label><input type="number" id="l-max-jumps" value="8" min="0" max="40"></div>
+      <div class="field">
+        <label>Sort By</label>
+        <select id="l-sort">
+          <option value="crMin">Est. Credits / Hour &amp; Min</option>
+          <option value="crJump">Profit / Jump</option>
+          <option value="total">Combined Loop Profit</option>
+          <option value="jumps">Shortest Round-Trip</option>
+        </select>
+      </div>
+    </div>
+    <div class="stats-bar">
+      <span id="l-count">Calculating loops...</span>
+      <span>Showing top 100 round-trip loops</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Base A ↔ Base B</th>
+            <th>Outbound (A → B)</th>
+            <th>Return (B → A)</th>
+            <th class="num">Loop Profit</th>
+            <th class="num">Total Jumps / Time</th>
+            <th class="num">Est. cr/Hr &amp; Min</th>
+            <th>Path</th>
+          </tr>
+        </thead>
+        <tbody id="l-tbody"><tr><td colspan="7" class="empty-state">Waiting for data...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 3: CIRCULAR ROUTE FINDER -->
+  <div id="tab-circular" class="tab-panel hidden">
+    <div class="tab-desc">Automatically finds profitable 3-leg or 4-leg closed circular loops (e.g. A → B → C → A) across bases you can dock at.</div>
+    <div class="filters">
+      <div class="field" style="grid-column: span 2;">
+        <label>Start / Home Base (or leave "Any in Region")</label>
+        <input type="text" id="c-base-search" placeholder="Filter start base (e.g. New London, Kensington)...">
+        <select id="c-start-base" style="margin-top:4px;"></select>
+      </div>
+      <div class="field">
+        <label>Start Region (if Any Base)</label>
+        <select id="c-region">
+          <option value="ALL">Any Region</option>
+          <option value="Br" selected>Bretonia (Br)</option>
+          <option value="Li">Liberty (Li)</option>
+          <option value="Rh">Rheinland (Rh)</option>
+          <option value="Ku">Kusari (Ku)</option>
+          <option value="Ga">Gallia (Ga)</option>
+          <option value="Bw">Borderworlds (Bw)</option>
+          <option value="Iw">Independent (Iw)</option>
+          <option value="Ew">Edge Worlds (Ew)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Loop Size</label>
+        <select id="c-legs">
+          <option value="3" selected>3-Leg Triangle (A→B→C→A)</option>
+          <option value="4">4-Leg Circuit (A→B→C→D→A)</option>
+        </select>
+      </div>
+      <div class="field"><label>Max Jumps Per Leg</label><input type="number" id="c-max-leg-jumps" value="5" min="1" max="15"></div>
+      <div class="field">
+        <label>Sort By</label>
+        <select id="c-sort">
+          <option value="crMin">Est. Credits / Hour &amp; Min</option>
+          <option value="crJump">Profit / Total Jump</option>
+          <option value="total">Total Circular Profit</option>
+        </select>
+      </div>
+      <div class="field"><button class="btn" id="c-run" style="width:100%;">Find Circular Loops</button></div>
+    </div>
+    <div class="stats-bar">
+      <span id="c-count">Click "Find Circular Loops" to search.</span>
+      <span>Showing top 40 closed circuits</span>
+    </div>
+    <div id="c-results"></div>
+  </div>
+
+  <!-- TAB 4: MULTI-LEG BUILDER -->
+  <div id="tab-builder" class="tab-panel hidden">
+    <div class="tab-desc">Build custom multi-stop routes leg by leg, with real jump counts and an option to see legs that head back toward your starting base.</div>
+    <div class="filters">
+      <div class="field" style="grid-column: span 2;">
+        <label>Starting Base</label>
+        <input type="text" id="b-search" placeholder="Type to filter list (does not reset chain)...">
+        <select id="b-start-select" style="margin-top:4px;"></select>
+      </div>
+      <div class="field" style="display:flex; gap:6px;">
+        <button class="btn" id="b-set-start" style="flex:1;">Start Here</button>
+        <button class="btn btn-secondary" id="b-undo">Undo Leg</button>
+        <button class="btn btn-secondary" id="b-reset">Clear</button>
+      </div>
+      <div class="field"><label>Max Jumps This Leg</label><input type="number" id="b-max-jumps" value="8" min="0" max="40"></div>
+      <div class="field">
+        <label>Sort Next Legs By</label>
+        <select id="b-sort">
+          <option value="crMin">Est. cr / Hr &amp; Min</option>
+          <option value="crJump">Profit / Jump</option>
+          <option value="total">Leg Profit</option>
+          <option value="home">Closest to Home Base</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="chain-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong style="color:var(--gold);">ACTIVE ROUTE CHAIN</strong>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span id="b-totals" class="profit" style="font-family:Consolas, monospace;">0 cr total</span>
+          <button class="btn btn-secondary btn-sm" onclick="copyBuilderDiscord(this)">Copy Discord</button>
+		  <button class="btn btn-sm" onclick="bookmarkBuilder(this)">☆ Save Route</button>
+        </div>
+      </div>
+      <div id="b-chain-list" style="color:var(--muted);">Pick a starting base above and click "Start Here", or click "Chain" on any route.</div>
+    </div>
+
+    <div class="stats-bar"><span id="b-next-title">Available Outgoing Legs</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Commodity</th>
+            <th>Destination</th>
+            <th class="num">Buy → Sell</th>
+            <th class="num">Leg Profit</th>
+            <th class="num">Jumps / Time</th>
+            <th class="num">Home Dist</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="b-next-tbody"><tr><td colspan="7" class="empty-state">Choose a starting base.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 5: LOOKUP -->
+  <div id="tab-lookup" class="tab-panel hidden">
+    <div class="tab-desc">Inspect any commodity's market, any station's buy/sell board (including docking status), or any system's gates, jump holes &amp; grid squares.</div>
+    <div class="filters">
+      <div class="field">
+        <label>Lookup Mode</label>
+        <select id="k-mode">
+          <option value="comm">By Commodity</option>
+          <option value="base">By Base (Market Board)</option>
+          <option value="sys">By System (Gates, Holes &amp; Bases)</option>
+        </select>
+      </div>
+      <div class="field" style="grid-column: span 2;">
+        <label>Search &amp; Select</label>
+        <input type="text" id="k-filter" placeholder="Type name or system...">
+        <select id="k-select" style="margin-top:4px;"></select>
+      </div>
+    </div>
+    <div id="k-status-banner" style="margin-bottom:8px; font-size:12px;"></div>
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap:14px;">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th id="k-left-head">Sold Here</th><th class="num" id="k-left-mid">Price</th><th id="k-left-right">Notes</th></tr></thead>
+          <tbody id="k-left-tbody"></tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th id="k-right-head">Bought Here</th><th class="num" id="k-right-mid">Price</th><th id="k-right-right">Notes</th></tr></thead>
+          <tbody id="k-right-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="bm-inspect-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeBookmarkInspectModal()">
+  <div class="modal-card" style="max-width:960px; max-height:90vh; display:flex; flex-direction:column;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <input type="text" id="bmi-title-input" style="background:var(--bg); border:1px solid var(--border); color:var(--gold-bright); font-weight:700; font-size:14px; padding:3px 8px; border-radius:3px; min-width:320px;" title="Click to rename bookmark">
+        <span id="bmi-badge" class="tag tag-gate hidden">CLOSED LOOP</span>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-secondary btn-sm" id="bmi-builder-btn">Load in Builder</button>
+        <button class="btn btn-sm" id="bmi-discord-btn">Discord</button>
+        <button class="btn btn-secondary btn-sm" onclick="closeBookmarkInspectModal()">Close (Esc)</button>
+      </div>
+    </div>
+	<div style="margin-bottom:8px;">
+      <input type="text" id="bmi-note-input" placeholder="Optional dispatch note (included in Discord export)..." style="width:100%; background:var(--bg); border:1px solid var(--border); color:var(--text); padding:4px 8px; border-radius:3px; font-size:12px;">
+    </div>
+    <div id="bmi-header-card" style="background:var(--panel2); border:1px solid var(--border); border-radius:5px; padding:10px; margin-bottom:10px; font-family:Consolas,monospace;"></div>
+    <div id="bmi-legs-list" style="overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:8px;"></div>
+  </div>
+</div>
+
+<div id="discord-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeDiscordModal()">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong style="color:var(--gold-bright); font-size:14px;">COPY ROUTE TO DISCORD</strong>
+      <button class="btn btn-secondary btn-sm" onclick="closeDiscordModal()">Cancel (Esc)</button>
+    </div>
+
+    <div class="field" style="margin-bottom:10px;">
+      <label>Optional Note (Included if filled)</label>
+      <input type="text" id="dm-note" placeholder="e.g. Safe for trains, watch for pirates in Dublin...">
+    </div>
+
+    <div style="background:var(--panel2); border:1px solid var(--border); border-radius:5px; padding:10px; margin-bottom:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="color:var(--gold);">1. Clean / Compact (Best for stacking in Discord)</strong>
+        <button class="btn btn-sm" onclick="confirmDiscordCopy('compact')">Copy Clean Format</button>
+      </div>
+      <pre id="dm-prev-compact" class="modal-pre"></pre>
+    </div>
+
+    <div style="background:var(--panel2); border:1px solid var(--border); border-radius:5px; padding:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="color:var(--gold);">2. Full Detailed Dispatch (With full jump paths &amp; factions)</strong>
+        <button class="btn btn-secondary btn-sm" onclick="confirmDiscordCopy('full')">Copy Full Format</button>
+      </div>
+      <pre id="dm-prev-full" class="modal-pre"></pre>
+    </div>
+  </div>
+</div>
+
+<script>
+const DB_NAME = 'GatewayTradeDB_v2';
+const DB_VER = 1;
+const PREFS_KEY = 'GatewayPrefs_v1';
+
+function openDB() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(DB_NAME, DB_VER);
+    r.onupgradeneeded = e => { if (!e.target.result.objectStoreNames.contains('data')) e.target.result.createObjectStore('data'); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function saveBundle(jsonStr) {
+  const db = await openDB();
+  db.transaction('data', 'readwrite').objectStore('data').put(jsonStr, 'bundle');
+}
+async function loadSavedBundle() {
+  try {
+    const db = await openDB();
+    const r = db.transaction('data', 'readonly').objectStore('data').get('bundle');
+    r.onsuccess = () => {
+      if (r.result) initFromData(JSON.parse(r.result));
+      else document.getElementById('summaryText').textContent = 'Drop discovery_data.json above to start.';
+    };
+  } catch (e) { console.error(e); }
+}
+function exportUserData() {
+  savePrefs();
+  saveBookmarks();
+  saveJumpRules();
+
+  const backup = {
+    app: 'GatewayDispatchTerminal',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    prefs: JSON.parse(localStorage.getItem(PREFS_KEY) || '{}'),
+    bookmarks: JSON.parse(localStorage.getItem(BM_KEY) || '[]'),
+    jumpRules: JSON.parse(localStorage.getItem(JMP_RULES_KEY) || '{}'),
+    customReps: state.activeReps ? Object.fromEntries(state.activeReps) : null
+  };
+
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const dStr = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `gateway_dispatch_backup_${dStr}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function importUserData(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data || typeof data !== 'object') throw new Error('Invalid backup file');
+
+      if (data.prefs && typeof data.prefs === 'object') {
+        localStorage.setItem(PREFS_KEY, JSON.stringify(data.prefs));
+      }
+      if (Array.isArray(data.bookmarks)) {
+        localStorage.setItem(BM_KEY, JSON.stringify(data.bookmarks));
+      }
+      if (data.jumpRules && typeof data.jumpRules === 'object') {
+        localStorage.setItem(JMP_RULES_KEY, JSON.stringify(data.jumpRules));
+      }
+
+      loadPrefs();
+      loadBookmarks();
+      loadJumpRules();
+
+      if (data.customReps && typeof data.customReps === 'object') {
+        state.activeReps = new Map(Object.entries(data.customReps));
+      } else {
+        applyRepPreset();
+      }
+
+      rebuildGraph();
+      renderPrefDrawer();
+      renderRepDrawer();
+      renderJumpRulesList();
+      renderAll();
+
+      alert(`Backup restored successfully!\nLoaded ${state.bookmarks.length} bookmarks and all saved preferences.`);
+    } catch (err) {
+      alert('Failed to import backup: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  const inp = document.getElementById('importBackupInput');
+  if (inp) inp.value = '';
+}
+async function clearSavedData() {
+  if (!confirm('Clear cached discovery_data.json and saved preferences?')) return;
+  localStorage.removeItem(PREFS_KEY);
+  const db = await openDB();
+  db.transaction('data', 'readwrite').objectStore('data').clear();
+  location.reload();
+}
+
+const state = {
+  raw: null,
+  cruiseKmS: 0.30,
+  intraCache: new Map(),
+  sysPathCache: new Map(),
+  sysList: [],
+  sysIdx: new Map(),
+  bases: new Map(),
+  baseList: [],
+  goods: new Map(),
+  factions: new Map(),
+  factionSearch: new Map(),
+  factionReps: new Map(),
+  activeReps: null,
+  prefFactions: new Set(),
+  prefGoods: new Set(),
+  coreGoods: new Set(),
+  blockedGoodTerms: [],
+  marketsByBase: new Map(),
+  marketsByGood: new Map(),
+  routes: [],
+  apsp: null,
+  origRegions: new Set(['ALL']),
+  destRegions: new Set(['ALL']),
+  loopOrigRegions: new Set(['ALL']),
+  loopDestRegions: new Set(['ALL']),
+  chain: [],
+  chainCurBase: null,
+  chainStartBase: null
+};
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function arr(x) { return Array.isArray(x) ? x : (x ? [x] : []); }
+function makeInitials(name) {
+  const words = String(name || '').split(/[\s,.\-\/]+/).filter(Boolean);
+  if (words.length < 2) return '';
+  return words.map(w => w[0]).join('').toLowerCase();
+}
+function fmtHr(crPerHr) {
+  const v = Math.round(crPerHr);
+  if (v >= 1000000) return (v / 1000000).toFixed(2) + 'M/h';
+  if (v >= 10000) return Math.round(v / 1000).toLocaleString() + 'k/h';
+  return v.toLocaleString() + '/h';
+}
+
+function savePrefs() {
+  try {
+    localStorage.setItem(PREFS_KEY, JSON.stringify({
+      jumpMode: document.getElementById('g-jump-mode').value,
+      cargo: document.getElementById('g-cargo').value,
+	  cruiseSpeed: document.getElementById('g-cruise-speed').value,
+      repProfile: document.getElementById('g-rep-profile').value,
+      minDockRep: document.getElementById('g-min-dock-rep').value,
+      blockRegions: document.getElementById('g-block-regions').value,
+	  blockGoods: document.getElementById('g-block-goods').value,
+      avoidHostileGates: document.getElementById('g-avoid-hostile-gates').checked,
+      hideNonMbase: document.getElementById('g-hide-nonmbase').checked,
+	  fastDock: document.getElementById('g-fast-dock').checked,
+      prefMode: document.getElementById('pref-mode').value,
+	  prefFacEnabled: document.getElementById('pref-fac-enabled').checked,
+      prefGoodEnabled: document.getElementById('pref-good-enabled').checked,
+	  prefGoodScope: document.getElementById('pref-good-scope').value,
+      coreGoods: [...state.coreGoods],
+      prefFactions: [...state.prefFactions],
+      prefGoods: [...state.prefGoods]
+    }));
+  } catch (e) {}
+}
+
+function loadPrefs() {
+  try {
+    const raw = localStorage.getItem(PREFS_KEY);
+    if (!raw) return;
+    const p = JSON.parse(raw);
+    if (p.jumpMode) document.getElementById('g-jump-mode').value = p.jumpMode;
+    if (p.cargo) document.getElementById('g-cargo').value = p.cargo;
+	if (p.cruiseSpeed) document.getElementById('g-cruise-speed').value = p.cruiseSpeed;
+    if (p.minDockRep) document.getElementById('g-min-dock-rep').value = p.minDockRep;
+    if (p.blockRegions !== undefined) document.getElementById('g-block-regions').value = p.blockRegions;
+	if (p.blockGoods !== undefined) document.getElementById('g-block-goods').value = p.blockGoods;
+    if (p.avoidHostileGates !== undefined) document.getElementById('g-avoid-hostile-gates').checked = !!p.avoidHostileGates;
+    if (p.hideNonMbase !== undefined) document.getElementById('g-hide-nonmbase').checked = !!p.hideNonMbase;
+	if (p.fastDock !== undefined) document.getElementById('g-fast-dock').checked = !!p.fastDock;
+    if (p.prefMode) document.getElementById('pref-mode').value = p.prefMode;
+	if (p.prefFacEnabled !== undefined) document.getElementById('pref-fac-enabled').checked = !!p.prefFacEnabled;
+    if (p.prefGoodEnabled !== undefined) document.getElementById('pref-good-enabled').checked = !!p.prefGoodEnabled;
+	if (p.prefGoodScope) document.getElementById('pref-good-scope').value = p.prefGoodScope;
+    if (Array.isArray(p.coreGoods)) state.coreGoods = new Set(p.coreGoods);
+    if (Array.isArray(p.prefFactions)) state.prefFactions = new Set(p.prefFactions);
+    if (Array.isArray(p.prefGoods)) state.prefGoods = new Set(p.prefGoods);
+    if (p.repProfile) {
+      const sel = document.getElementById('g-rep-profile');
+      if ([...sel.options].some(o => o.value === p.repProfile)) sel.value = p.repProfile;
+    }
+  } catch (e) {}
+}
+
+function initFromData(data) {
+  state.raw = data;
+  state.cruiseKmS = (Number(data.cruiseSpeed) || 300) / 1000;
+  state.intraCache = new Map();
+  state.sysPathCache = new Map();
+  state.sysList = []; state.sysIdx.clear();
+  state.bases.clear(); state.goods.clear();
+  state.factions.clear(); state.factionSearch.clear(); state.factionReps.clear();
+  state.marketsByBase.clear(); state.marketsByGood.clear();
+
+  for (const [k, v] of Object.entries(data.factions || {})) {
+    const key = k.toLowerCase(), nm = v || k;
+    state.factions.set(key, nm);
+    state.factionSearch.set(key, (nm + ' ' + key + ' ' + makeInitials(nm)).toLowerCase());
+  }
+  for (const [k, repObj] of Object.entries(data.factionReps || {})) {
+    const m = new Map();
+    for (const [tk, tv] of Object.entries(repObj || {})) m.set(tk.toLowerCase(), Number(tv) || 0);
+    state.factionReps.set(k.toLowerCase(), m);
+  }
+
+  for (const [k, s] of Object.entries(data.systems || {})) {
+    const key = k.toLowerCase();
+    const obj = {
+      key, nick: s.nick || k, name: s.name || s.nick || k,
+      region: s.region || 'Other', pos: s.pos || [0, 0],
+      hasLanes: !!s.hasLanes,
+      avgHopKm: Number(s.avgHopKm) || 80,
+      lanes: arr(s.lanes),
+      jumps: arr(s.jumps).map(j => ({
+        to: (j.to || '').toLowerCase(), type: j.type || 'gate', name: j.name || j.to || '',
+        arch: j.arch || '', pos: j.pos || null, rep: (j.rep || '').toLowerCase(),
+        offLaneKm: j.offLaneKm ?? 999, grid: j.grid || ''
+      }))
+    };
+    state.sysIdx.set(key, state.sysList.length);
+    state.sysList.push(obj);
+  }
+
+  for (const [k, b] of Object.entries(data.bases || {})) {
+    const key = k.toLowerCase();
+    const sys = state.sysList[state.sysIdx.get((b.sys || '').toLowerCase())];
+    const facKey = (b.faction || '').toLowerCase();
+    state.bases.set(key, {
+      key, nick: b.nick || k, name: b.name || b.nick || k,
+      sysKey: sys ? sys.key : (b.sys || '').toLowerCase(),
+      sysIdx: sys ? state.sysIdx.get(sys.key) : -1,
+      sysName: sys ? sys.name : (b.sys || 'Unknown'),
+      region: sys ? sys.region : 'Other',
+      faction: facKey,
+      factionName: state.factions.get(facKey) || b.faction || 'Independent',
+      inMbases: !!b.inMbases, pos: b.pos || null, offLaneKm: b.offLaneKm ?? 999, grid: b.grid || ''
+    });
+  }
+
+  for (const [k, g] of Object.entries(data.goods || {})) {
+    const key = k.toLowerCase();
+    state.goods.set(key, {
+      key, nick: g.nick || k, name: g.name || g.nick || k,
+      price: Number(g.price) || 0, vol: Math.max(1, Number(g.vol) || 1), cat: g.cat || 'standard'
+    });
+  }
+
+  for (const m of (data.markets || [])) {
+    const bKey = (m.b || '').toLowerCase(), gKey = (m.g || '').toLowerCase();
+    const base = state.bases.get(bKey), good = state.goods.get(gKey);
+    if (!base || !good) continue;
+    const mult = Number(m.m) || 0, price = Math.round(good.price * mult);
+    const entry = { base, good, price, mult, minRep: m.r ?? -1, sells: !!m.s };
+    if (!state.marketsByBase.has(bKey)) state.marketsByBase.set(bKey, []);
+    state.marketsByBase.get(bKey).push(entry);
+    if (!state.marketsByGood.has(gKey)) state.marketsByGood.set(gKey, { sellers: [], buyers: [] });
+    const bucket = state.marketsByGood.get(gKey);
+    if (entry.sells) bucket.sellers.push(entry);
+    bucket.buyers.push(entry);
+  }
+
+  state.baseList = [...state.bases.values()].filter(b => state.marketsByBase.has(b.key)).sort((a, b) => a.name.localeCompare(b.name));
+
+  const presetSel = document.getElementById('g-ship-preset');
+  const ships = arr(data.ships).filter(s => s && s.name && Number(s.hold) > 0).sort((a, b) => Number(a.hold) - Number(b.hold));
+  presetSel.innerHTML = '<option value="">-- Custom Hold Size --</option>' +
+    ships.map(s => {
+      const sp = Number(s.cruise) > 0 ? Number(s.cruise) : 350;
+      return `<option value="${Number(s.hold)}" data-cruise="${sp}">${esc(s.name)} (${Number(s.hold).toLocaleString()}u · ${sp} m/s)</option>`;
+    }).join('');
+
+  const repSel = document.getElementById('g-rep-profile');
+  const namedFactions = [...state.factionReps.keys()]
+    .filter(k => {
+      const nm = state.factions.get(k) || '';
+      if (/^pf_\d+_grp$/i.test(k) && nm.toLowerCase() === k) return false;
+      return nm && nm !== k;
+    })
+    .sort((a, b) => (state.factions.get(a) || a).localeCompare(state.factions.get(b) || b));
+
+  repSel.innerHTML =
+    '<option value="__ALL__">-- Ignore Rep (Show All Bases) --</option>' +
+    '<option value="__NEUTRAL__">-- Neutral Freelancer (0.00 All) --</option>' +
+    namedFactions.map(k => `<option value="${esc(k)}">${esc(state.factions.get(k))} [${esc(k)}]</option>`).join('');
+
+  loadPrefs();
+  state.cruiseKmS = Math.max(50, Number(document.getElementById('g-cruise-speed').value) || 350) / 1000;
+  updateBlockedGoods();
+  applyRepPreset();
+  renderPrefDrawer();
+  loadJumpRules();
+  loadBookmarks();
+renderBookmarks();
+
+  const routes = [];
+  for (const bucket of state.marketsByGood.values()) {
+    for (const src of bucket.sellers) {
+      for (const dst of bucket.buyers) {
+        if (src.base.key === dst.base.key) continue;
+        const profit = dst.price - src.price;
+        if (profit <= 0) continue;
+        routes.push({
+          good: src.good, from: src.base, to: dst.base,
+          buy: src.price, sell: dst.price, profit,
+          profitPerSpace: profit / src.good.vol,
+          srcRepReq: src.minRep, dstRepReq: dst.minRep
+        });
+      }
+    }
+  }
+  state.routes = routes;
+
+  document.getElementById('btnClearCache').style.display = 'inline-block';
+  document.getElementById('summaryText').textContent =
+    `${state.sysList.length} Systems | ${state.baseList.length} Market Bases | ${state.goods.size} Commodities | ${routes.length.toLocaleString()} Legs`;
+
+  rebuildGraph();
+  populateStaticSelects();
+  populateJumpRuleSelects();
+  renderAll();
+}
+
+// ---------- LORE & TRADE PRIORITIES ----------
+function updatePrefButtonLabel() {
+  const btn = document.getElementById('btn-pref-drawer');
+  const fOn = document.getElementById('pref-fac-enabled').checked;
+  const gOn = document.getElementById('pref-good-enabled').checked;
+  const activeCnt = (fOn ? state.prefFactions.size : 0) + (gOn ? state.prefGoods.size : 0);
+  const savedCnt = state.prefFactions.size + state.prefGoods.size;
+
+  document.getElementById('pref-fac-pinned').style.opacity = fOn ? '1' : '0.45';
+  document.getElementById('pref-good-pinned').style.opacity = gOn ? '1' : '0.45';
+
+  if (activeCnt > 0) {
+    btn.textContent = `★ Lore & Priorities (${activeCnt} Active)`;
+    btn.style.borderColor = 'var(--gold)';
+    btn.style.color = 'var(--gold-bright)';
+  } else if (savedCnt > 0) {
+    btn.textContent = `★ Lore & Priorities (Paused)`;
+    btn.style.borderColor = '';
+    btn.style.color = 'var(--muted)';
+  } else {
+    btn.textContent = '★ Lore & Trade Priorities';
+    btn.style.borderColor = '';
+    btn.style.color = '';
+  }
+}
+
+function renderPrefDrawer() {
+  updatePrefButtonLabel();
+  const fq = document.getElementById('pref-fac-search').value.trim().toLowerCase();
+  const fRes = document.getElementById('pref-fac-results');
+  const facKeys = [...state.factions.keys()]
+    .filter(k => {
+      if (state.prefFactions.has(k)) return false;
+      const nm = state.factions.get(k) || '';
+      if (/^pf_\d+_grp$/i.test(k) && nm.toLowerCase() === k) return false;
+      return !fq || (state.factionSearch.get(k) || '').includes(fq);
+    })
+    .sort((a, b) => (state.factions.get(a) || a).localeCompare(state.factions.get(b) || b))
+    .slice(0, 24);
+
+  fRes.innerHTML = facKeys.map(k =>
+    `<button class="pref-cand" onclick="togglePrefFaction('${esc(k)}')">+ ${esc(state.factions.get(k))}</button>`
+  ).join('') || '<span style="color:var(--muted); font-size:11px;">No matching factions.</span>';
+
+  document.getElementById('pref-fac-pinned').innerHTML = [...state.prefFactions].map(k =>
+    `<span class="pin-pill">★ ${esc(state.factions.get(k) || k)} <button onclick="togglePrefFaction('${esc(k)}')">×</button></span>`
+  ).join('') || '<span style="color:var(--muted); font-size:11px;">No factions pinned (all treated equally).</span>';
+
+  const gq = document.getElementById('pref-good-search').value.trim().toLowerCase();
+  const gRes = document.getElementById('pref-good-results');
+  const goodKeys = [...state.goods.keys()]
+    .filter(k => !state.prefGoods.has(k) && (!gq || state.goods.get(k).name.toLowerCase().includes(gq) || k.includes(gq)))
+    .sort((a, b) => state.goods.get(a).name.localeCompare(state.goods.get(b).name))
+    .slice(0, 24);
+
+  gRes.innerHTML = goodKeys.map(k =>
+    `<button class="pref-cand" onclick="togglePrefGood('${esc(k)}')">+ ${esc(state.goods.get(k).name)}</button>`
+  ).join('') || '<span style="color:var(--muted); font-size:11px;">No matching commodities.</span>';
+
+  document.getElementById('pref-good-pinned').innerHTML = [...state.prefGoods].map(k => {
+    const isCore = state.coreGoods.has(k);
+    const bg = isCore ? 'background:#3d2f14; border-color:var(--gold-bright); color:#fff;' : '';
+    const starTxt = isCore ? '★★ CORE' : '★';
+    return `<span class="pin-pill" style="${bg}">
+      <button onclick="toggleGoodTier('${esc(k)}')" style="background:none; border:none; color:var(--gold-bright); cursor:pointer; font-weight:700; padding:0 3px 0 0;" title="Click to toggle Core (★★) / Secondary (★)">${starTxt}</button>
+      ${esc(state.goods.get(k)?.name || k)}
+      <button onclick="togglePrefGood('${esc(k)}')">×</button>
+    </span>`;
+  }).join('') || '<span style="color:var(--muted); font-size:11px;">No commodities pinned.</span>';
+}
+
+window.togglePrefFaction = function(k) {
+  if (state.prefFactions.has(k)) state.prefFactions.delete(k); else state.prefFactions.add(k);
+  savePrefs(); renderPrefDrawer(); renderAll();
+};
+window.toggleGoodTier = function(k) {
+  if (state.coreGoods.has(k)) state.coreGoods.delete(k);
+  else state.coreGoods.add(k);
+  savePrefs(); renderPrefDrawer(); renderAll();
+};
+
+window.togglePrefGood = function(k) {
+  if (state.prefGoods.has(k)) {
+    state.prefGoods.delete(k);
+    state.coreGoods.delete(k);
+  } else {
+    state.prefGoods.add(k);
+  }
+  savePrefs(); renderPrefDrawer(); renderAll();
+};
+
+window.clearPreferences = function() {
+  state.prefFactions.clear(); state.prefGoods.clear(); state.coreGoods.clear();
+  savePrefs(); renderPrefDrawer(); renderAll();
+};
+
+function evalTradePref(r) {
+  const useFac = document.getElementById('pref-fac-enabled').checked && state.prefFactions.size > 0;
+  const useGood = document.getElementById('pref-good-enabled').checked && state.prefGoods.size > 0;
+  if (!useFac && !useGood) return { ok: true, score: 0 };
+
+  const fFrom = useFac && state.prefFactions.has(r.from.faction);
+  const fTo = useFac && state.prefFactions.has(r.to.faction);
+
+  let gScore = 0;
+  let gOk = !useGood;
+  if (useGood) {
+    const scope = document.getElementById('pref-good-scope').value;
+    const isCore = state.coreGoods.has(r.good.key);
+    const isPref = state.prefGoods.has(r.good.key);
+
+    if (scope === 'core_only') {
+      if (isCore) { gScore = 2; gOk = true; }
+    } else if (scope === 'weighted') {
+      if (isCore) { gScore = 2; gOk = true; }
+      else if (isPref) { gScore = 1; gOk = true; }
+    } else { // 'equal'
+      if (isPref) { gScore = 1; gOk = true; }
+    }
+  }
+
+  const score = (fFrom ? 1 : 0) + (fTo ? 1 : 0) + gScore;
+  const mode = document.getElementById('pref-mode').value;
+  if (mode === 'boost') return { ok: true, score };
+
+  const facOk = !useFac || (mode === 'strict_both' ? (fFrom && fTo) : (fFrom || fTo));
+  return { ok: facOk && gOk, score };
+}
+
+// ---------- REPUTATION & DOCKING ----------
+function applyRepPreset() {
+  const val = document.getElementById('g-rep-profile').value;
+  if (val === '__ALL__') state.activeReps = null;
+  else if (val === '__NEUTRAL__') { const m = new Map(); for (const k of state.factions.keys()) m.set(k, 0); state.activeReps = m; }
+  else { const src = state.factionReps.get(val); state.activeReps = src ? new Map(src) : new Map(); }
+  renderRepDrawer();
+}
+window.resetActiveReps = function() { applyRepPreset(); rebuildGraph(); renderAll(); };
+function getFactionRep(facKey) {
+  if (!state.activeReps || !facKey) return 0;
+  return state.activeReps.has(facKey.toLowerCase()) ? state.activeReps.get(facKey.toLowerCase()) : 0;
+}
+function isBaseDockable(base) {
+  if (document.getElementById('g-hide-nonmbase').checked && !base.inMbases) return false;
+  if (!state.activeReps) return true;
+  return getFactionRep(base.faction) >= parseFloat(document.getElementById('g-min-dock-rep').value);
+}
+function updateBlockedGoods() {
+  const raw = (document.getElementById('g-block-goods')?.value || '').trim().toLowerCase();
+  state.blockedGoodTerms = raw ? raw.split(',').map(x => x.trim()).filter(Boolean) : [];
+}
+
+function isTradePermitted(r, cats) {
+  if (!cats.has(r.good.cat) || !isBaseDockable(r.from) || !isBaseDockable(r.to)) return false;
+  if (state.blockedGoodTerms.length) {
+    const gn = r.good.name.toLowerCase(), gk = r.good.key;
+    for (const term of state.blockedGoodTerms) {
+      if (gn.includes(term) || gk.includes(term)) return false;
+    }
+  }
+  if (state.activeReps) {
+    if (r.srcRepReq > -1 && getFactionRep(r.from.faction) < r.srcRepReq) return false;
+    if (r.dstRepReq > -1 && getFactionRep(r.to.faction) < r.dstRepReq) return false;
+  }
+  return true;
+}
+function renderRepDrawer() {
+  const grid = document.getElementById('rep-grid');
+  if (!state.activeReps) {
+    grid.innerHTML = '<div style="color:var(--muted); grid-column:1/-1;">Select an ID / Faction Rep Sheet above (or Neutral Freelancer) to inspect and edit reputation values.</div>';
+    return;
+  }
+  const q = document.getElementById('rep-filter').value.trim().toLowerCase();
+  const keys = [...new Set([...state.activeReps.keys(), ...state.factions.keys()])]
+    .filter(k => {
+      const nm = (state.factions.get(k) || k).toLowerCase();
+      if (/^pf_\d+_grp$/i.test(k) && nm === k) return false;
+      return !q || (state.factionSearch.get(k) || nm).includes(q);
+    })
+    .sort((a, b) => (state.factions.get(a) || a).localeCompare(state.factions.get(b) || b));
+
+  grid.innerHTML = keys.map(k => {
+    const val = getFactionRep(k);
+    const cls = val <= -0.6 ? 'rep-hostile' : (val >= 0.6 ? 'rep-friendly' : '');
+    return `<div class="rep-item ${cls}">
+      <span title="${esc(k)}">${esc(state.factions.get(k) || k)}</span>
+      <input type="number" step="0.05" min="-1" max="1" value="${val.toFixed(2)}" onchange="setSingleRep('${esc(k)}', this.value)">
+    </div>`;
+  }).join('');
+}
+window.setSingleRep = function(facKey, rawVal) {
+  if (!state.activeReps) return;
+  state.activeReps.set(facKey, Math.max(-1, Math.min(1, parseFloat(rawVal) || 0)));
+  renderRepDrawer(); rebuildGraph(); renderAll();
+};
+
+function getJumpSec() { return document.getElementById('g-fast-dock')?.checked ? 12 : 20; }
+function getDockSec() { return document.getElementById('g-fast-dock')?.checked ? 8 : 25; }
+
+// ---------- REAL TRADE LANE CHAIN + CRUISE PATHFINDING ----------
+function flightSecBetween(sysObj, p1, off1, p2, off2) {
+  const cruiseKmS = state.cruiseKmS || 0.35;
+  if (!p1 || !p2) {
+    if (sysObj && !sysObj.hasLanes) return Math.round((sysObj.avgHopKm || 80) / cruiseKmS + 8);
+    return 90;
+  }
+  const cKey = (sysObj ? sysObj.key : '') + '|' + p1.join(',') + '|' + p2.join(',');
+  if (state.intraCache && state.intraCache.has(cKey)) return state.intraCache.get(cKey);
+
+  const dist3 = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]);
+  const directCruise = dist3(p1, p2) / cruiseKmS + 8;
+  const lanes = sysObj && Array.isArray(sysObj.lanes) ? sysObj.lanes : [];
+
+  if (!sysObj || !sysObj.hasLanes || !lanes.length) {
+    const res = Math.round(directCruise);
+    if (state.intraCache) state.intraCache.set(cKey, res);
+    return res;
+  }
+
+  const nodes = [{ pos: p1, lane: -1, ring: -1 }, { pos: p2, lane: -1, ring: -1 }];
+  const laneNodeIdx = [];
+
+  for (let li = 0; li < lanes.length; li++) {
+    const L = lanes[li];
+    if (!Array.isArray(L) || L.length < 2) continue;
+    let b1 = 0, d1 = 1e9, b2 = 0, d2 = 1e9;
+    for (let k = 0; k < L.length; k++) {
+      const x1 = dist3(p1, L[k]), x2 = dist3(p2, L[k]);
+      if (x1 < d1) { d1 = x1; b1 = k; }
+      if (x2 < d2) { d2 = x2; b2 = k; }
+    }
+    const ringIndices = [...new Set([0, b1, b2, L.length - 1])].sort((a, b) => a - b);
+    const idxs = [];
+    for (const rIdx of ringIndices) {
+      idxs.push(nodes.length);
+      nodes.push({ pos: L[rIdx], lane: li, ring: rIdx });
+    }
+    laneNodeIdx.push({ li, L, idxs });
+  }
+
+  const m = nodes.length;
+  const adj = Array.from({ length: m }, () => []);
+
+  // Effective Trade Lane speed (~2.1 km/s accounting for ring accel/decel)
+  // Effective Trade Lane speed (~2.25 km/s accounting for ring accel/decel)
+  for (const ln of laneNodeIdx) {
+    for (let j = 0; j < ln.idxs.length - 1; j++) {
+      const u = ln.idxs[j], v = ln.idxs[j + 1];
+      let laneKm = 0;
+      for (let r = nodes[u].ring; r < nodes[v].ring; r++) laneKm += dist3(ln.L[r], ln.L[r + 1]);
+      const tLane = laneKm / 2.25;
+      adj[u].push({ to: v, w: tLane });
+      adj[v].push({ to: u, w: tLane });
+    }
+  }
+
+  // Short hops (< 4.5 km) use thrusters (0.20 km/s, no 8s cruise charge); longer hops charge cruise (+8s)
+  for (let u = 0; u < m; u++) {
+    for (let v = u + 1; v < m; v++) {
+      if (nodes[u].lane !== -1 && nodes[u].lane === nodes[v].lane) continue;
+      const dKm = dist3(nodes[u].pos, nodes[v].pos);
+      const cSec = dKm < 4.5 ? (dKm / 0.20) : (dKm / cruiseKmS + 8);
+      const penUV = (nodes[v].lane !== -1 ? 10 : 0) + (nodes[u].lane !== -1 ? 4 : 0);
+      const penVU = (nodes[u].lane !== -1 ? 10 : 0) + (nodes[v].lane !== -1 ? 4 : 0);
+      adj[u].push({ to: v, w: cSec + penUV });
+      adj[v].push({ to: u, w: cSec + penVU });
+    }
+  }
+
+  const dist = new Float64Array(m).fill(1e9);
+  const vis = new Uint8Array(m);
+  dist[0] = 0;
+  for (let it = 0; it < m; it++) {
+    let u = -1, best = 1e9;
+    for (let i = 0; i < m; i++) if (!vis[i] && dist[i] < best) { best = dist[i]; u = i; }
+    if (u === -1 || u === 1) break;
+    vis[u] = 1;
+    for (const e of adj[u]) {
+      if (dist[u] + e.w < dist[e.to]) dist[e.to] = dist[u] + e.w;
+    }
+  }
+
+  const res = Math.round(Math.min(directCruise, dist[1]));
+  if (state.intraCache) state.intraCache.set(cKey, res);
+  return res;
+}
+
+const JMP_RULES_KEY = 'GatewayJumpRules_v1';
+state.jumpRules = new Map(); // "sysA>sysB" -> 'unstable' | 'block'
+
+function loadJumpRules() {
+  state.jumpRules = new Map();
+  try {
+    const raw = localStorage.getItem(JMP_RULES_KEY);
+    if (raw) {
+      for (const [k, v] of Object.entries(JSON.parse(raw))) state.jumpRules.set(k, v);
+    }
+  } catch (e) {}
+  updateJumpRulesBtn();
+}
+
+function saveJumpRules() {
+  try { localStorage.setItem(JMP_RULES_KEY, JSON.stringify(Object.fromEntries(state.jumpRules))); } catch (e) {}
+  updateJumpRulesBtn();
+}
+
+function updateJumpRulesBtn() {
+  const btn = document.getElementById('btn-jump-rules');
+  if (!btn) return;
+  const n = state.jumpRules.size;
+  btn.textContent = `Blocked Jumps (${n})`;
+  btn.style.borderColor = n > 0 ? '#d94c5c' : '';
+  btn.style.color = n > 0 ? '#ff94a4' : '';
+}
+
+function getEffectiveJumpType(sysUKey, j) {
+  if (!j) return 'gate';
+  const rule = state.jumpRules.get(sysUKey + '>' + j.to);
+  if (rule === 'unstable') return 'unstable';
+  return j.type || 'gate';
+}
+
+function isJumpAllowed(sysU, j, mode, avoidHG) {
+  const rule = state.jumpRules.get(sysU.key + '>' + j.to);
+  if (rule === 'block') return false;
+  const effType = rule === 'unstable' ? 'unstable' : (j.type || 'gate');
+  if (mode === 'transport' && effType !== 'gate') return false;
+  if (mode === 'freighter' && effType === 'unstable') return false;
+  if (avoidHG && effType === 'gate' && j.rep && getFactionRep(j.rep) <= -0.60) return false;
+  return true;
+}
+
+function populateJumpRuleSelects() {
+  const selA = document.getElementById('jmp-sys-a');
+  if (!selA || !state.sysList.length) return;
+  const sorted = state.sysList.slice().sort((a, b) => a.name.localeCompare(b.name));
+  selA.innerHTML = sorted.map(s => `<option value="${esc(s.key)}">${esc(s.name)} [${esc(s.nick)}]</option>`).join('');
+  updateJumpRuleSysB();
+  renderJumpRulesList();
+}
+
+function updateJumpRuleSysB() {
+  const sysKeyA = document.getElementById('jmp-sys-a')?.value;
+  const selB = document.getElementById('jmp-sys-b');
+  if (!selB || !sysKeyA) return;
+  const sysA = state.sysList[state.sysIdx.get(sysKeyA)];
+  if (!sysA) { selB.innerHTML = ''; return; }
+  const seen = new Set();
+  const opts = [];
+  for (const j of sysA.jumps) {
+    if (seen.has(j.to)) continue;
+    seen.add(j.to);
+    const dst = state.sysList[state.sysIdx.get(j.to)];
+    opts.push(`<option value="${esc(j.to)}">${esc(dst ? dst.name : j.to)} [${j.type.toUpperCase()}]</option>`);
+  }
+  selB.innerHTML = opts.join('') || '<option value="">-- No outgoing jumps --</option>';
+}
+
+function renderJumpRulesList() {
+  const box = document.getElementById('jmp-rules-list');
+  if (!box) return;
+  if (!state.jumpRules.size) {
+    box.innerHTML = '<span style="color:var(--muted); font-size:11.5px;">No custom jump restrictions set.</span>';
+    return;
+  }
+  box.innerHTML = [...state.jumpRules.entries()].map(([key, rule]) => {
+    const [f, t] = key.split('>');
+    const sA = state.sysList[state.sysIdx.get(f)]?.name || f;
+    const sB = state.sysList[state.sysIdx.get(t)]?.name || t;
+    const badge = rule === 'block' ? '<span class="tag tag-illegal">BLOCKED</span>' : '<span class="tag tag-unstable">UNSTABLE</span>';
+    return `<span class="pin-pill" style="background:#261419; border-color:#8b2332;">${badge} ${esc(sA)} → ${esc(sB)} <button onclick="removeJumpRule('${esc(key)}')">×</button></span>`;
+  }).join('');
+}
+
+window.addJumpRuleFromUI = function() {
+  const a = document.getElementById('jmp-sys-a').value;
+  const b = document.getElementById('jmp-sys-b').value;
+  const rule = document.getElementById('jmp-rule-type').value;
+  const both = document.getElementById('jmp-both-ways').checked;
+  if (!a || !b) return;
+  state.jumpRules.set(a + '>' + b, rule);
+  if (both) state.jumpRules.set(b + '>' + a, rule);
+  saveJumpRules(); renderJumpRulesList(); rebuildGraph(); renderAll();
+};
+
+window.toggleSystemJumpRule = function(a, b) {
+  const k1 = a + '>' + b, k2 = b + '>' + a;
+  if (state.jumpRules.has(k1)) {
+    state.jumpRules.delete(k1);
+    state.jumpRules.delete(k2);
+  } else {
+    state.jumpRules.set(k1, 'unstable');
+    state.jumpRules.set(k2, 'unstable');
+  }
+  saveJumpRules(); renderJumpRulesList(); rebuildGraph(); renderAll();
+};
+
+window.removeJumpRule = function(key) {
+  state.jumpRules.delete(key);
+  saveJumpRules(); renderJumpRulesList(); rebuildGraph(); renderAll();
+};
+
+window.clearJumpRules = function() {
+  if (!state.jumpRules.size || !confirm('Clear all custom unstable/blocked jump rules?')) return;
+  state.jumpRules.clear();
+  saveJumpRules(); renderJumpRulesList(); rebuildGraph(); renderAll();
+};
+
+function getBestJumpEdge(sysU, targetKey, mode, avoidHG) {
+  let best = null, bestPrio = 99;
+  for (const j of sysU.jumps) {
+    if (j.to !== targetKey) continue;
+    if (!isJumpAllowed(sysU, j, mode, avoidHG)) continue;
+    const eff = getEffectiveJumpType(sysU.key, j);
+    const p = eff === 'gate' ? 0 : (eff === 'hole' ? 1 : 2);
+    if (p < bestPrio) { bestPrio = p; best = j; }
+  }
+  return best;
+}
+
+function rebuildGraph() {
+  if (!state.sysList.length) return;
+  const mode = document.getElementById('g-jump-mode').value;
+  const avoidHostileGates = document.getElementById('g-avoid-hostile-gates').checked && !!state.activeReps;
+  const blockRaw = document.getElementById('g-block-regions').value.trim().toLowerCase();
+  const blocked = new Set(blockRaw ? blockRaw.split(',').map(x => x.trim()).filter(Boolean) : []);
+  const cruiseKmS = state.cruiseKmS || 0.30;
+
+  const n = state.sysList.length;
+  const jumps = new Int16Array(n * n).fill(-1), sec = new Float32Array(n * n).fill(1e9);
+  const holes = new Uint8Array(n * n), unstable = new Uint8Array(n * n);
+  const next = new Int16Array(n * n).fill(-1), prev = new Int16Array(n * n).fill(-1);
+
+  const adj = Array.from({ length: n }, () => []);
+  for (let u = 0; u < n; u++) {
+    const sysU = state.sysList[u];
+    if (blocked.has(sysU.region.toLowerCase()) || blocked.has(sysU.name.toLowerCase()) || blocked.has(sysU.key)) continue;
+    const bestTo = new Map();
+    for (const j of sysU.jumps) {
+      if (!isJumpAllowed(sysU, j, mode, avoidHostileGates)) continue;
+      const v = state.sysIdx.get(j.to);
+      if (v === undefined) continue;
+      const sysVBlk = state.sysList[v];
+      if (blocked.has(sysVBlk.region.toLowerCase()) || blocked.has(sysVBlk.name.toLowerCase()) || blocked.has(sysVBlk.key)) continue;
+      const prio = j.type === 'gate' ? 0 : (j.type === 'hole' ? 1 : 2);
+      const ex = bestTo.get(v);
+      if (!ex || prio < ex.prio) bestTo.set(v, { v, jump: j, prio });
+    }
+    adj[u] = [...bestTo.values()];
+  }
+
+  const distW = new Float64Array(n), visited = new Uint8Array(n), firstHop = new Int16Array(n);
+  for (let src = 0; src < n; src++) {
+    distW.fill(1e12); visited.fill(0); firstHop.fill(-1);
+    const row = src * n; distW[src] = 0; jumps[row + src] = 0; sec[row + src] = 0;
+    for (let iter = 0; iter < n; iter++) {
+      let u = -1, best = 1e12;
+      for (let i = 0; i < n; i++) if (!visited[i] && distW[i] < best) { best = distW[i]; u = i; }
+      if (u === -1) break;
+      visited[u] = 1;
+
+      const sysU = state.sysList[u];
+      const uJ = jumps[row + u], uS = sec[row + u], uH = holes[row + u], uU = unstable[row + u];
+
+      for (const edge of adj[u]) {
+        const v = edge.v; if (visited[v]) continue;
+        const sysV = state.sysList[v];
+        let transitSec = getJumpSec();
+        if (u !== src) {
+          if (sysU.hasLanes) {
+            const offPen = edge.jump.offLaneKm < 900 ? Math.min(260, edge.jump.offLaneKm / cruiseKmS) : 50;
+            transitSec += 50 + offPen;
+          } else {
+            transitSec += Math.round((sysU.avgHopKm || 80) / cruiseKmS + 6);
+          }
+        }
+        const destCruiseBias = (!sysV.hasLanes && edge.jump.type !== 'gate') ? 10 : 0;
+        const w = distW[u] + 1000 + edge.prio * 15 + (transitSec + destCruiseBias) * 0.25;
+        if (w < distW[v]) {
+          distW[v] = w;
+          firstHop[v] = (u === src) ? v : firstHop[u];
+          jumps[row + v] = uJ + 1;
+          sec[row + v] = uS + transitSec;
+          holes[row + v] = uH + (edge.jump.type === 'hole' ? 1 : 0);
+          unstable[row + v] = uU + (edge.jump.type === 'unstable' ? 1 : 0);
+          next[row + v] = firstHop[v];
+          prev[row + v] = u;
+        }
+      }
+    }
+  }
+  state.apsp = { n, jumps, sec, holes, unstable, next, prev, mode, avoidHostileGates };
+  state.sysPathCache = new Map();
+}
+
+function getSysPairSummary(sysIdxA, sysIdxB) {
+  const n = state.apsp.n, key = sysIdxA * n + sysIdxB;
+  if (state.sysPathCache && state.sysPathCache.has(key)) return state.sysPathCache.get(key);
+  const cruiseKmS = state.cruiseKmS || 0.30;
+  const hops = getJumpPath(sysIdxA, sysIdxB);
+  let midSec = 0;
+  for (let i = 1; i < hops.length; i++) {
+    const h = hops[i], prevSys = hops[i - 1].from;
+    const arrInFrom = getBestJumpEdge(h.from, prevSys.key, state.apsp.mode, false);
+    midSec += getJumpSec() + ((arrInFrom && h.jump)
+      ? flightSecBetween(h.from, arrInFrom.pos, arrInFrom.offLaneKm, h.jump.pos, h.jump.offLaneKm)
+      : (h.from.hasLanes ? 55 : Math.round((h.from.avgHopKm || 80) / cruiseKmS + 6)));
+  }
+  const e0 = hops.length ? hops[0].jump : null;
+  const destSys = state.sysList[sysIdxB];
+  const lastArrEdge = (hops.length && destSys) ? getBestJumpEdge(destSys, hops[hops.length - 1].from.key, state.apsp.mode, false) : null;
+  const res = { e0, midSec, lastArrEdge };
+  if (state.sysPathCache) state.sysPathCache.set(key, res);
+  return res;
+}
+
+function getTravelInfo(baseA, baseB) {
+  if (!state.apsp || baseA.sysIdx < 0 || baseB.sysIdx < 0) return null;
+  const n = state.apsp.n, idx = baseA.sysIdx * n + baseB.sysIdx, j = state.apsp.jumps[idx];
+  if (j < 0) return null;
+  const cruiseKmS = state.cruiseKmS || 0.30;
+  const sysA = state.sysList[baseA.sysIdx], sysB = state.sysList[baseB.sysIdx];
+  let totalSec = 0;
+  if (j === 0) {
+    totalSec = Math.max(20, getDockSec() + flightSecBetween(sysA, baseA.pos, baseA.offLaneKm, baseB.pos, baseB.offLaneKm));
+  } else {
+    const sum = getSysPairSummary(baseA.sysIdx, baseB.sysIdx);
+    const seg0 = getJumpSec() + (sum.e0
+      ? flightSecBetween(sysA, baseA.pos, baseA.offLaneKm, sum.e0.pos, sum.e0.offLaneKm)
+      : (sysA.hasLanes ? 55 : Math.round((sysA.avgHopKm || 80) / cruiseKmS + 6)));
+    const dockSec = getDockSec() + (sum.lastArrEdge
+      ? flightSecBetween(sysB, sum.lastArrEdge.pos, sum.lastArrEdge.offLaneKm, baseB.pos, baseB.offLaneKm)
+      : (sysB.hasLanes ? 55 : Math.round((sysB.avgHopKm || 80) / cruiseKmS + 6)));
+    totalSec = seg0 + sum.midSec + dockSec;
+  }
+  return { jumps: j, holes: state.apsp.holes[idx], unstable: state.apsp.unstable[idx], sec: Math.max(20, Math.round(totalSec)) };
+}
+
+function getJumpPath(sysIdxA, sysIdxB) {
+  if (!state.apsp || sysIdxA < 0 || sysIdxB < 0) return [];
+  const n = state.apsp.n;
+  if (state.apsp.jumps[sysIdxA * n + sysIdxB] < 0) return [];
+  const mode = state.apsp.mode, avoidHG = state.apsp.avoidHostileGates, path = [];
+  let cur = sysIdxA, guard = 0;
+  while (cur !== sysIdxB && guard++ < 60) {
+    const nxt = state.apsp.next[cur * n + sysIdxB];
+    if (nxt < 0) break;
+    const sysU = state.sysList[cur], sysV = state.sysList[nxt];
+    path.push({ from: sysU, to: sysV, jump: getBestJumpEdge(sysU, sysV.key, mode, avoidHG) });
+    cur = nxt;
+  }
+  return path;
+}
+
+function calcHopsTravelInfo(baseA, baseB, hops) {
+  const cruiseKmS = state.cruiseKmS || 0.35;
+  const sysA = state.sysList[baseA.sysIdx], sysB = state.sysList[baseB.sysIdx];
+  if (!hops || !hops.length) {
+    const sec = Math.max(20, getDockSec() + flightSecBetween(sysA, baseA.pos, baseA.offLaneKm, baseB.pos, baseB.offLaneKm));
+    return { jumps: 0, holes: 0, unstable: 0, sec: Math.round(sec) };
+  }
+  let totalSec = 0, holes = 0, unstable = 0;
+  for (let i = 0; i < hops.length; i++) {
+    const h = hops[i];
+    if (h.jump?.type === 'hole') holes++;
+    else if (h.jump?.type === 'unstable') unstable++;
+    let segSec = getJumpSec();
+    if (i === 0) {
+      segSec += h.jump
+        ? flightSecBetween(h.from, baseA.pos, baseA.offLaneKm, h.jump.pos, h.jump.offLaneKm)
+        : (h.from.hasLanes ? 55 : Math.round((h.from.avgHopKm || 80) / cruiseKmS + 8));
+    } else {
+      const prevSys = hops[i - 1].from;
+      const arrMode = hops[i - 1].jump?.type === 'gate' ? 'transport' : state.apsp.mode;
+      const arrInFrom = getBestJumpEdge(h.from, prevSys.key, arrMode, false);
+      segSec += (arrInFrom && h.jump)
+        ? flightSecBetween(h.from, arrInFrom.pos, arrInFrom.offLaneKm, h.jump.pos, h.jump.offLaneKm)
+        : (h.from.hasLanes ? 55 : Math.round((h.from.avgHopKm || 80) / cruiseKmS + 8));
+    }
+    totalSec += segSec;
+  }
+  const lastHop = hops[hops.length - 1];
+  const arrMode = lastHop.jump?.type === 'gate' ? 'transport' : state.apsp.mode;
+  const arrEdge = sysB ? getBestJumpEdge(sysB, lastHop.from.key, arrMode, false) : null;
+  const dockSec = getDockSec() + (arrEdge
+    ? flightSecBetween(sysB, arrEdge.pos, arrEdge.offLaneKm, baseB.pos, baseB.offLaneKm)
+    : (sysB?.hasLanes ? 55 : Math.round((sysB?.avgHopKm || 80) / cruiseKmS + 8)));
+  totalSec += dockSec;
+  return { jumps: hops.length, holes, unstable, sec: Math.max(20, Math.round(totalSec)) };
+}
+
+function findAltPaths(baseA, baseB) {
+  if (!state.apsp || baseA.sysIdx < 0 || baseB.sysIdx < 0 || baseA.sysIdx === baseB.sysIdx) return [];
+  const baseMode = document.getElementById('g-jump-mode').value;
+  const avoidHG = document.getElementById('g-avoid-hostile-gates').checked && !!state.activeReps;
+  const blockRaw = document.getElementById('g-block-regions').value.trim().toLowerCase();
+  const globalBlocked = new Set(blockRaw ? blockRaw.split(',').map(x => x.trim()).filter(Boolean) : []);
+  const cruiseKmS = state.cruiseKmS || 0.35;
+  const n = state.sysList.length;
+
+  const runDijk = (mode, skipSysKeys, edgePenalties) => {
+    const dist = new Float64Array(n).fill(1e12);
+    const prevSys = new Int16Array(n).fill(-1);
+    const prevJump = new Array(n).fill(null);
+    const vis = new Uint8Array(n);
+    dist[baseA.sysIdx] = 0;
+
+    for (let it = 0; it < n; it++) {
+      let u = -1, best = 1e12;
+      for (let i = 0; i < n; i++) if (!vis[i] && dist[i] < best) { best = dist[i]; u = i; }
+      if (u === -1 || u === baseB.sysIdx) break;
+      vis[u] = 1;
+      const sysU = state.sysList[u];
+      for (const j of sysU.jumps) {
+        if (!isJumpAllowed(sysU, j, mode, avoidHG)) continue;
+        const v = state.sysIdx.get(j.to);
+        if (v === undefined || vis[v]) continue;
+        const sysV = state.sysList[v];
+        if (globalBlocked.has(sysV.region.toLowerCase()) || globalBlocked.has(sysV.name.toLowerCase()) || globalBlocked.has(sysV.key)) continue;
+        if (v !== baseB.sysIdx && skipSysKeys.has(sysV.key)) continue;
+
+        const prio = j.type === 'gate' ? 0 : (j.type === 'hole' ? 1 : 2);
+        const tSec = 20 + (sysU.hasLanes ? (50 + (j.offLaneKm < 900 ? Math.min(260, j.offLaneKm / cruiseKmS) : 50)) : ((sysU.avgHopKm || 80) / cruiseKmS + 8));
+        const pen = edgePenalties.get(sysU.key + '>' + sysV.key) || 0;
+        const w = dist[u] + 1000 + prio * 15 + tSec * 0.25 + pen;
+        if (w < dist[v]) { dist[v] = w; prevSys[v] = u; prevJump[v] = j; }
+      }
+    }
+    if (prevSys[baseB.sysIdx] === -1) return null;
+    const hops = [];
+    let cur = baseB.sysIdx, guard = 0;
+    while (cur !== baseA.sysIdx && guard++ < 60) {
+      const p = prevSys[cur];
+      hops.push({ from: state.sysList[p], to: state.sysList[cur], jump: prevJump[cur] });
+      cur = p;
+    }
+    hops.reverse();
+    return hops;
+  };
+
+  const candidates = new Map();
+  const addCand = hops => {
+    if (!hops || !hops.length) return;
+    const sig = hops.map(h => h.from.key + '>' + h.to.key + ':' + (h.jump?.type || '')).join('|');
+    if (candidates.has(sig)) return;
+    candidates.set(sig, { hops, t: calcHopsTravelInfo(baseA, baseB, hops), sig });
+  };
+
+  const primary = runDijk(baseMode, new Set(), new Map());
+  addCand(primary);
+  if (baseMode !== 'transport') addCand(runDijk('transport', new Set(), new Map()));
+
+  if (primary) {
+    for (let i = 1; i < primary.length; i++) {
+      addCand(runDijk(baseMode, new Set([primary[i].from.key]), new Map()));
+    }
+    for (const h of primary) {
+      const alt = runDijk(baseMode, new Set(), new Map([[h.from.key + '>' + h.to.key, 3500]]));
+      addCand(alt);
+      if (alt) {
+        for (let i = 1; i < alt.length; i++) {
+          addCand(runDijk(baseMode, new Set([alt[i].from.key]), new Map()));
+        }
+      }
+    }
+  }
+
+  return [...candidates.values()].sort((a, b) => a.t.sec - b.t.sec || a.t.jumps - b.t.jumps).slice(0, 8);
+}
+
+function renderPathHtml(baseA, baseB, customHops = null) {
+  const cruiseKmS = state.cruiseKmS || 0.35;
+  const bAGrid = baseA.grid ? `<span class="tag tag-grid">${esc(baseA.grid)}</span>` : '';
+  const bBGrid = baseB.grid ? `<span class="tag tag-grid">${esc(baseB.grid)}</span>` : '';
+  if (baseA.sysIdx === baseB.sysIdx) {
+    const sys = state.sysList[baseA.sysIdx];
+    const legSec = Math.max(20, getDockSec() + flightSecBetween(sys, baseA.pos, baseA.offLaneKm, baseB.pos, baseB.offLaneKm));
+    const modeTag = (sys && !sys.hasLanes) ? '<span class="tag tag-hole">NO LANES · CRUISE</span>' : '';
+    return `<span class="hop-pill">Same system: <strong>${esc(baseA.sysName)}</strong> ${bAGrid} → ${bBGrid} ${modeTag} · <strong>${fmtTime(legSec)}</strong></span>` +
+           ` <span class="hop-pill" style="border-color:var(--gold); color:var(--gold-bright);">Total: <strong>${fmtTime(legSec)}</strong></span>`;
+  }
+
+  const hops = customHops || getJumpPath(baseA.sysIdx, baseB.sysIdx);
+  if (!hops.length) return 'Unreachable';
+
+  let totalSec = 0;
+  const pills = hops.map((h, i) => {
+    const t = h.jump ? h.jump.type : 'gate';
+    const cls = t === 'gate' ? 'tag-gate' : (t === 'hole' ? 'tag-hole' : 'tag-unstable');
+    const lbl = t === 'gate' ? 'GATE' : (t === 'hole' ? 'HOLE' : 'UNSTABLE');
+    const gridTag = (h.jump && h.jump.grid) ? `<span class="tag tag-grid">${esc(h.jump.grid)}</span>` : '';
+
+    let segSec = getJumpSec();
+    if (i === 0) {
+      segSec += h.jump
+        ? flightSecBetween(h.from, baseA.pos, baseA.offLaneKm, h.jump.pos, h.jump.offLaneKm)
+        : (h.from.hasLanes ? 55 : Math.round((h.from.avgHopKm || 80) / cruiseKmS + 8));
+    } else {
+      const prevSys = hops[i - 1].from;
+      const arrMode = hops[i - 1].jump?.type === 'gate' ? 'transport' : state.apsp.mode;
+      const arrInFrom = getBestJumpEdge(h.from, prevSys.key, arrMode, false);
+      segSec += (arrInFrom && h.jump)
+        ? flightSecBetween(h.from, arrInFrom.pos, arrInFrom.offLaneKm, h.jump.pos, h.jump.offLaneKm)
+        : (h.from.hasLanes ? 55 : Math.round((h.from.avgHopKm || 80) / cruiseKmS + 8));
+    }
+    totalSec += segSec;
+
+    let distNote = '';
+    if (!h.from.hasLanes) distNote = ' · No lanes';
+    else if (h.jump && h.jump.offLaneKm < 900 && h.jump.offLaneKm > 6) distNote = ` · ${h.jump.offLaneKm}km off-lane`;
+    const hostWarn = (state.activeReps && t === 'gate' && h.jump?.rep && getFactionRep(h.jump.rep) <= -0.60) ? ' <span class="tag tag-illegal">HOSTILE GATE</span>' : '';
+
+    return `<span class="hop-pill">${esc(h.from.name)} ${gridTag}<span class="tag ${cls}">${lbl}</span> → <strong>${esc(h.to.name)}</strong> (${fmtTime(segSec)}${esc(distNote)})${hostWarn}</span>`;
+  });
+
+  const lastHop = hops[hops.length - 1];
+  const destSys = state.sysList[baseB.sysIdx];
+  const arrMode = lastHop.jump?.type === 'gate' ? 'transport' : state.apsp.mode;
+  const arrEdge = destSys ? getBestJumpEdge(destSys, lastHop.from.key, arrMode, false) : null;
+  const dockSec = getDockSec() + (arrEdge
+    ? flightSecBetween(destSys, arrEdge.pos, arrEdge.offLaneKm, baseB.pos, baseB.offLaneKm)
+    : (destSys?.hasLanes ? 55 : Math.round((destSys?.avgHopKm || 80) / cruiseKmS + 8)));
+  totalSec += dockSec;
+
+  const destNote = !destSys?.hasLanes ? ' · No lanes' : (baseB.offLaneKm < 900 && baseB.offLaneKm > 6 ? ` · ${baseB.offLaneKm}km off-lane` : '');
+  pills.push(`<span class="hop-pill">Dock: <strong>${esc(baseB.name)}</strong> ${bBGrid}(${fmtTime(dockSec)}${esc(destNote)})</span>`);
+  pills.push(`<span class="hop-pill" style="border-color:var(--gold); color:var(--gold-bright);">Total: <strong>${fmtTime(totalSec)}</strong></span>`);
+  return pills.join('');
+}
+
+function buildDiscordPathStr(baseA, baseB, customHops = null) {
+  if (baseA.sysIdx === baseB.sysIdx) return `Same system (${baseA.sysName})`;
+  const hops = customHops || getJumpPath(baseA.sysIdx, baseB.sysIdx);
+  if (!hops.length) return 'Unreachable';
+  const parts = hops.map(h => {
+    const t = h.jump ? h.jump.type : 'gate';
+    const lbl = t === 'gate' ? 'Gate' : (t === 'hole' ? 'Hole' : 'Unstable');
+    const g = (h.jump && h.jump.grid) ? ` \`${h.jump.grid}\`` : '';
+    const warn = (state.activeReps && t === 'gate' && h.jump?.rep && getFactionRep(h.jump.rep) <= -0.60) ? ' ⚠️HOSTILE' : '';
+    return `${h.from.name}${g} [${lbl}${warn}]`;
+  });
+  parts.push(hops[hops.length - 1].to.name);
+  return parts.join(' → ');
+}
+
+function copyTextToClipboard(txt, btnEl) {
+  const flash = () => {
+    if (!btnEl) return;
+    const orig = btnEl.textContent;
+    btnEl.textContent = 'Copied!';
+    setTimeout(() => { btnEl.textContent = orig; }, 1400);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(flash).catch(() => fallbackCopy(txt, flash));
+  } else {
+    fallbackCopy(txt, flash);
+  }
+}
+
+function fallbackCopy(txt, cb) {
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); cb(); } catch (e) { alert('Copy failed—check browser permissions.'); }
+  document.body.removeChild(ta);
+}
+
+function formatDiscordRoute(title, legs, includePaths = true, note = '') {
+  const cargo = Math.max(1, parseInt(document.getElementById('g-cargo').value, 10) || 1);
+  const modeSel = document.getElementById('g-jump-mode');
+  const modeLabel = modeSel.options[modeSel.selectedIndex].text.split('(')[0].trim();
+  const cruise = Math.round((state.cruiseKmS || 0.35) * 1000);
+
+  let totalProfit = 0, totalJumps = 0, totalSec = 0;
+  for (const l of legs) {
+    totalProfit += l.total;
+    if (l.t) { totalJumps += l.t.jumps; totalSec += l.t.sec; }
+  }
+  const crMin = totalSec > 0 ? Math.round((totalProfit / totalSec) * 60) : 0;
+  const crHr = totalSec > 0 ? fmtHr((totalProfit / totalSec) * 3600) : '0/h';
+
+  const lines = [
+    `### 📦 ${title}`,
+    `> **Profit:** \`+${totalProfit.toLocaleString()} cr\` · **Rate:** \`${crHr}\` (\`${crMin.toLocaleString()} cr/min\`)`,
+    `> **Trip:** \`${totalJumps} jumps\` · \`${fmtTime(totalSec)}\` *(${modeLabel} · ${cargo.toLocaleString()} hold · ${cruise} m/s)*`
+  ];
+  if (note && note.trim()) lines.push(`> **Note:** ${note.trim()}`);
+  lines.push(``);
+
+  legs.forEach((l, i) => {
+    const gA = l.from.grid ? ` \`${l.from.grid}\`` : '';
+    const gB = l.to.grid ? ` \`${l.to.grid}\`` : '';
+    const fA = l.from.factionName ? ` *(${l.from.factionName})*` : '';
+    const fB = l.to.factionName ? ` *(${l.to.factionName})*` : '';
+    const jStr = l.t ? `${l.t.jumps}j · ${fmtTime(l.t.sec)}` : '?';
+    lines.push(`**${i + 1}.** **${l.from.name}**${gA}${fA} → **${l.to.name}**${gB}${fB}`);
+    lines.push(`- **Cargo:** ${l.good.name} (\`${l.units.toLocaleString()}u\`) · \`${l.buy.toLocaleString()} → ${l.sell.toLocaleString()} cr\` · **\`+${l.total.toLocaleString()} cr\`** (\`${jStr}\`)`);
+    if (includePaths) {
+      lines.push(`- **Path:** ${buildDiscordPathStr(l.from, l.to, l.customHops || null)}`);
+    }
+    lines.push(``);
+  });
+
+  lines.push(`-# Gateway Shipping Dispatch Terminal`);
+  const out = lines.join('\n');
+  if (includePaths && out.length > 1950) {
+    return formatDiscordRoute(title, legs, false, note);
+  }
+  return out;
+}
+
+function formatDiscordCompact(title, legs, note = '') {
+  let totalProfit = 0, totalJumps = 0, totalSec = 0;
+  for (const l of legs) {
+    totalProfit += l.total;
+    if (l.t) { totalJumps += l.t.jumps; totalSec += l.t.sec; }
+  }
+  const crHr = totalSec > 0 ? fmtHr((totalProfit / totalSec) * 3600).replace('/h', '/hr') : '0/hr';
+  const crMin = totalSec > 0 ? Math.round((totalProfit / totalSec) * 60).toLocaleString() : '0';
+
+  const lines = [
+    `**📦 ${title}**`,
+    `> **+${totalProfit.toLocaleString()} cr** • **${crHr}** (${crMin} cr/min) • ${totalJumps} jumps (${fmtTime(totalSec)})`
+  ];
+  if (note && note.trim()) lines.push(`> *Note: ${note.trim()}*`);
+  legs.forEach(l => {
+    const gA = l.from.grid ? ` (${l.from.grid})` : '';
+    const gB = l.to.grid ? ` (${l.to.grid})` : '';
+    lines.push(`- **${l.from.name}**${gA} → **${l.to.name}**${gB}: ${l.good.name} (+${l.total.toLocaleString()} cr)`);
+  });
+  return lines.join('\n');
+}
+
+function updateDiscordPreviews() {
+  const ctx = state._discordCtx;
+  if (!ctx) return;
+  const note = document.getElementById('dm-note').value;
+  document.getElementById('dm-prev-compact').textContent = formatDiscordCompact(ctx.title, ctx.legs, note);
+  document.getElementById('dm-prev-full').textContent = formatDiscordRoute(ctx.title, ctx.legs, true, note);
+}
+
+function openDiscordModal(title, legs, btnEl, defaultNote = '') {
+  state._discordCtx = { title, legs, btnEl };
+  document.getElementById('dm-note').value = defaultNote || '';
+  updateDiscordPreviews();
+  document.getElementById('discord-modal').classList.remove('hidden');
+}
+
+window.closeDiscordModal = function() {
+  document.getElementById('discord-modal').classList.add('hidden');
+};
+
+window.confirmDiscordCopy = function(mode) {
+  const ctx = state._discordCtx;
+  if (!ctx) return;
+  const note = document.getElementById('dm-note').value;
+  const txt = mode === 'compact'
+    ? formatDiscordCompact(ctx.title, ctx.legs, note)
+    : formatDiscordRoute(ctx.title, ctx.legs, true, note);
+  copyTextToClipboard(txt, ctx.btnEl);
+  closeDiscordModal();
+};
+
+window.copyOneWayDiscord = function(idx, btn) {
+  const m = state._lastRoutes?.[idx]; if (!m) return;
+  const leg = { from: m.r.from, to: m.r.to, good: m.r.good, units: m.units, buy: m.r.buy, sell: m.r.sell, total: m.totalProfit, t: m.t };
+  openDiscordModal('1-Way Haul', [leg], btn);
+};
+
+window.copyLoopDiscord = function(idx, btn) {
+  const lp = state._lastLoops?.[idx]; if (!lp) return;
+  const legs = [
+    { from: lp.ab.r.from, to: lp.ab.r.to, good: lp.ab.r.good, units: lp.ab.units, buy: lp.ab.r.buy, sell: lp.ab.r.sell, total: lp.ab.total, t: lp.t1 },
+    { from: lp.ba.r.from, to: lp.ba.r.to, good: lp.ba.r.good, units: lp.ba.units, buy: lp.ba.r.buy, sell: lp.ba.r.sell, total: lp.ba.total, t: lp.t2 }
+  ];
+  openDiscordModal('2-Way Trade Loop', legs, btn);
+};
+
+window.copyCircuitDiscord = function(idx, btn) {
+  const c = state._lastCircuits?.[idx]; if (!c) return;
+  const legs = c.legs.map(l => ({ from: l.from, to: l.to, good: l.r.good, units: l.units, buy: l.r.buy, sell: l.r.sell, total: l.total, t: l.t }));
+  openDiscordModal(`${legs.length}-Leg Circuit`, legs, btn);
+};
+
+window.copyBuilderDiscord = function(btn) {
+  if (!state.chain.length) { alert('Add at least one leg to the chain first.'); return; }
+  const cargo = Math.max(1, parseInt(document.getElementById('g-cargo').value, 10) || 1);
+  const legs = state.chain.map(leg => {
+    const units = Math.floor(cargo / leg.good.vol);
+    const t = leg.customHops ? calcHopsTravelInfo(leg.from, leg.to, leg.customHops) : getTravelInfo(leg.from, leg.to);
+    return { from: leg.from, to: leg.to, good: leg.good, units, buy: leg.buy, sell: leg.sell, total: units * leg.profit, t, customHops: leg.customHops || null };
+  });
+  const closed = state.chainCurBase === state.chainStartBase ? ' (Closed Loop)' : '';
+  openDiscordModal(`${legs.length}-Leg Route${closed}`, legs, btn);
+};
+
+const BM_KEY = 'GatewayBookmarks_v1';
+state.bookmarks = [];
+
+function loadBookmarks() {
+  try {
+    const raw = localStorage.getItem(BM_KEY);
+    state.bookmarks = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(state.bookmarks)) state.bookmarks = [];
+  } catch (e) { state.bookmarks = []; }
+  updateBookmarkBtn();
+}
+
+function saveBookmarks() {
+  try { localStorage.setItem(BM_KEY, JSON.stringify(state.bookmarks)); } catch (e) {}
+  updateBookmarkBtn();
+}
+
+function updateBookmarkBtn() {
+  const btn = document.getElementById('btn-bookmarks');
+  if (!btn) return;
+  const n = state.bookmarks.length;
+  btn.textContent = `★ Bookmarks (${n})`;
+  btn.style.borderColor = n > 0 ? 'var(--gold)' : '';
+  btn.style.color = n > 0 ? 'var(--gold-bright)' : '';
+}
+
+function serializeLegForBm(l) {
+  return {
+    f: l.from.key,
+    t: l.to.key,
+    g: l.good.key,
+    hops: l.customHops ? l.customHops.map(h => ({ f: h.from.key, t: h.to.key, type: h.jump?.type || 'gate' })) : null
+  };
+}
+
+function addBookmark(title, legs, btnEl) {
+  const bm = {
+    id: 'bm_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+    title,
+    note: '',
+    legs: legs.map(serializeLegForBm)
+  };
+  state.bookmarks.unshift(bm);
+  saveBookmarks();
+  renderBookmarks();
+  if (btnEl) {
+    const orig = btnEl.textContent;
+    btnEl.textContent = 'Saved!';
+    setTimeout(() => { btnEl.textContent = orig; }, 1400);
+  }
+}
+
+window.bookmarkOneWay = function(idx, btn) {
+  const m = state._lastRoutes?.[idx]; if (!m) return;
+  addBookmark(`${m.r.from.name} → ${m.r.to.name} (${m.r.good.name})`, [{ from: m.r.from, to: m.r.to, good: m.r.good }], btn);
+};
+
+window.bookmarkLoop = function(idx, btn) {
+  const lp = state._lastLoops?.[idx]; if (!lp) return;
+  addBookmark(`2-Way: ${lp.ab.r.from.name} ↔ ${lp.ab.r.to.name}`, [
+    { from: lp.ab.r.from, to: lp.ab.r.to, good: lp.ab.r.good },
+    { from: lp.ba.r.from, to: lp.ba.r.to, good: lp.ba.r.good }
+  ], btn);
+};
+
+window.bookmarkCircuit = function(idx, btn) {
+  const c = state._lastCircuits?.[idx]; if (!c) return;
+  const title = `${c.legs.length}-Leg: ${c.legs.map(l => l.from.name).join(' → ')}`;
+  addBookmark(title, c.legs.map(l => ({ from: l.from, to: l.to, good: l.r.good })), btn);
+};
+
+window.bookmarkBuilder = function(btn) {
+  if (!state.chain.length) { alert('Add at least one leg to the chain first.'); return; }
+  const closed = state.chainCurBase === state.chainStartBase ? ' (Loop)' : '';
+  const title = `${state.chain.length}-Leg${closed}: ${state.chain[0].from.name} → ${state.chain[state.chain.length - 1].to.name}`;
+  addBookmark(title, state.chain, btn);
+};
+
+function hydrateBookmark(bm) {
+  const cargo = Math.max(1, parseInt(document.getElementById('g-cargo').value, 10) || 1);
+  const legs = [];
+  for (const sl of bm.legs) {
+    const r = state.routes.find(x => x.from.key === sl.f && x.to.key === sl.t && x.good.key === sl.g);
+    if (!r) return null;
+    let customHops = null;
+    if (Array.isArray(sl.hops) && sl.hops.length) {
+      customHops = [];
+      for (const hp of sl.hops) {
+        const si = state.sysIdx.get(hp.f), sj = state.sysIdx.get(hp.t);
+        if (si === undefined || sj === undefined) { customHops = null; break; }
+        const sysU = state.sysList[si], sysV = state.sysList[sj];
+        const jMode = hp.type === 'gate' ? 'transport' : (hp.type === 'hole' ? 'freighter' : 'all');
+        const jump = getBestJumpEdge(sysU, sysV.key, jMode, false);
+        customHops.push({ from: sysU, to: sysV, jump });
+      }
+    }
+    const units = Math.floor(cargo / r.good.vol);
+    const t = customHops ? calcHopsTravelInfo(r.from, r.to, customHops) : getTravelInfo(r.from, r.to);
+    legs.push({ ...r, units, total: units * r.profit, t, customHops });
+  }
+  return legs;
+}
+
+function renderBookmarks() {
+  const box = document.getElementById('bm-list');
+  if (!box) return;
+  updateBookmarkBtn();
+  const q = (document.getElementById('bm-filter')?.value || '').trim().toLowerCase();
+
+  const filtered = state.bookmarks.filter(bm => {
+    if (!q) return true;
+    if (bm.title.toLowerCase().includes(q) || (bm.note || '').toLowerCase().includes(q)) return true;
+    const legs = hydrateBookmark(bm);
+    if (legs) {
+      const facs = legs.flatMap(l => [l.from.factionName, l.to.factionName, l.good.name]).join(' ').toLowerCase();
+      if (facs.includes(q)) return true;
+    }
+    return false;
+  });
+
+  if (!filtered.length) {
+    box.innerHTML = '<div style="color:var(--muted); padding:12px 6px;">No bookmarked routes match your filter. Click <strong>☆ Save</strong> on any route across tabs to add one!</div>';
+    return;
+  }
+
+  box.innerHTML = filtered.map(bm => {
+    const legs = hydrateBookmark(bm);
+    let statsHtml = '<span class="tag tag-illegal">DATA MISMATCH</span>';
+    let facsStr = '';
+    let isClosed = false;
+
+    if (legs && legs.length) {
+      isClosed = legs[0].from.key === legs[legs.length - 1].to.key;
+      let totP = 0, totJ = 0, totS = 0, unreachable = false;
+      for (const l of legs) {
+        totP += l.total;
+        if (l.t) { totJ += l.t.jumps; totS += l.t.sec; } else unreachable = true;
+      }
+      const rate = totS > 0 ? fmtHr((totP / totS) * 3600) : '-';
+      statsHtml = unreachable
+        ? `<span class="profit">+${totP.toLocaleString()} cr</span> · <span class="tag tag-illegal">UNREACHABLE</span>`
+        : `<span class="profit" style="font-size:13px;">+${totP.toLocaleString()} cr</span> · <strong>${rate}</strong> · <span class="sub" style="display:inline;">${totJ}j (${fmtTime(totS)})</span>`;
+
+      const facSet = new Set(legs.flatMap(l => [l.from.factionName, l.to.factionName]).filter(Boolean));
+      facsStr = [...facSet].slice(0, 3).join(' • ') + (facSet.size > 3 ? ` +${facSet.size - 3}` : '');
+    }
+
+    return `<div class="bm-row" onclick="openBookmarkInspect('${bm.id}')">
+      <div style="flex:1; min-width:240px;">
+        <div style="display:flex; align-items:center; gap:6px;">
+          <strong style="color:var(--gold-bright); font-size:12.5px;">${esc(bm.title)}</strong>
+          ${isClosed ? '<span class="tag tag-gate" style="font-size:9.5px; padding:0 4px;">LOOP</span>' : ''}
+          ${bm.note ? '<span class="tag tag-vol" style="font-size:9.5px; padding:0 4px;" title="' + esc(bm.note) + '">NOTE</span>' : ''}
+        </div>
+        <div style="font-size:11px; color:var(--muted); margin-top:2px;">${esc(facsStr || 'Various Factions')}</div>
+      </div>
+
+      <div style="font-family:Consolas, monospace; text-align:right; white-space:nowrap; margin-right:6px;">
+        ${statsHtml}
+      </div>
+
+      <div style="display:flex; gap:5px; align-items:center;" onclick="event.stopPropagation()">
+        <button class="btn btn-sm" onclick="openBookmarkInspect('${bm.id}')">Inspect</button>
+        <button class="btn btn-secondary btn-sm" onclick="loadBookmarkToBuilder('${bm.id}')">Builder</button>
+        <button class="btn btn-secondary btn-sm" onclick="copyBookmarkDiscord('${bm.id}', this)">Discord</button>
+        <button class="btn btn-secondary btn-sm" style="color:#ff94a4; padding:3px 7px;" onclick="deleteBookmark('${bm.id}')">×</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+window.openBookmarkInspect = function(id) {
+  const bm = state.bookmarks.find(x => x.id === id);
+  if (!bm) return;
+  const legs = hydrateBookmark(bm);
+  if (!legs || !legs.length) { alert('Could not load details for this bookmark with current data.'); return; }
+
+  state._currentInspectBmId = id;
+  const titleInput = document.getElementById('bmi-title-input');
+  titleInput.value = bm.title || 'Saved Route';
+  titleInput.oninput = (e) => updateBookmarkField(id, 'title', e.target.value);
+
+  const noteInput = document.getElementById('bmi-note-input');
+  noteInput.value = bm.note || '';
+  noteInput.oninput = (e) => updateBookmarkField(id, 'note', e.target.value);
+
+  const isClosed = legs[0].from.key === legs[legs.length - 1].to.key;
+  const badge = document.getElementById('bmi-badge');
+  if (isClosed) badge.classList.remove('hidden');
+  else badge.classList.add('hidden');
+
+  let totP = 0, totJ = 0, totS = 0;
+  for (const l of legs) {
+    totP += l.total;
+    if (l.t) { totJ += l.t.jumps; totS += l.t.sec; }
+  }
+  const crMin = totS > 0 ? Math.round((totP / totS) * 60) : 0;
+  const crHr = totS > 0 ? fmtHr((totP / totS) * 3600) : '0/h';
+
+  document.getElementById('bmi-header-card').innerHTML = `
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+      <div>
+        <span class="profit" style="font-size:14px; font-weight:700;">+${totP.toLocaleString()} cr Total</span> · 
+        <strong>${totJ} jumps</strong> (${fmtTime(totS)})
+      </div>
+      <div>
+        <span class="profit">${crHr}</span> (${crMin.toLocaleString()} cr/min)
+      </div>
+    </div>
+  `;
+
+  document.getElementById('bmi-legs-list').innerHTML = legs.map((l, i) => {
+    const jStr = l.t ? `${jumpBadges(l.t)} · ${fmtTime(l.t.sec)}` : 'unreachable';
+    return `<div class="chain-leg" style="flex-direction:column; align-items:stretch; background:var(--panel2); border:1px solid var(--border); border-radius:5px; padding:10px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+        <div>
+          <strong>Leg ${i + 1}:</strong> 
+          ${starFac(l.from.faction)}${gridTag(l.from.grid)}${esc(l.from.name)} [${esc(l.from.factionName)}] → 
+          ${starFac(l.to.faction)}${gridTag(l.to.grid)}${esc(l.to.name)} [${esc(l.to.factionName)}]
+          <div style="margin-top:3px;">${renderPathHtml(l.from, l.to, l.customHops || null)}</div>
+        </div>
+        <div style="text-align:right; white-space:nowrap;">
+          ${starGood(l.good.key)}<strong>${esc(l.good.name)}</strong> (${l.units.toLocaleString()}u)
+          <span class="sub">${l.buy.toLocaleString()} → ${l.sell.toLocaleString()} | <span class="profit">+${l.total.toLocaleString()} cr</span> (${jStr})</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('bmi-builder-btn').onclick = () => { closeBookmarkInspectModal(); loadBookmarkToBuilder(id); };
+  document.getElementById('bmi-discord-btn').onclick = (e) => { copyBookmarkDiscord(id, e.target); };
+  document.getElementById('bm-inspect-modal').classList.remove('hidden');
+};
+
+window.closeBookmarkInspectModal = function() {
+  document.getElementById('bm-inspect-modal').classList.add('hidden');
+};
+
+window.updateBookmarkField = function(id, field, val) {
+  const bm = state.bookmarks.find(x => x.id === id);
+  if (!bm) return;
+  bm[field] = val;
+  saveBookmarks();
+};
+
+window.deleteBookmark = function(id) {
+  state.bookmarks = state.bookmarks.filter(x => x.id !== id);
+  saveBookmarks(); renderBookmarks();
+};
+
+window.clearAllBookmarks = function() {
+  if (!state.bookmarks.length || !confirm('Delete all bookmarked routes?')) return;
+  state.bookmarks = [];
+  saveBookmarks(); renderBookmarks();
+};
+
+window.loadBookmarkToBuilder = function(id) {
+  const bm = state.bookmarks.find(x => x.id === id); if (!bm) return;
+  const legs = hydrateBookmark(bm);
+  if (!legs || !legs.length) { alert('Could not load this bookmark with current data.'); return; }
+  state.chain = legs;
+  state.chainStartBase = legs[0].from.key;
+  state.chainCurBase = legs[legs.length - 1].to.key;
+  document.querySelector('[data-tab="builder"]').click();
+  renderBuilder();
+};
+
+window.copyBookmarkDiscord = function(id, btn) {
+  const bm = state.bookmarks.find(x => x.id === id); if (!bm) return;
+  const legs = hydrateBookmark(bm);
+  if (!legs || !legs.length) { alert('Could not export this bookmark.'); return; }
+  openDiscordModal(bm.title, legs, btn, bm.note || '');
+};
+
+function getAllowedCats() {
+  const s = new Set();
+  if (document.getElementById('cat-standard').checked) s.add('standard');
+  if (document.getElementById('cat-tech').checked) s.add('tech');
+  if (document.getElementById('cat-contraband').checked) s.add('contraband');
+  if (document.getElementById('cat-special').checked) s.add('special');
+  return s;
+}
+function matchRegion(region, set) {
+  if (set.has('ALL') || set.size === 0) return true;
+  if (set.has('Other') && !['Br','Li','Rh','Ku','Ga','Bw','Iw','Ew'].includes(region)) return true;
+  return set.has(region);
+}
+function matchText(base, q) {
+  if (!q) return true;
+  return base.name.toLowerCase().includes(q) || base.sysName.toLowerCase().includes(q) || base.sysKey.includes(q);
+}
+function fmtTime(sec) { const m = Math.floor(sec / 60), s = sec % 60; return m > 0 ? `${m}m ${s}s` : `${s}s`; }
+function jumpBadges(t) {
+  let out = `<strong>${t.jumps}j</strong>`;
+  if (t.holes > 0) out += ` <span class="tag tag-hole">${t.holes}H</span>`;
+  if (t.unstable > 0) out += ` <span class="tag tag-unstable">${t.unstable}U</span>`;
+  return out;
+}
+function repBadgeForBase(b) {
+  if (!state.activeReps) return '';
+  const r = getFactionRep(b.faction);
+  const col = r >= 0.6 ? '#5ce09a' : (r <= -0.6 ? '#ff8093' : '#bba672');
+  return ` <span style="color:${col}; font-family:Consolas,monospace;">(${r >= 0 ? '+' : ''}${r.toFixed(2)})</span>`;
+}
+function starFac(facKey) { return (document.getElementById('pref-fac-enabled').checked && state.prefFactions.has(facKey)) ? '<span class="tag tag-star">★</span>' : ''; }
+function starGood(gKey) {
+  if (!document.getElementById('pref-good-enabled').checked) return '';
+  if (state.coreGoods.has(gKey)) return '<span class="tag tag-star" style="background:#3d2f14; border-color:var(--gold-bright); color:#fff;">★★</span>';
+  if (state.prefGoods.has(gKey) && document.getElementById('pref-good-scope').value !== 'core_only') return '<span class="tag tag-star">★</span>';
+  return '';
+}
+function gridTag(g) { return g ? `<span class="tag tag-grid">${esc(g)}</span> ` : ''; }
+
+// ---------- TAB 1: 1-WAY ROUTES ----------
+function renderRoutes() {
+  const tbody = document.getElementById('r-tbody');
+  if (!state.routes.length || !state.apsp) return;
+  const cargo = Math.max(1, parseInt(document.getElementById('g-cargo').value, 10) || 1);
+  const cats = getAllowedCats();
+  const oQ = document.getElementById('r-orig-q').value.trim().toLowerCase();
+  const dQ = document.getElementById('r-dest-q').value.trim().toLowerCase();
+  const cQ = document.getElementById('r-comm-q').value.trim().toLowerCase();
+  const maxJ = parseInt(document.getElementById('r-max-jumps').value, 10);
+  const sort = document.getElementById('r-sort').value;
+
+  const matches = [];
+  for (const r of state.routes) {
+    if (!isTradePermitted(r, cats)) continue;
+    const pref = evalTradePref(r);
+    if (!pref.ok) continue;
+    if (!matchRegion(r.from.region, state.origRegions) || !matchRegion(r.to.region, state.destRegions)) continue;
+    if (!matchText(r.from, oQ) || !matchText(r.to, dQ)) continue;
+    if (cQ && !r.good.name.toLowerCase().includes(cQ) && !r.good.nick.toLowerCase().includes(cQ)) continue;
+    const t = getTravelInfo(r.from, r.to);
+    if (!t || (!isNaN(maxJ) && t.jumps > maxJ)) continue;
+    const units = Math.floor(cargo / r.good.vol);
+    if (units <= 0) continue;
+    const totalProfit = units * r.profit, crMin = (totalProfit / t.sec) * 60;
+    matches.push({ r, t, units, totalProfit, prefScore: pref.score, crMin, crHr: crMin * 60, crJump: totalProfit / Math.max(1, t.jumps) });
+  }
+
+  matches.sort((a, b) => {
+    if (b.prefScore !== a.prefScore) return b.prefScore - a.prefScore;
+    if (sort === 'crMin') return b.crMin - a.crMin;
+    if (sort === 'crJump') return b.crJump - a.crJump;
+    if (sort === 'total') return b.totalProfit - a.totalProfit;
+    if (sort === 'space') return b.r.profitPerSpace - a.r.profitPerSpace;
+    return a.t.jumps - b.t.jumps || b.totalProfit - a.totalProfit;
+  });
+
+  document.getElementById('r-count').textContent = `${matches.length.toLocaleString()} dockable & reachable routes`;
+  const top = matches.slice(0, 120);
+  if (!top.length) { tbody.innerHTML = '<tr><td colspan="8" class="empty-state">No reachable/dockable routes match your filters.</td></tr>'; return; }
+  state._lastRoutes = top;
+
+  tbody.innerHTML = top.map((m, idx) => {
+    const r = m.r;
+    const catBadge = r.good.cat === 'contraband' ? '<span class="tag tag-illegal">HOT</span>' : (r.good.cat === 'tech' ? '<span class="tag tag-tech">TECH</span>' : '');
+    return `
+      <tr>
+        <td>${starGood(r.good.key)}<strong>${esc(r.good.name)}</strong> <span class="tag tag-vol">v${r.good.vol}</span> ${catBadge}</td>
+        <td>${starFac(r.from.faction)}${gridTag(r.from.grid)}${esc(r.from.name)}<span class="sub">${esc(r.from.sysName)} [${esc(r.from.region)}] · ${esc(r.from.factionName)}${repBadgeForBase(r.from)}</span></td>
+        <td>${starFac(r.to.faction)}${gridTag(r.to.grid)}${esc(r.to.name)}<span class="sub">${esc(r.to.sysName)} [${esc(r.to.region)}] · ${esc(r.to.factionName)}${repBadgeForBase(r.to)}</span></td>
+        <td class="num">${r.buy.toLocaleString()} → ${r.sell.toLocaleString()}<span class="sub">+${Math.round(r.profitPerSpace).toLocaleString()}/m³</span></td>
+        <td class="num profit">+${m.totalProfit.toLocaleString()}<span class="sub">${m.units.toLocaleString()} units</span></td>
+        <td class="num">${jumpBadges(m.t)}<span class="sub">${fmtTime(m.t.sec)}</span></td>
+        <td class="num profit">${fmtHr(m.crHr)}<span class="sub">${Math.round(m.crMin).toLocaleString()}/m · ${Math.round(m.crJump).toLocaleString()}/j</span></td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-secondary btn-sm" onclick="togglePathRow('rp-${idx}', '${esc(r.from.key)}', '${esc(r.to.key)}')">Path</button>
+          <button class="btn btn-sm" onclick="startChain('${esc(r.from.key)}','${esc(r.to.key)}','${esc(r.good.key)}')">Chain</button>
+		  <button class="btn btn-secondary btn-sm" onclick="copyOneWayDiscord(${idx}, this)">Discord</button>
+		  <button class="btn btn-secondary btn-sm" onclick="bookmarkOneWay(${idx}, this)">☆ Save</button>
+        </td>
+      </tr>
+      <tr id="rp-${idx}" class="path-row hidden"><td colspan="8"></td></tr>
+    `;
+  }).join('');
+}
+
+window.togglePathRow = function(rowId, fromKey, toKey) {
+  const row = document.getElementById(rowId);
+  if (!row) return;
+  if (!row.classList.contains('hidden')) { row.classList.add('hidden'); return; }
+  row.firstElementChild.innerHTML = `<strong>Flight Plan:</strong> ${renderPathHtml(state.bases.get(fromKey), state.bases.get(toKey))}`;
+  row.classList.remove('hidden');
+};
+
+// ---------- TAB 2: 2-WAY LOOPS ----------
+function renderLoops() {
+  const tbody = document.getElementById('l-tbody');
+  if (!state.routes.length || !state.apsp) return;
+  const cargo = Math.max(1, parseInt(document.getElementById('g-cargo').value, 10) || 1);
+  const cats = getAllowedCats();
+  const oQ = document.getElementById('l-orig-q').value.trim().toLowerCase();
+  const dQ = document.getElementById('l-dest-q').value.trim().toLowerCase();
+  const maxJ = parseInt(document.getElementById('l-max-jumps').value, 10);
+  const sort = document.getElementById('l-sort').value;
+
+  const bestDir = new Map();
+  for (const r of state.routes) {
+    if (!isTradePermitted(r, cats)) continue;
+    const pref = evalTradePref(r);
+    if (!pref.ok) continue;
+    const units = Math.floor(cargo / r.good.vol);
+    if (units <= 0) continue;
+    const total = units * r.profit, key = r.from.key + '|' + r.to.key;
+    const prev = bestDir.get(key);
+    if (!prev || pref.score > prev.prefScore || (pref.score === prev.prefScore && total > prev.total)) {
+      bestDir.set(key, { r, units, total, prefScore: pref.score });
+    }
+  }
+
+  const loops = [], seen = new Set();
+  for (const [key, ab] of bestDir.entries()) {
+    const revKey = ab.r.to.key + '|' + ab.r.from.key;
+    if (seen.has(key) || seen.has(revKey)) continue;
+    const ba = bestDir.get(revKey);
+    if (!ba) continue;
+    seen.add(key); seen.add(revKey);
+
+    let legAB = ab, legBA = ba;
+    const dir1 = matchRegion(ab.r.from.region, state.loopOrigRegions) && matchRegion(ab.r.to.region, state.loopDestRegions) && matchText(ab.r.from, oQ) && matchText(ab.r.to, dQ);
+    const dir2 = matchRegion(ba.r.from.region, state.loopOrigRegions) && matchRegion(ba.r.to.region, state.loopDestRegions) && matchText(ba.r.from, oQ) && matchText(ba.r.to, dQ);
+    if (!dir1 && !dir2) continue;
+    if (!dir1 && dir2) { legAB = ba; legBA = ab; }
+
+    const t1 = getTravelInfo(legAB.r.from, legAB.r.to), t2 = getTravelInfo(legBA.r.from, legBA.r.to);
+    if (!t1 || !t2 || (!isNaN(maxJ) && (t1.jumps > maxJ || t2.jumps > maxJ))) continue;
+
+    const totalProfit = legAB.total + legBA.total, totalJumps = t1.jumps + t2.jumps, totalSec = t1.sec + t2.sec;
+    const crMin = (totalProfit / totalSec) * 60;
+    loops.push({
+      ab: legAB, ba: legBA, t1, t2, totalProfit, totalJumps, totalSec,
+      prefScore: legAB.prefScore + legBA.prefScore,
+      crMin, crHr: crMin * 60, crJump: totalProfit / Math.max(1, totalJumps)
+    });
+  }
+
+  loops.sort((a, b) => {
+    if (b.prefScore !== a.prefScore) return b.prefScore - a.prefScore;
+    if (sort === 'crMin') return b.crMin - a.crMin;
+    if (sort === 'crJump') return b.crJump - a.crJump;
+    if (sort === 'total') return b.totalProfit - a.totalProfit;
+    return a.totalJumps - b.totalJumps || b.totalProfit - a.totalProfit;
+  });
+
+  document.getElementById('l-count').textContent = `${loops.length.toLocaleString()} dockable 2-way loops`;
+  const top = loops.slice(0, 100);
+  if (!top.length) { tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No 2-way loops match these filters.</td></tr>'; return; }
+  state._lastLoops = top;
+
+  tbody.innerHTML = top.map((lp, idx) => `
+    <tr>
+      <td>${starFac(lp.ab.r.from.faction)}${gridTag(lp.ab.r.from.grid)}<strong>${esc(lp.ab.r.from.name)}</strong> [${esc(lp.ab.r.from.region)}]${repBadgeForBase(lp.ab.r.from)}<span class="sub">↔ ${starFac(lp.ab.r.to.faction)}${gridTag(lp.ab.r.to.grid)}<strong>${esc(lp.ab.r.to.name)}</strong> [${esc(lp.ab.r.to.region)}]${repBadgeForBase(lp.ab.r.to)}</span></td>
+      <td>${starGood(lp.ab.r.good.key)}${esc(lp.ab.r.good.name)} <span class="sub">+${lp.ab.total.toLocaleString()} cr (${lp.ab.r.buy}→${lp.ab.r.sell}) · ${lp.t1.jumps}j (${fmtTime(lp.t1.sec)})</span></td>
+      <td>${starGood(lp.ba.r.good.key)}${esc(lp.ba.r.good.name)} <span class="sub">+${lp.ba.total.toLocaleString()} cr (${lp.ba.r.buy}→${lp.ba.r.sell}) · ${lp.t2.jumps}j (${fmtTime(lp.t2.sec)})</span></td>
+      <td class="num profit">+${lp.totalProfit.toLocaleString()} cr</td>
+      <td class="num">${jumpBadges({jumps:lp.totalJumps, holes:lp.t1.holes+lp.t2.holes, unstable:lp.t1.unstable+lp.t2.unstable})}<span class="sub">${fmtTime(lp.totalSec)}</span></td>
+      <td class="num profit">${fmtHr(lp.crHr)}<span class="sub">${Math.round(lp.crMin).toLocaleString()}/m · ${Math.round(lp.crJump).toLocaleString()}/j</span></td>
+      <td><button class="btn btn-secondary btn-sm" onclick="toggleLoopPath('lp-${idx}','${esc(lp.ab.r.from.key)}','${esc(lp.ab.r.to.key)}')">Path</button>
+	  <button class="btn btn-secondary btn-sm" onclick="copyLoopDiscord(${idx}, this)">Discord</button>
+	  <button class="btn btn-secondary btn-sm" onclick="bookmarkLoop(${idx}, this)">☆ Save</button>
+	  </td>
+    </tr>
+    <tr id="lp-${idx}" class="path-row hidden"><td colspan="7"></td></tr>
+  `).join('');
+}
+
+window.toggleLoopPath = function(rowId, keyA, keyB) {
+  const row = document.getElementById(rowId);
+  if (!row) return;
+  if (!row.classList.contains('hidden')) { row.classList.add('hidden'); return; }
+  const bA = state.bases.get(keyA), bB = state.bases.get(keyB);
+  row.firstElementChild.innerHTML = `<div><strong>Outbound:</strong> ${renderPathHtml(bA, bB)}</div><div style="margin-top:4px;"><strong>Return:</strong> ${renderPathHtml(bB, bA)}</div>`;
+  row.classList.remove('hidden');
+};
+
+// ---------- TAB 3: CIRCULAR LOOP FINDER ----------
+function findCircularLoops() {
+  const outDiv = document.getElementById('c-results');
+  if (!state.routes.length || !state.apsp) return;
+  const cargo = Math.max(1, parseInt(document.getElementById('g-cargo').value, 10) || 1);
+  const cats = getAllowedCats();
+  const startBaseSel = document.getElementById('c-start-base').value;
+  const startRegion = document.getElementById('c-region').value;
+  const nLegs = parseInt(document.getElementById('c-legs').value, 10);
+  const maxLegJ = Math.max(1, parseInt(document.getElementById('c-max-leg-jumps').value, 10) || 5);
+  const sort = document.getElementById('c-sort').value;
+
+  const outAdj = new Map(), directEdge = new Map();
+  for (const r of state.routes) {
+    if (!isTradePermitted(r, cats)) continue;
+    const pref = evalTradePref(r);
+    if (!pref.ok) continue;
+    const t = getTravelInfo(r.from, r.to);
+    if (!t || t.jumps > maxLegJ) continue;
+    const units = Math.floor(cargo / r.good.vol);
+    if (units <= 0) continue;
+    const total = units * r.profit, pairKey = r.from.key + '|' + r.to.key;
+    const crMin = (total / t.sec) * 60;
+    const prev = directEdge.get(pairKey);
+    if (!prev || pref.score > prev.prefScore || (pref.score === prev.prefScore && total > prev.total)) {
+      directEdge.set(pairKey, { from: r.from, to: r.to, r, units, total, t, prefScore: pref.score, score: crMin + pref.score * 50000 });
+    }
+  }
+  for (const e of directEdge.values()) {
+    if (!outAdj.has(e.from.key)) outAdj.set(e.from.key, []);
+    outAdj.get(e.from.key).push(e);
+  }
+  for (const list of outAdj.values()) list.sort((a, b) => b.score - a.score);
+
+  let startBases = [];
+  if (startBaseSel !== '__ANY__') { if (outAdj.has(startBaseSel)) startBases = [startBaseSel]; }
+  else {
+    startBases = state.baseList
+      .filter(b => (startRegion === 'ALL' || b.region === startRegion) && outAdj.has(b.key))
+      .sort((a, b) => (state.prefFactions.has(b.faction) ? 1 : 0) - (state.prefFactions.has(a.faction) ? 1 : 0))
+      .slice(0, 45).map(b => b.key);
+  }
+
+  const circuits = [], seenCycles = new Set(), branchK = nLegs === 3 ? 35 : 20;
+  for (const sKey of startBases) {
+    for (const e1 of (outAdj.get(sKey) || []).slice(0, branchK)) {
+      const bKey = e1.to.key;
+      for (const e2 of (outAdj.get(bKey) || []).slice(0, branchK)) {
+        const cKey = e2.to.key;
+        if (cKey === sKey || cKey === bKey) continue;
+        if (nLegs === 3) {
+          const e3 = directEdge.get(cKey + '|' + sKey);
+          if (!e3) continue;
+          const canon = [sKey, bKey, cKey].slice().sort().join('|');
+          if (seenCycles.has(canon)) continue;
+          seenCycles.add(canon);
+          const legs = [e1, e2, e3], totalProfit = e1.total + e2.total + e3.total, totalJumps = e1.t.jumps + e2.t.jumps + e3.t.jumps, totalSec = e1.t.sec + e2.t.sec + e3.t.sec;
+          const crMin = (totalProfit / totalSec) * 60;
+          circuits.push({ legs, totalProfit, totalJumps, totalSec, prefScore: e1.prefScore + e2.prefScore + e3.prefScore, crMin, crHr: crMin * 60, crJump: totalProfit / Math.max(1, totalJumps) });
+        } else {
+          for (const e3 of (outAdj.get(cKey) || []).slice(0, 16)) {
+            const dKey = e3.to.key;
+            if (dKey === sKey || dKey === bKey || dKey === cKey) continue;
+            const e4 = directEdge.get(dKey + '|' + sKey);
+            if (!e4) continue;
+            const canon = [sKey, bKey, cKey, dKey].slice().sort().join('|');
+            if (seenCycles.has(canon)) continue;
+            seenCycles.add(canon);
+            const legs = [e1, e2, e3, e4], totalProfit = e1.total + e2.total + e3.total + e4.total, totalJumps = e1.t.jumps + e2.t.jumps + e3.t.jumps + e4.t.jumps, totalSec = e1.t.sec + e2.t.sec + e3.t.sec + e4.t.sec;
+            const crMin = (totalProfit / totalSec) * 60;
+            circuits.push({ legs, totalProfit, totalJumps, totalSec, prefScore: e1.prefScore + e2.prefScore + e3.prefScore + e4.prefScore, crMin, crHr: crMin * 60, crJump: totalProfit / Math.max(1, totalJumps) });
+          }
+        }
+      }
+    }
+  }
+
+  circuits.sort((a, b) => {
+    if (b.prefScore !== a.prefScore) return b.prefScore - a.prefScore;
+    return sort === 'crMin' ? b.crMin - a.crMin : (sort === 'crJump' ? b.crJump - a.crJump : b.totalProfit - a.totalProfit);
+  });
+  document.getElementById('c-count').textContent = `${circuits.length.toLocaleString()} dockable circular loops found`;
+  const top = circuits.slice(0, 40);
+  if (!top.length) { outDiv.innerHTML = '<div class="chain-box empty-state">No profitable closed circuits found under these filters.</div>'; return; }
+
+  state._lastCircuits = top;
+  outDiv.innerHTML = top.map((c, idx) => `
+    <div class="chain-box">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+        <div><strong style="color:var(--gold);">#${idx+1} CIRCUIT:</strong> ${c.legs.map(l => starFac(l.from.faction) + esc(l.from.name)).join(' → ')} → ${esc(c.legs[0].from.name)}</div>
+        <div style="font-family:Consolas, monospace;">
+          <span class="profit">+${c.totalProfit.toLocaleString()} cr</span> | ${c.totalJumps}j (${fmtTime(c.totalSec)}) | <span class="profit">${fmtHr(c.crHr)}</span> (${Math.round(c.crMin).toLocaleString()}/m)
+          <button class="btn btn-secondary btn-sm" onclick="loadCircuitToBuilder(${idx})">Load in Builder</button>
+		  <button class="btn btn-sm" onclick="copyCircuitDiscord(${idx}, this)">Copy Discord</button>
+		  <button class="btn btn-secondary btn-sm" onclick="bookmarkCircuit(${idx}, this)">☆ Save</button>
+        </div>
+      </div>
+      ${c.legs.map((l, i) => `
+        <div class="chain-leg">
+          <div><strong>Leg ${i+1}:</strong> ${starFac(l.from.faction)}${gridTag(l.from.grid)}${esc(l.from.name)} [${esc(l.from.factionName)}] → ${starFac(l.to.faction)}${gridTag(l.to.grid)}${esc(l.to.name)} [${esc(l.to.factionName)}]<div style="margin-top:3px;">${renderPathHtml(l.from, l.to)}</div></div>
+          <div style="text-align:right; white-space:nowrap;">${starGood(l.r.good.key)}<strong>${esc(l.r.good.name)}</strong> (${l.units.toLocaleString()}u)<span class="sub">${l.r.buy.toLocaleString()} → ${l.r.sell.toLocaleString()} | <span class="profit">+${l.total.toLocaleString()} cr</span> (${jumpBadges(l.t)})</span></div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+window.loadCircuitToBuilder = function(idx) {
+  const c = state._lastCircuits?.[idx];
+  if (!c) return;
+  state.chain = c.legs.map(l => ({ ...l.r, t: l.t }));
+  state.chainStartBase = c.legs[0].from.key;
+  state.chainCurBase = c.legs[c.legs.length - 1].to.key;
+  document.querySelector('[data-tab="builder"]').click();
+  renderBuilder();
+};
+
+// ---------- TAB 4: MULTI-LEG BUILDER ----------
+window.startChain = function(fromKey, toKey, goodKey) {
+  const r = state.routes.find(x => x.from.key === fromKey && x.to.key === toKey && x.good.key === goodKey);
+  if (!r) return;
+  state.chain = [{ ...r, t: getTravelInfo(r.from, r.to) }];
+  state.chainStartBase = fromKey; state.chainCurBase = toKey;
+  document.querySelector('[data-tab="builder"]').click();
+  renderBuilder();
+};
+window.addLeg = function(fromKey, toKey, goodKey) {
+  const r = state.routes.find(x => x.from.key === fromKey && x.to.key === toKey && x.good.key === goodKey);
+  if (!r) return;
+  if (!state.chainStartBase) state.chainStartBase = fromKey;
+  state.chain.push({ ...r, t: getTravelInfo(r.from, r.to) });
+  state.chainCurBase = toKey;
+  renderBuilder();
+};
+
+function renderBuilder() {
+  const cargo = Math.max(1, parseInt(document.getElementById('g-cargo').value, 10) || 1);
+  const cats = getAllowedCats();
+  const maxJ = parseInt(document.getElementById('b-max-jumps').value, 10);
+  const sort = document.getElementById('b-sort').value;
+  const listDiv = document.getElementById('b-chain-list'), totalsSpan = document.getElementById('b-totals');
+
+  if (!state.chain.length) {
+    listDiv.innerHTML = state.chainCurBase ? `Starting at <strong>${esc(state.bases.get(state.chainCurBase)?.name)}</strong>. Pick your first leg below.` : 'Pick a starting base above and click "Start Here", or click "Chain" on any route.';
+    totalsSpan.textContent = '0 cr total';
+  } else {
+    let sumProfit = 0, sumJumps = 0, sumSec = 0;
+    listDiv.innerHTML = state.chain.map((leg, i) => {
+      const t = leg.customHops ? calcHopsTravelInfo(leg.from, leg.to, leg.customHops) : getTravelInfo(leg.from, leg.to);
+      const units = Math.floor(cargo / leg.good.vol), legTotal = units * leg.profit;
+      sumProfit += legTotal; if (t) { sumJumps += t.jumps; sumSec += t.sec; }
+      return `<div class="chain-leg" style="flex-direction:column; align-items:stretch;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <strong>Leg ${i+1}:</strong> ${starFac(leg.from.faction)}${gridTag(leg.from.grid)}${esc(leg.from.name)} → ${starFac(leg.to.faction)}${gridTag(leg.to.grid)}${esc(leg.to.name)}
+            ${leg.customHops ? '<span class="tag tag-star">CUSTOM PATH</span>' : ''}
+            <div style="margin-top:3px;">${renderPathHtml(leg.from, leg.to, leg.customHops || null)}</div>
+          </div>
+          <div style="text-align:right; white-space:nowrap;">
+            ${starGood(leg.good.key)}<span class="tag">${esc(leg.good.name)}</span> (${units.toLocaleString()}u) <span class="profit">+${legTotal.toLocaleString()} cr</span>
+            <span class="sub">${t ? t.jumps + 'j · ' + fmtTime(t.sec) : 'unreachable'}</span>
+            ${leg.from.sysIdx !== leg.to.sysIdx ? `<button class="btn btn-secondary btn-sm" style="margin-top:4px;" onclick="toggleAltPaths(${i})">Alt Paths</button>` : ''}
+          </div>
+        </div>
+        <div id="alt-paths-${i}" class="hidden" style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border);"></div>
+      </div>`;
+    }).join('');
+    const chainHr = sumSec > 0 ? fmtHr((sumProfit / sumSec) * 3600) : '0/h';
+    totalsSpan.textContent = `+${sumProfit.toLocaleString()} cr · ${sumJumps}j (${fmtTime(sumSec)}) · ${chainHr}${state.chainCurBase === state.chainStartBase ? ' [CLOSED LOOP]' : ''}`;
+  }
+
+  const tbody = document.getElementById('b-next-tbody');
+  if (!state.chainCurBase || !state.apsp) { tbody.innerHTML = '<tr><td colspan="7" class="empty-state">Choose a starting base and click "Start Here".</td></tr>'; return; }
+
+  const curBase = state.bases.get(state.chainCurBase), homeBase = state.bases.get(state.chainStartBase || state.chainCurBase);
+  document.getElementById('b-next-title').textContent = `Outgoing Legs from: ${curBase.name} (${curBase.sysName})  |  Home Base: ${homeBase.name}`;
+
+  const legs = [];
+  for (const r of state.routes) {
+    if (r.from.key !== state.chainCurBase || !isTradePermitted(r, cats)) continue;
+    const pref = evalTradePref(r);
+    if (!pref.ok) continue;
+    const t = getTravelInfo(r.from, r.to);
+    if (!t || (!isNaN(maxJ) && t.jumps > maxJ)) continue;
+    const units = Math.floor(cargo / r.good.vol);
+    if (units <= 0) continue;
+    const total = units * r.profit, homeT = getTravelInfo(r.to, homeBase), crMin = (total / t.sec) * 60;
+    legs.push({ r, t, units, total, prefScore: pref.score, crMin, crHr: crMin * 60, crJump: total / Math.max(1, t.jumps), homeJumps: homeT ? homeT.jumps : 999 });
+  }
+
+  legs.sort((a, b) => {
+    if (sort !== 'home' && b.prefScore !== a.prefScore) return b.prefScore - a.prefScore;
+    return sort === 'crMin' ? b.crMin - a.crMin : (sort === 'crJump' ? b.crJump - a.crJump : (sort === 'total' ? b.total - a.total : a.homeJumps - b.homeJumps || b.total - a.total));
+  });
+  const top = legs.slice(0, 80);
+  if (!top.length) { tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No reachable/dockable outgoing cargo from this base.</td></tr>'; return; }
+
+  tbody.innerHTML = top.map(m => `
+    <tr>
+      <td>${starGood(m.r.good.key)}<strong>${esc(m.r.good.name)}</strong> <span class="tag tag-vol">v${m.r.good.vol}</span></td>
+      <td>${starFac(m.r.to.faction)}${gridTag(m.r.to.grid)}${esc(m.r.to.name)} ${m.r.to.key === homeBase.key ? '<span class="tag tag-gate">HOME</span>' : ''}<span class="sub">${esc(m.r.to.sysName)} · ${esc(m.r.to.factionName)}${repBadgeForBase(m.r.to)}</span></td>
+      <td class="num">${m.r.buy.toLocaleString()} → ${m.r.sell.toLocaleString()}</td>
+      <td class="num profit">+${m.total.toLocaleString()}<span class="sub">${fmtHr(m.crHr)} (${Math.round(m.crMin).toLocaleString()}/m)</span></td>
+      <td class="num">${jumpBadges(m.t)}<span class="sub">${fmtTime(m.t.sec)}</span></td>
+      <td class="num">${m.homeJumps < 900 ? m.homeJumps + 'j' : '-'}</td>
+      <td><button class="btn btn-sm" onclick="addLeg('${esc(m.r.from.key)}','${esc(m.r.to.key)}','${esc(m.r.good.key)}')">+ Add</button></td>
+    </tr>
+  `).join('');
+}
+
+window.toggleAltPaths = function(legIdx) {
+  const box = document.getElementById(`alt-paths-${legIdx}`);
+  const leg = state.chain[legIdx];
+  if (!box || !leg) return;
+  if (!box.classList.contains('hidden')) { box.classList.add('hidden'); return; }
+
+  const alts = findAltPaths(leg.from, leg.to);
+  state._altPaths = state._altPaths || {};
+  state._altPaths[legIdx] = alts;
+
+  if (!alts.length) {
+    box.innerHTML = '<div style="color:var(--muted);">No alternative paths found.</div>';
+    box.classList.remove('hidden');
+    return;
+  }
+  const baseSet = new Set(alts[0].hops.slice(1).map(h => h.from.name));
+  const curSig = (leg.customHops || getJumpPath(leg.from.sysIdx, leg.to.sysIdx)).map(h => h.from.key + '>' + h.to.key + ':' + (h.jump?.type || '')).join('|');
+
+  box.innerHTML = `<div style="color:var(--gold); font-size:11px; font-weight:700; margin-bottom:5px;">ALTERNATIVE ROUTINGS FOR LEG ${legIdx + 1} (Click Use to switch):</div>` +
+    alts.map((a, ai) => {
+      const isCur = a.sig === curSig;
+      const altSysSet = new Set(a.hops.slice(1).map(h => h.from.name));
+      const avoided = [...baseSet].filter(s => !altSysSet.has(s)).slice(0, 2);
+      const safeTag = (a.t.holes === 0 && a.t.unstable === 0) ? '<span class="tag tag-gate">GATES ONLY</span>' : '';
+      const avoidTag = avoided.length ? `<span class="tag tag-vol">Avoids ${esc(avoided.join(', '))}</span>` : '';
+      const routeStr = a.hops.map(h => `${esc(h.from.name)} <span class="tag ${h.jump?.type === 'gate' ? 'tag-gate' : (h.jump?.type === 'hole' ? 'tag-hole' : 'tag-unstable')}">${(h.jump?.type || 'gate').toUpperCase()}</span>`).join(' → ') + ` → <strong>${esc(a.hops[a.hops.length - 1].to.name)}</strong>`;
+      return `<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding:5px 8px; margin-bottom:4px; background:var(--bg); border:1px solid ${isCur ? 'var(--gold)' : 'var(--border)'}; border-radius:4px; font-size:11.5px;">
+        <div><strong>#${ai + 1}</strong> ${safeTag}${avoidTag} ${routeStr}</div>
+        <div style="white-space:nowrap;">
+          <span style="font-family:Consolas,monospace;">${jumpBadges(a.t)} · ${fmtTime(a.t.sec)}</span>
+          <button class="btn ${isCur ? 'btn-secondary' : ''} btn-sm" style="margin-left:6px;" onclick="pickAltPath(${legIdx}, ${ai})">${isCur ? 'Active' : 'Use'}</button>
+        </div>
+      </div>`;
+    }).join('');
+  box.classList.remove('hidden');
+};
+
+window.pickAltPath = function(legIdx, altIdx) {
+  const alts = state._altPaths?.[legIdx];
+  if (!alts || !alts[altIdx]) return;
+  state.chain[legIdx].customHops = alts[altIdx].hops;
+  renderBuilder();
+};
+
+// ---------- TAB 5: LOOKUP ----------
+function populateLookupSelect() {
+  const mode = document.getElementById('k-mode').value, q = document.getElementById('k-filter').value.trim().toLowerCase(), sel = document.getElementById('k-select');
+  if (mode === 'comm') {
+    sel.innerHTML = [...state.goods.values()].filter(g => !q || g.name.toLowerCase().includes(q) || g.nick.toLowerCase().includes(q)).sort((a,b) => a.name.localeCompare(b.name))
+      .map(g => `<option value="${esc(g.key)}">${esc(g.name)} (v${g.vol} | Base ${g.price} cr)</option>`).join('');
+  } else if (mode === 'base') {
+    sel.innerHTML = state.baseList.filter(b => !q || matchText(b, q))
+      .map(b => `<option value="${esc(b.key)}">${esc(b.name)} — ${esc(b.sysName)} [${esc(b.region)}]</option>`).join('');
+  } else {
+    sel.innerHTML = state.sysList.filter(s => !q || s.name.toLowerCase().includes(q) || s.key.includes(q)).sort((a,b) => a.name.localeCompare(b.name))
+      .map(s => `<option value="${esc(s.key)}">${esc(s.name)} [${esc(s.nick)}]</option>`).join('');
+  }
+}
+
+function renderLookup() {
+  const mode = document.getElementById('k-mode').value, val = document.getElementById('k-select').value;
+  const lBody = document.getElementById('k-left-tbody'), rBody = document.getElementById('k-right-tbody'), banner = document.getElementById('k-status-banner');
+  banner.innerHTML = '';
+  if (!val) { lBody.innerHTML = ''; rBody.innerHTML = ''; return; }
+
+  if (mode === 'comm') {
+    document.getElementById('k-left-head').textContent = 'Sold At (Buy to Export)'; document.getElementById('k-left-mid').textContent = 'Price'; document.getElementById('k-left-right').textContent = 'Notes';
+    document.getElementById('k-right-head').textContent = 'Bought At (Sell Here)'; document.getElementById('k-right-mid').textContent = 'Price'; document.getElementById('k-right-right').textContent = 'Notes';
+    const bucket = state.marketsByGood.get(val) || { sellers: [], buyers: [] };
+    const sellers = bucket.sellers.slice().sort((a, b) => a.price - b.price);
+    const buyers = bucket.buyers.slice().sort((a, b) => b.price - a.price);
+    lBody.innerHTML = sellers.length ? sellers.map(e => `
+      <tr><td>${starFac(e.base.faction)}${gridTag(e.base.grid)}<strong>${esc(e.base.name)}</strong> ${isBaseDockable(e.base) ? '' : '<span class="tag tag-illegal">HOSTILE</span>'}<span class="sub">${esc(e.base.sysName)} · ${esc(e.base.factionName)}${repBadgeForBase(e.base)}</span></td>
+      <td class="num">${e.price.toLocaleString()}</td><td>x${e.mult.toFixed(2)} ${e.minRep >= 0 ? '<span class="tag tag-rep">Rep≥'+e.minRep+'</span>' : ''}</td></tr>
+    `).join('') : '<tr><td colspan="3" class="empty-state">Not sold anywhere</td></tr>';
+    rBody.innerHTML = buyers.length ? buyers.map(e => `
+      <tr><td>${starFac(e.base.faction)}${gridTag(e.base.grid)}<strong>${esc(e.base.name)}</strong> ${isBaseDockable(e.base) ? '' : '<span class="tag tag-illegal">HOSTILE</span>'}<span class="sub">${esc(e.base.sysName)} · ${esc(e.base.factionName)}${repBadgeForBase(e.base)}</span></td>
+      <td class="num profit">${e.price.toLocaleString()}</td><td>${e.sells ? 'Also sells' : 'Buy-only'} (x${e.mult.toFixed(2)})</td></tr>
+    `).join('') : '<tr><td colspan="3" class="empty-state">No buyers</td></tr>';
+  } else if (mode === 'base') {
+    const b = state.bases.get(val);
+    if (b) {
+      const dockOk = isBaseDockable(b);
+      banner.innerHTML = `${starFac(b.faction)}${gridTag(b.grid)}<strong>${esc(b.name)}</strong> — Faction: <strong>${esc(b.factionName)}</strong>${repBadgeForBase(b)} · ` +
+        (dockOk ? '<span class="tag tag-gate">DOCKABLE</span>' : '<span class="tag tag-illegal">HOSTILE / CANNOT DOCK</span>');
+    }
+    document.getElementById('k-left-head').textContent = 'Sold Here'; document.getElementById('k-left-mid').textContent = 'Price'; document.getElementById('k-left-right').textContent = 'Mult';
+    document.getElementById('k-right-head').textContent = 'Demanded Here (Buy-Only)'; document.getElementById('k-right-mid').textContent = 'Price'; document.getElementById('k-right-right').textContent = 'Mult';
+    const entries = state.marketsByBase.get(val) || [];
+    const sells = entries.filter(e => e.sells).sort((a, b) => a.good.name.localeCompare(b.good.name));
+    const buys = entries.filter(e => !e.sells).sort((a, b) => b.price - a.price);
+    lBody.innerHTML = sells.length ? sells.map(e => `<tr><td>${starGood(e.good.key)}<strong>${esc(e.good.name)}</strong> <span class="tag tag-vol">v${e.good.vol}</span></td><td class="num">${e.price.toLocaleString()}</td><td>x${e.mult.toFixed(2)}</td></tr>`).join('') : '<tr><td colspan="3" class="empty-state">Sells nothing</td></tr>';
+    rBody.innerHTML = buys.length ? buys.map(e => `<tr><td>${starGood(e.good.key)}<strong>${esc(e.good.name)}</strong> <span class="tag tag-vol">v${e.good.vol}</span></td><td class="num profit">${e.price.toLocaleString()}</td><td>x${e.mult.toFixed(2)}</td></tr>`).join('') : '<tr><td colspan="3" class="empty-state">No buy-only commodities</td></tr>';
+  } else {
+    const sys = state.sysList[state.sysIdx.get(val)];
+    if (sys) {
+      banner.innerHTML = `<strong>${esc(sys.name)}</strong> [${esc(sys.nick)}] · ` +
+        (sys.hasLanes ? `<span class="tag tag-gate">HAS TRADE LANES (${sys.lanes.length} chains)</span>` : `<span class="tag tag-hole">NO TRADE LANES (Cruise Only · ~${sys.avgHopKm} km avg hop)</span>`);
+    }
+    document.getElementById('k-left-head').textContent = 'Jump Connections Out'; document.getElementById('k-left-mid').textContent = 'Grid / Type'; document.getElementById('k-left-right').textContent = 'Lane Dist';
+    document.getElementById('k-right-head').textContent = 'Stations / Bases in System'; document.getElementById('k-right-mid').textContent = 'Grid / Faction'; document.getElementById('k-right-right').textContent = 'Status';
+    const jumps = sys ? sys.jumps : [], sysBases = state.baseList.filter(b => b.sysKey === val);
+    lBody.innerHTML = jumps.length ? jumps.map(j => {
+      const dst = state.sysList[state.sysIdx.get(j.to)];
+      const eff = getEffectiveJumpType(sys.key, j);
+      const hasRule = state.jumpRules.has(sys.key + '>' + j.to);
+      const cls = eff === 'gate' ? 'tag-gate' : (eff === 'hole' ? 'tag-hole' : 'tag-unstable');
+      return `<tr><td><strong>${esc(dst ? dst.name : j.to)}</strong><span class="sub">${esc(j.name)}</span></td>
+        <td class="num">${gridTag(j.grid)}<span class="tag ${cls}">${eff.toUpperCase()}</span></td>
+        <td>${!sys.hasLanes ? 'No lanes' : (j.offLaneKm < 900 ? j.offLaneKm + ' km' : '-')}
+          <button class="btn btn-secondary btn-sm" style="margin-left:6px;" onclick="toggleSystemJumpRule('${esc(sys.key)}','${esc(j.to)}')">${hasRule ? 'Restore' : 'Mark Unstable'}</button>
+        </td></tr>`;
+    }).join('') : '<tr><td colspan="3" class="empty-state">No jump connections</td></tr>';
+    rBody.innerHTML = sysBases.length ? sysBases.map(b => `
+      <tr><td>${starFac(b.faction)}<strong>${esc(b.name)}</strong></td><td class="num">${gridTag(b.grid)}${esc(b.factionName)}${repBadgeForBase(b)}</td><td>${isBaseDockable(b) ? '<span class="tag tag-gate">DOCKABLE</span>' : '<span class="tag tag-illegal">HOSTILE</span>'}</td></tr>
+    `).join('') : '<tr><td colspan="3" class="empty-state">No market bases in system</td></tr>';
+  }
+}
+
+function populateBaseDropdown(selId, filterId, includeAny) {
+  const q = document.getElementById(filterId).value.trim().toLowerCase(), sel = document.getElementById(selId);
+  const matches = state.baseList.filter(b => !q || matchText(b, q));
+  let html = includeAny ? '<option value="__ANY__">-- Any Base in Selected Region --</option>' : '';
+  html += matches.map(b => `<option value="${esc(b.key)}">${esc(b.name)} — ${esc(b.sysName)} [${esc(b.region)}]</option>`).join('');
+  sel.innerHTML = html;
+}
+function populateStaticSelects() {
+  populateBaseDropdown('c-start-base', 'c-base-search', true);
+  populateBaseDropdown('b-start-select', 'b-search', false);
+  populateLookupSelect();
+}
+function renderAll() {
+  renderRoutes(); renderLoops(); renderBuilder(); renderLookup(); renderBookmarks();
+  if (state._lastCircuits !== undefined || document.getElementById('c-results').innerHTML !== '') {
+    findCircularLoops();
+  }
+}
+
+function loadFile(file) {
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = async ev => {
+    try { const txt = ev.target.result, data = JSON.parse(txt); await saveBundle(txt); initFromData(data); }
+    catch (e) { alert('Invalid JSON file: ' + e.message); }
+  };
+  r.readAsText(file);
+}
+const dz = document.getElementById('dropzone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('dragover'); loadFile(e.dataTransfer.files[0]); });
+document.getElementById('fileInput').addEventListener('change', e => loadFile(e.target.files[0]));
+
+document.querySelectorAll('.rpill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    const g = pill.dataset.group, v = pill.dataset.val;
+    const set = g === 'r-orig' ? state.origRegions : (g === 'r-dest' ? state.destRegions : (g === 'l-orig' ? state.loopOrigRegions : state.loopDestRegions));
+    const all = document.querySelectorAll(`.rpill[data-group="${g}"]`);
+    if (v === 'ALL') { set.clear(); set.add('ALL'); all.forEach(p => p.classList.remove('active')); pill.classList.add('active'); }
+    else {
+      set.delete('ALL'); document.querySelector(`.rpill[data-group="${g}"][data-val="ALL"]`).classList.remove('active');
+      if (set.has(v)) { set.delete(v); pill.classList.remove('active'); } else { set.add(v); pill.classList.add('active'); }
+      if (set.size === 0) { set.add('ALL'); document.querySelector(`.rpill[data-group="${g}"][data-val="ALL"]`).classList.add('active'); }
+    }
+    if (g.startsWith('r-')) renderRoutes(); else renderLoops();
+  });
+});
+
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
+  });
+});
+
+function debounce(fn, ms = 140) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+
+document.getElementById('g-ship-preset').addEventListener('change', e => {
+  const opt = e.target.selectedOptions?.[0];
+  if (e.target.value) {
+    document.getElementById('g-cargo').value = e.target.value;
+    const sp = Number(opt?.dataset?.cruise) || 350;
+    document.getElementById('g-cruise-speed').value = sp;
+    state.cruiseKmS = sp / 1000;
+    state.intraCache = new Map();
+    state.sysPathCache = new Map();
+    savePrefs(); rebuildGraph(); renderAll();
+  }
+});
+document.getElementById('g-rep-profile').addEventListener('change', () => { savePrefs(); applyRepPreset(); rebuildGraph(); renderAll(); });
+document.getElementById('g-min-dock-rep').addEventListener('change', () => { savePrefs(); renderAll(); });
+document.getElementById('g-avoid-hostile-gates').addEventListener('change', () => { savePrefs(); rebuildGraph(); renderAll(); });
+
+document.getElementById('btn-rep-sheet').addEventListener('click', () => document.getElementById('rep-drawer').classList.toggle('hidden'));
+document.getElementById('btn-jump-rules').addEventListener('click', () => {
+  document.getElementById('jmp-drawer').classList.toggle('hidden');
+});
+document.getElementById('jmp-sys-a').addEventListener('change', updateJumpRuleSysB);
+document.getElementById('btn-bookmarks').addEventListener('click', () => {
+  document.getElementById('bm-drawer').classList.toggle('hidden');
+  renderBookmarks();
+});
+document.getElementById('bm-filter').addEventListener('input', debounce(renderBookmarks, 100));
+document.getElementById('btn-pref-drawer').addEventListener('click', () => document.getElementById('pref-drawer').classList.toggle('hidden'));
+document.getElementById('rep-filter').addEventListener('input', debounce(renderRepDrawer, 100));
+document.getElementById('pref-fac-search').addEventListener('input', debounce(renderPrefDrawer, 80));
+document.getElementById('pref-good-search').addEventListener('input', debounce(renderPrefDrawer, 80));
+document.getElementById('pref-mode').addEventListener('change', () => { savePrefs(); renderAll(); });
+['pref-fac-enabled', 'pref-good-enabled'].forEach(id => {
+  document.getElementById(id).addEventListener('change', () => { savePrefs(); updatePrefButtonLabel(); renderAll(); });
+});
+document.getElementById('pref-good-scope').addEventListener('change', () => {
+  savePrefs(); renderPrefDrawer(); renderAll();
+});
+
+['g-jump-mode', 'g-block-regions', 'g-fast-dock'].forEach(id => document.getElementById(id).addEventListener('change', () => { savePrefs(); rebuildGraph(); renderAll(); }));
+document.getElementById('g-block-goods').addEventListener('input', debounce(() => {
+  updateBlockedGoods(); savePrefs(); renderAll();
+}, 180));
+const onCruiseChange = () => {
+  state.cruiseKmS = Math.max(50, Number(document.getElementById('g-cruise-speed').value) || 350) / 1000;
+  state.intraCache = new Map();
+  state.sysPathCache = new Map();
+  savePrefs(); rebuildGraph(); renderAll();
+};
+document.getElementById('g-cruise-speed').addEventListener('input', debounce(onCruiseChange, 150));
+document.getElementById('g-cruise-speed').addEventListener('change', onCruiseChange);
+['g-cargo', 'cat-standard', 'cat-tech', 'cat-contraband', 'cat-special', 'g-hide-nonmbase'].forEach(id => {
+  document.getElementById(id).addEventListener('change', () => { savePrefs(); renderAll(); });
+  document.getElementById(id).addEventListener('input', debounce(() => { savePrefs(); renderAll(); }, 160));
+});
+
+['r-orig-q', 'r-dest-q', 'r-comm-q', 'r-max-jumps'].forEach(id => document.getElementById(id).addEventListener('input', debounce(renderRoutes)));
+document.getElementById('r-sort').addEventListener('change', renderRoutes);
+['l-orig-q', 'l-dest-q', 'l-max-jumps'].forEach(id => document.getElementById(id).addEventListener('input', debounce(renderLoops)));
+document.getElementById('l-sort').addEventListener('change', renderLoops);
+
+document.getElementById('c-base-search').addEventListener('input', debounce(() => populateBaseDropdown('c-start-base', 'c-base-search', true), 100));
+document.getElementById('c-run').addEventListener('click', findCircularLoops);
+
+document.getElementById('b-search').addEventListener('input', debounce(() => populateBaseDropdown('b-start-select', 'b-search', false), 100));
+document.getElementById('b-set-start').addEventListener('click', () => {
+  const v = document.getElementById('b-start-select').value; if (!v) return;
+  state.chain = []; state.chainStartBase = v; state.chainCurBase = v; renderBuilder();
+});
+document.getElementById('b-undo').addEventListener('click', () => {
+  if (!state.chain.length) return;
+  state.chain.pop(); state.chainCurBase = state.chain.length ? state.chain[state.chain.length - 1].to.key : state.chainStartBase; renderBuilder();
+});
+document.getElementById('b-reset').addEventListener('click', () => { state.chain = []; state.chainCurBase = state.chainStartBase; renderBuilder(); });
+document.getElementById('b-max-jumps').addEventListener('input', debounce(renderBuilder));
+document.getElementById('b-sort').addEventListener('change', renderBuilder);
+
+document.getElementById('k-mode').addEventListener('change', () => { populateLookupSelect(); renderLookup(); });
+document.getElementById('k-filter').addEventListener('input', debounce(() => { populateLookupSelect(); renderLookup(); }, 100));
+document.getElementById('k-select').addEventListener('change', renderLookup);
+document.getElementById('dm-note').addEventListener('input', updateDiscordPreviews);
+window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDiscordModal(); closeBookmarkInspectModal(); } });
+
+async function autoLoadHostedData() {
+  const db = await openDB();
+  const tx = db.transaction('data', 'readonly');
+  const store = tx.objectStore('data');
+  const req = store.get('bundle');
+  
+  req.onsuccess = async () => {
+    if (req.result) {
+      initFromData(JSON.parse(req.result));
+    } else {
+      // If no local cache exists, fetch discovery_data.json automatically from the server!
+      try {
+        document.getElementById('summaryText').textContent = 'Loading Sirius database from server...';
+        const res = await fetch('discovery_data.json');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const txt = await res.text();
+        await saveBundle(txt);
+        initFromData(JSON.parse(txt));
+      } catch (err) {
+        document.getElementById('summaryText').textContent = 'Could not auto-load discovery_data.json. Please drop it manually.';
+      }
+    }
+  };
+}
+
+window.addEventListener('DOMContentLoaded', autoLoadHostedData);
+</script>
+</body>
+</html>
