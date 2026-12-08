@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generated": "2026-12-08T00:06:48.794Z",
+  "generated": "2026-12-08T00:21:28.646Z",
   "profiles": [
     {
       "id": "corp_gateway_default_1",
@@ -9,8 +9,9 @@
       "settings": {
         "jumpMode": "freighter",
         "routePref": "fastest",
+        "shipPreset": "",
         "cargo": 5000,
-        "cruiseSpeed": 50,
+        "cruiseSpeed": 350,
         "repProfile": "co_nws_grp",
         "repOverrides": {
           "ku_koi_grp": -0.6,
