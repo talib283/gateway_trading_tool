@@ -875,6 +875,9 @@ const ACTIVE_PROFILE_KEY = 'GatewayActiveProfile_v1';
 const CORP_PRESETS_CACHE_KEY = 'GatewayCorpPresetsCache_v1';
 const USE_CUSTOM_BUNDLE_KEY = 'GatewayUseCustomBundle_v1';
 const STARTER_INIT_KEY = 'GatewayStarterInit_v1';
+const UI_STATE_KEY = 'GatewayUIState_v1';
+let _applyingProfile = false;
+let _restoringUI = false;
 
 function saveCustomReps() {
   try {
@@ -888,6 +891,7 @@ function saveCustomReps() {
       }));
     }
   } catch (e) {}
+  autoSaveActiveCustomProfile();
   updateProfileBarStatus();
 }
 
@@ -897,8 +901,9 @@ function loadSavedCustomReps() {
     if (!raw) return false;
     const saved = JSON.parse(raw);
     const curProfile = document.getElementById('g-rep-profile').value;
+    if (curProfile === '__ALL__') return false;
     if (saved && saved.reps && typeof saved.reps === 'object') {
-      if (!saved.profile || saved.profile === '__ALL__' || saved.profile === curProfile || curProfile === '__ALL__') {
+      if (saved.profile === curProfile) {
         state.activeReps = new Map(Object.entries(saved.reps));
         return true;
       }
@@ -970,17 +975,19 @@ function exportUserData() {
   savePrefs();
   saveBookmarks();
   saveJumpRules();
+  saveUIState();
 
   const backup = {
     app: 'GatewayDispatchTerminal',
-    version: 2,
+    version: 3,
     exportedAt: new Date().toISOString(),
     prefs: JSON.parse(localStorage.getItem(PREFS_KEY) || '{}'),
     bookmarks: JSON.parse(localStorage.getItem(BM_KEY) || '[]'),
     jumpRules: JSON.parse(localStorage.getItem(JMP_RULES_KEY) || '{}'),
     customReps: state.activeReps ? Object.fromEntries(state.activeReps) : null,
     userProfiles: state.userProfiles || [],
-    activeProfileId: state.activeProfileId || ''
+    activeProfileId: state.activeProfileId || '',
+    uiState: JSON.parse(localStorage.getItem(UI_STATE_KEY) || '{}')
   };
 
   const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
@@ -1020,10 +1027,14 @@ function importUserData(file) {
         state.activeProfileId = data.activeProfileId;
         localStorage.setItem(ACTIVE_PROFILE_KEY, state.activeProfileId);
       }
+      if (data.uiState && typeof data.uiState === 'object') {
+        localStorage.setItem(UI_STATE_KEY, JSON.stringify(data.uiState));
+      }
 
       loadPrefs();
       loadBookmarks();
       loadJumpRules();
+      restoreSimpleUIState();
 
       if (data.customReps && typeof data.customReps === 'object') {
         state.activeReps = new Map(Object.entries(data.customReps));
@@ -1033,7 +1044,11 @@ function importUserData(file) {
         applyRepPreset();
       }
 
-      if (state.raw) rebuildGraph();
+      if (state.raw) {
+        rebuildGraph();
+        populateStaticSelects();
+        restoreDynamicUIState();
+      }
       renderProfileBar();
       renderPrefDrawer();
       renderRepDrawer();
@@ -1058,6 +1073,7 @@ async function clearSavedData() {
   localStorage.removeItem(ACTIVE_PROFILE_KEY);
   localStorage.removeItem(USE_CUSTOM_BUNDLE_KEY);
   localStorage.removeItem(CORP_PRESETS_CACHE_KEY);
+  localStorage.removeItem(UI_STATE_KEY);
   const db = await openDB();
   db.transaction('data', 'readwrite').objectStore('data').clear();
   location.reload();
@@ -1125,6 +1141,7 @@ const BUILTIN_PRESETS = [
     settings: {
       jumpMode: 'freighter',
       routePref: 'fastest',
+      shipPreset: '',
       cargo: 4000,
       cruiseSpeed: 350,
       repProfile: '__ALL__',
@@ -1146,6 +1163,7 @@ const BUILTIN_PRESETS = [
     settings: {
       jumpMode: 'transport',
       routePref: 'fastest',
+      shipPreset: '',
       cargo: 4500,
       cruiseSpeed: 350,
       repProfile: '__ALL__',
@@ -1166,6 +1184,7 @@ function normalizeProfileSettings(s = {}) {
   return {
     jumpMode: s.jumpMode || 'freighter',
     routePref: s.routePref || 'fastest',
+    shipPreset: String(s.shipPreset || ''),
     cargo: Math.max(1, parseInt(s.cargo, 10) || 4000),
     cruiseSpeed: Math.max(50, parseInt(s.cruiseSpeed, 10) || 350),
     repProfile: s.repProfile || '__ALL__',
@@ -1226,10 +1245,26 @@ function computeRepOverrides() {
   return diff;
 }
 
+function getSelectedShipPresetLabel() {
+  const sel = document.getElementById('g-ship-preset');
+  return (sel && sel.selectedIndex > 0) ? sel.options[sel.selectedIndex].text : '';
+}
+
+function applyShipPresetLabel(label) {
+  const sel = document.getElementById('g-ship-preset');
+  if (!sel) return;
+  if (!label) { sel.value = ''; return; }
+  for (let i = 0; i < sel.options.length; i++) {
+    if (sel.options[i].text === label) { sel.selectedIndex = i; return; }
+  }
+  sel.value = '';
+}
+
 function captureCurrentProfileSettings() {
   return normalizeProfileSettings({
     jumpMode: document.getElementById('g-jump-mode').value,
     routePref: document.getElementById('g-route-pref').value,
+    shipPreset: getSelectedShipPresetLabel(),
     cargo: document.getElementById('g-cargo').value,
     cruiseSpeed: document.getElementById('g-cruise-speed').value,
     repProfile: document.getElementById('g-rep-profile').value,
@@ -1261,6 +1296,7 @@ function stableSettingsHash(rawCfg) {
   const sortObj = o => Object.keys(o).sort().reduce((acc, k) => { acc[k] = o[k]; return acc; }, {});
   return JSON.stringify({
     ...c,
+    shipPreset: '',
     prefFactions: c.prefFactions.slice().sort(),
     prefGoods: c.prefGoods.slice().sort(),
     coreGoods: c.coreGoods.slice().sort(),
@@ -1275,56 +1311,69 @@ function isProfileModified() {
   return stableSettingsHash(captureCurrentProfileSettings()) !== stableSettingsHash(active.settings);
 }
 
+function autoSaveActiveCustomProfile() {
+  if (_applyingProfile || !state.raw) return;
+  const prof = state.userProfiles.find(p => p.id === state.activeProfileId);
+  if (!prof) return;
+  prof.settings = captureCurrentProfileSettings();
+  saveUserProfiles();
+}
+
 function applyProfileSettings(rawCfg, skipHeavyRender = false) {
   const c = normalizeProfileSettings(rawCfg);
-  document.getElementById('g-jump-mode').value = c.jumpMode;
-  document.getElementById('g-route-pref').value = c.routePref;
-  document.getElementById('g-ship-preset').value = '';
-  document.getElementById('g-cargo').value = c.cargo;
-  document.getElementById('g-cruise-speed').value = c.cruiseSpeed;
-  document.getElementById('g-min-dock-rep').value = c.minDockRep;
-  document.getElementById('g-block-regions').value = c.blockRegions;
-  document.getElementById('g-block-goods').value = c.blockGoods;
-  document.getElementById('g-block-bases').value = c.blockBases;
-  document.getElementById('cat-standard').checked = c.catStandard;
-  document.getElementById('cat-tech').checked = c.catTech;
-  document.getElementById('cat-contraband').checked = c.catContraband;
-  document.getElementById('cat-special').checked = c.catSpecial;
-  document.getElementById('g-avoid-hostile-gates').checked = c.avoidHostileGates;
-  document.getElementById('g-hide-nonmbase').checked = c.hideNonMbase;
-  document.getElementById('g-fast-dock').checked = c.fastDock;
-  document.getElementById('pref-mode').value = c.prefMode;
-  document.getElementById('pref-fac-enabled').checked = c.prefFacEnabled;
-  document.getElementById('pref-good-enabled').checked = c.prefGoodEnabled;
-  document.getElementById('pref-good-scope').value = c.prefGoodScope;
+  _applyingProfile = true;
+  try {
+    document.getElementById('g-jump-mode').value = c.jumpMode;
+    document.getElementById('g-route-pref').value = c.routePref;
+    applyShipPresetLabel(c.shipPreset);
+    document.getElementById('g-cargo').value = c.cargo;
+    document.getElementById('g-cruise-speed').value = c.cruiseSpeed;
+    document.getElementById('g-min-dock-rep').value = c.minDockRep;
+    document.getElementById('g-block-regions').value = c.blockRegions;
+    document.getElementById('g-block-goods').value = c.blockGoods;
+    document.getElementById('g-block-bases').value = c.blockBases;
+    document.getElementById('cat-standard').checked = c.catStandard;
+    document.getElementById('cat-tech').checked = c.catTech;
+    document.getElementById('cat-contraband').checked = c.catContraband;
+    document.getElementById('cat-special').checked = c.catSpecial;
+    document.getElementById('g-avoid-hostile-gates').checked = c.avoidHostileGates;
+    document.getElementById('g-hide-nonmbase').checked = c.hideNonMbase;
+    document.getElementById('g-fast-dock').checked = c.fastDock;
+    document.getElementById('pref-mode').value = c.prefMode;
+    document.getElementById('pref-fac-enabled').checked = c.prefFacEnabled;
+    document.getElementById('pref-good-enabled').checked = c.prefGoodEnabled;
+    document.getElementById('pref-good-scope').value = c.prefGoodScope;
 
-  const repSel = document.getElementById('g-rep-profile');
-  repSel.value = [...repSel.options].some(o => o.value === c.repProfile) ? c.repProfile : '__ALL__';
-  applyRepPreset();
-  if (state.activeReps && c.repOverrides) {
-    for (const [k, v] of Object.entries(c.repOverrides)) {
-      state.activeReps.set(k.toLowerCase(), Math.max(-1, Math.min(1, Number(v) || 0)));
+    const repSel = document.getElementById('g-rep-profile');
+    repSel.value = [...repSel.options].some(o => o.value === c.repProfile) ? c.repProfile : '__ALL__';
+    applyRepPreset();
+    if (state.activeReps && c.repOverrides) {
+      for (const [k, v] of Object.entries(c.repOverrides)) {
+        state.activeReps.set(k.toLowerCase(), Math.max(-1, Math.min(1, Number(v) || 0)));
+      }
+      renderRepDrawer();
     }
-    renderRepDrawer();
+    saveCustomReps();
+
+    state.prefFactions = new Set(c.prefFactions);
+    state.prefGoods = new Set(c.prefGoods);
+    state.coreGoods = new Set(c.coreGoods);
+
+    state.jumpRules = new Map(Object.entries(c.jumpRules || {}));
+    saveJumpRules();
+    renderJumpRulesList();
+
+    state.cruiseKmS = Math.max(50, Number(c.cruiseSpeed) || 350) / 1000;
+    state.intraCache = new Map();
+    state.sysPathCache = new Map();
+    updateBlockedGoods();
+    updateBlockedBases();
+    savePrefs();
+    renderPrefDrawer();
+    renderProfileBar();
+  } finally {
+    _applyingProfile = false;
   }
-  saveCustomReps();
-
-  state.prefFactions = new Set(c.prefFactions);
-  state.prefGoods = new Set(c.prefGoods);
-  state.coreGoods = new Set(c.coreGoods);
-
-  state.jumpRules = new Map(Object.entries(c.jumpRules || {}));
-  saveJumpRules();
-  renderJumpRulesList();
-
-  state.cruiseKmS = Math.max(50, Number(c.cruiseSpeed) || 350) / 1000;
-  state.intraCache = new Map();
-  state.sysPathCache = new Map();
-  updateBlockedGoods();
-  updateBlockedBases();
-  savePrefs();
-  renderPrefDrawer();
-  renderProfileBar();
 
   if (!skipHeavyRender && state.raw) {
     rebuildGraph();
@@ -1420,7 +1469,8 @@ function updateProfileBarStatus() {
   const mod = isProfileModified();
   badge.classList.toggle('hidden', !isBuiltin);
   dirty.classList.toggle('hidden', !mod);
-  btnUpd.disabled = isBuiltin;
+  btnUpd.textContent = isBuiltin ? 'Read-Only' : 'Auto-Saved ✓';
+  btnUpd.disabled = true;
   btnRen.disabled = isBuiltin;
   btnDel.disabled = isBuiltin;
   btnRev.disabled = !mod;
@@ -1437,7 +1487,7 @@ window.selectProfileById = function(id) {
 window.saveAsNewProfile = function() {
   const cur = getAllProfiles().find(p => p.id === state.activeProfileId);
   const suggestion = cur && !cur.builtin ? (cur.name + ' (Copy)') : '';
-  const name = prompt('Enter a name for your new profile (e.g. "My Whale" or "Smuggler Alt"):', suggestion);
+  const name = prompt('Enter a name for your new profile (e.g. "My Whale" or "Smuggling Alt"):', suggestion);
   if (!name || !name.trim()) return;
   const cleanName = name.trim();
   const id = 'usr_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
@@ -1485,13 +1535,21 @@ window.deleteActiveProfile = function() {
 };
 
 window.exportPresetsJson = function() {
-  if (isProfileModified()) {
-    if (!confirm('You have unsaved MODIFIED settings on the active profile.\nClick "Update" or "Save As New" first if you want them exported.\n\nContinue exporting anyway?')) return;
-  }
   const byName = new Map();
   for (const p of state.corpPresets) byName.set(p.name.toLowerCase(), { ...p, builtin: true });
   for (const p of state.userProfiles) byName.set(p.name.toLowerCase(), { id: 'corp_' + p.name.toLowerCase().replace(/[^a-z0-9]+/g, '_'), name: p.name, builtin: true, settings: p.settings });
-  if (!byName.size) {
+
+  if (isProfileModified()) {
+    const inc = confirm('You have live settings on the screen that aren\'t saved as a Custom Profile yet.\n\nOK = Save & include your current screen settings into presets.json\nCancel = Export only saved profiles');
+    if (inc) {
+      const nm = prompt('Name for this Corp Preset:', '★ [Corp] Gateway Setup');
+      if (nm && nm.trim()) {
+        const cleanName = nm.trim();
+        const cid = 'corp_' + cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+        byName.set(cleanName.toLowerCase(), { id: cid, name: cleanName, builtin: true, settings: captureCurrentProfileSettings() });
+      }
+    }
+  } else if (!byName.size) {
     const nm = prompt('Name for this preset:', '★ [Corp] Gateway Freighter');
     if (!nm || !nm.trim()) return;
     byName.set(nm.toLowerCase(), { id: 'corp_' + nm.toLowerCase().replace(/[^a-z0-9]+/g, '_'), name: nm.trim(), builtin: true, settings: captureCurrentProfileSettings() });
@@ -1534,11 +1592,129 @@ window.importPresetsFile = function(file) {
   if (inp) inp.value = '';
 };
 
+const UI_SIMPLE_IDS = [
+  'r-orig-q', 'r-dest-q', 'r-comm-q', 'r-max-jumps', 'r-sort',
+  'l-orig-q', 'l-dest-q', 'l-max-jumps', 'l-sort',
+  'c-base-search', 'c-region', 'c-legs', 'c-max-leg-jumps', 'c-sort',
+  'o-base-search', 'o-region', 'o-min-legs', 'o-max-legs', 'o-max-leg-jumps', 'o-focus-rule', 'o-sort', 'o-focus-facs', 'o-focus-goods', 'o-micro-mode',
+  'j-orig-search', 'j-dest-search', 'j-min-legs', 'j-max-legs', 'j-max-leg-jumps', 'j-focus-rule', 'j-sort', 'j-focus-facs', 'j-focus-goods', 'j-micro-mode',
+  'b-search', 'b-max-jumps', 'b-sort',
+  'k-mode', 'k-filter'
+];
+const UI_DYN_SELECT_IDS = ['c-start-base', 'o-start-base', 'b-start-select', 'j-orig-base', 'j-dest-base', 'k-select'];
+
+function saveUIState() {
+  if (_restoringUI) return;
+  try {
+    const activeTabBtn = document.querySelector('.tab.active');
+    const prev = JSON.parse(localStorage.getItem(UI_STATE_KEY) || '{}');
+    const inputs = { ...(prev.inputs || {}) };
+    for (const id of UI_SIMPLE_IDS) {
+      const el = document.getElementById(id);
+      if (el) inputs[id] = el.value;
+    }
+    if (state.raw) {
+      for (const id of UI_DYN_SELECT_IDS) {
+        const el = document.getElementById(id);
+        if (el && el.value) inputs[id] = el.value;
+      }
+    }
+    const ui = {
+      activeTab: activeTabBtn ? activeTabBtn.dataset.tab : (prev.activeTab || 'routes'),
+      inputs,
+      regions: {
+        'r-orig': [...state.origRegions],
+        'r-dest': [...state.destRegions],
+        'l-orig': [...state.loopOrigRegions],
+        'l-dest': [...state.loopDestRegions],
+        'j-orig': [...state.journeyOrigRegions],
+        'j-dest': [...state.journeyDestRegions]
+      },
+      chainStart: state.raw ? state.chainStartBase : (prev.chainStart || null),
+      chainCur: state.raw ? state.chainCurBase : (prev.chainCur || null),
+      chain: state.raw ? state.chain.map(serializeLegForBm) : (prev.chain || [])
+    };
+    localStorage.setItem(UI_STATE_KEY, JSON.stringify(ui));
+  } catch (e) {}
+}
+
+function restoreSimpleUIState() {
+  _restoringUI = true;
+  try {
+    const raw = localStorage.getItem(UI_STATE_KEY);
+    if (!raw) return;
+    const ui = JSON.parse(raw);
+    if (ui.activeTab) {
+      const btn = document.querySelector(`.tab[data-tab="${ui.activeTab}"]`);
+      if (btn) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + ui.activeTab)?.classList.remove('hidden');
+      }
+    }
+    if (ui.inputs) {
+      for (const id of UI_SIMPLE_IDS) {
+        const el = document.getElementById(id);
+        if (el && ui.inputs[id] !== undefined) el.value = ui.inputs[id];
+      }
+    }
+    if (ui.regions) {
+      const map = {
+        'r-orig': state.origRegions, 'r-dest': state.destRegions,
+        'l-orig': state.loopOrigRegions, 'l-dest': state.loopDestRegions,
+        'j-orig': state.journeyOrigRegions, 'j-dest': state.journeyDestRegions
+      };
+      for (const [g, set] of Object.entries(map)) {
+        if (Array.isArray(ui.regions[g]) && ui.regions[g].length) {
+          set.clear();
+          ui.regions[g].forEach(v => set.add(v));
+          document.querySelectorAll(`.rpill[data-group="${g}"]`).forEach(p => {
+            p.classList.toggle('active', set.has(p.dataset.val));
+          });
+        }
+      }
+    }
+  } catch (e) {} finally {
+    _restoringUI = false;
+  }
+}
+
+function restoreDynamicUIState() {
+  _restoringUI = true;
+  try {
+    const raw = localStorage.getItem(UI_STATE_KEY);
+    if (!raw) return;
+    const ui = JSON.parse(raw);
+    if (ui.inputs) {
+      for (const id of UI_DYN_SELECT_IDS) {
+        const el = document.getElementById(id);
+        if (el && ui.inputs[id] && [...el.options].some(o => o.value === ui.inputs[id])) {
+          el.value = ui.inputs[id];
+        }
+      }
+    }
+    if (ui.chainStart && state.bases.has(ui.chainStart)) state.chainStartBase = ui.chainStart;
+    if (ui.chainCur && state.bases.has(ui.chainCur)) state.chainCurBase = ui.chainCur;
+    if (Array.isArray(ui.chain) && ui.chain.length) {
+      const hydrated = hydrateBookmark({ legs: ui.chain });
+      if (hydrated && hydrated.length) {
+        state.chain = hydrated;
+        if (!state.chainStartBase) state.chainStartBase = hydrated[0].from.key;
+        if (!state.chainCurBase) state.chainCurBase = hydrated[hydrated.length - 1].to.key;
+      }
+    }
+  } catch (e) {} finally {
+    _restoringUI = false;
+  }
+}
+
 function savePrefs() {
   try {
     localStorage.setItem(PREFS_KEY, JSON.stringify({
       jumpMode: document.getElementById('g-jump-mode').value,
       routePref: document.getElementById('g-route-pref').value,
+      shipPreset: getSelectedShipPresetLabel(),
       cargo: document.getElementById('g-cargo').value,
       cruiseSpeed: document.getElementById('g-cruise-speed').value,
       repProfile: document.getElementById('g-rep-profile').value,
@@ -1562,6 +1738,7 @@ function savePrefs() {
       prefGoods: [...state.prefGoods]
     }));
   } catch (e) {}
+  autoSaveActiveCustomProfile();
   updateProfileBarStatus();
 }
 
@@ -1572,6 +1749,7 @@ function loadPrefs() {
     const p = JSON.parse(raw);
     if (p.jumpMode) document.getElementById('g-jump-mode').value = p.jumpMode;
     if (p.routePref) document.getElementById('g-route-pref').value = p.routePref;
+    if (p.shipPreset !== undefined) applyShipPresetLabel(p.shipPreset);
     if (p.cargo) document.getElementById('g-cargo').value = p.cargo;
     if (p.cruiseSpeed) document.getElementById('g-cruise-speed').value = p.cruiseSpeed;
     if (p.minDockRep) document.getElementById('g-min-dock-rep').value = p.minDockRep;
@@ -1766,7 +1944,9 @@ function initFromData(data) {
 
   rebuildGraph();
   populateStaticSelects();
+  restoreDynamicUIState();
   populateJumpRuleSelects();
+  renderProfileBar();
   renderAll();
 }
 
@@ -1910,6 +2090,8 @@ function applyRepPreset() {
 window.resetActiveReps = function() {
   localStorage.removeItem(CUSTOM_REPS_KEY);
   applyRepPreset();
+  autoSaveActiveCustomProfile();
+  updateProfileBarStatus();
   rebuildGraph();
   renderAll();
 };
@@ -2098,6 +2280,7 @@ function loadJumpRules() {
 function saveJumpRules() {
   try { localStorage.setItem(JMP_RULES_KEY, JSON.stringify(Object.fromEntries(state.jumpRules))); } catch (e) {}
   updateJumpRulesBtn();
+  autoSaveActiveCustomProfile();
   updateProfileBarStatus();
 }
 
@@ -4546,7 +4729,8 @@ function renderBuilder() {
     const chainHr = sumSec > 0 ? fmtHr((sumProfit / sumSec) * 3600) : '0/h';
     totalsSpan.textContent = `+${sumProfit.toLocaleString()} cr · ${sumJumps}j (${fmtTime(sumSec)}) · ${chainHr}${state.chainCurBase === state.chainStartBase ? ' [CLOSED LOOP]' : ''}`;
   }
-
+  
+  if (state.raw) saveUIState();	
   const tbody = document.getElementById('b-next-tbody');
   if (!state.chainCurBase || !state.apsp) { tbody.innerHTML = '<tr><td colspan="7" class="empty-state">Choose a starting base and click "Start Here".</td></tr>'; return; }
 
@@ -4780,6 +4964,7 @@ document.querySelectorAll('.rpill').forEach(pill => {
       if (set.has(v)) { set.delete(v); pill.classList.remove('active'); } else { set.add(v); pill.classList.add('active'); }
       if (set.size === 0) { set.add('ALL'); document.querySelector(`.rpill[data-group="${g}"][data-val="ALL"]`).classList.add('active'); }
     }
+    saveUIState();
     if (g.startsWith('r-')) renderRoutes();
     else if (g.startsWith('l-')) renderLoops();
     else if (g === 'j-orig') {
@@ -4797,6 +4982,7 @@ document.querySelectorAll('.tab').forEach(btn => {
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
     btn.classList.add('active');
     document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
+    saveUIState();
   });
 });
 
@@ -4847,6 +5033,9 @@ document.getElementById('pref-good-scope').addEventListener('change', () => {
 });
 
 ['g-jump-mode', 'g-route-pref', 'g-block-regions', 'g-fast-dock'].forEach(id => document.getElementById(id).addEventListener('change', () => { savePrefs(); rebuildGraph(); renderAll(); }));
+document.getElementById('g-block-regions').addEventListener('input', debounce(() => {
+  savePrefs(); rebuildGraph(); renderAll();
+}, 220));
 document.getElementById('g-block-goods').addEventListener('input', debounce(() => {
   updateBlockedGoods(); savePrefs(); renderAll();
 }, 180));
@@ -4854,6 +5043,7 @@ document.getElementById('g-block-bases').addEventListener('input', debounce(() =
   updateBlockedBases(); savePrefs(); renderAll();
 }, 180));
 const onCruiseChange = () => {
+  document.getElementById('g-ship-preset').value = '';
   state.cruiseKmS = Math.max(50, Number(document.getElementById('g-cruise-speed').value) || 350) / 1000;
   state.intraCache = new Map();
   state.sysPathCache = new Map();
@@ -4861,22 +5051,23 @@ const onCruiseChange = () => {
 };
 document.getElementById('g-cruise-speed').addEventListener('input', debounce(onCruiseChange, 150));
 document.getElementById('g-cruise-speed').addEventListener('change', onCruiseChange);
+document.getElementById('g-cargo').addEventListener('input', () => { document.getElementById('g-ship-preset').value = ''; });
 ['g-cargo', 'cat-standard', 'cat-tech', 'cat-contraband', 'cat-special', 'g-hide-nonmbase'].forEach(id => {
   document.getElementById(id).addEventListener('change', () => { savePrefs(); renderAll(); });
   document.getElementById(id).addEventListener('input', debounce(() => { savePrefs(); renderAll(); }, 160));
 });
 
-['r-orig-q', 'r-dest-q', 'r-comm-q', 'r-max-jumps'].forEach(id => document.getElementById(id).addEventListener('input', debounce(renderRoutes)));
-document.getElementById('r-sort').addEventListener('change', renderRoutes);
-['l-orig-q', 'l-dest-q', 'l-max-jumps'].forEach(id => document.getElementById(id).addEventListener('input', debounce(renderLoops)));
-document.getElementById('l-sort').addEventListener('change', renderLoops);
+['r-orig-q', 'r-dest-q', 'r-comm-q', 'r-max-jumps'].forEach(id => document.getElementById(id).addEventListener('input', debounce(() => { saveUIState(); renderRoutes(); })));
+document.getElementById('r-sort').addEventListener('change', () => { saveUIState(); renderRoutes(); });
+['l-orig-q', 'l-dest-q', 'l-max-jumps'].forEach(id => document.getElementById(id).addEventListener('input', debounce(() => { saveUIState(); renderLoops(); })));
+document.getElementById('l-sort').addEventListener('change', () => { saveUIState(); renderLoops(); });
 
-document.getElementById('c-base-search').addEventListener('input', debounce(() => populateBaseDropdown('c-start-base', 'c-base-search', true), 100));
+document.getElementById('c-base-search').addEventListener('input', debounce(() => { saveUIState(); populateBaseDropdown('c-start-base', 'c-base-search', true); }, 100));
 document.getElementById('c-run').addEventListener('click', findCircularLoops);
-document.getElementById('o-base-search').addEventListener('input', debounce(() => populateBaseDropdown('o-start-base', 'o-base-search', true), 100));
+document.getElementById('o-base-search').addEventListener('input', debounce(() => { saveUIState(); populateBaseDropdown('o-start-base', 'o-base-search', true); }, 100));
 document.getElementById('o-run').addEventListener('click', findEfficientCircuits);
 
-document.getElementById('b-search').addEventListener('input', debounce(() => populateBaseDropdown('b-start-select', 'b-search', false), 100));
+document.getElementById('b-search').addEventListener('input', debounce(() => { saveUIState(); populateBaseDropdown('b-start-select', 'b-search', false); }, 100));
 document.getElementById('b-set-start').addEventListener('click', () => {
   const v = document.getElementById('b-start-select').value; if (!v) return;
   state.chain = []; state.chainStartBase = v; state.chainCurBase = v; renderBuilder();
@@ -4886,17 +5077,24 @@ document.getElementById('b-undo').addEventListener('click', () => {
   state.chain.pop(); state.chainCurBase = state.chain.length ? state.chain[state.chain.length - 1].to.key : state.chainStartBase; renderBuilder();
 });
 document.getElementById('b-reset').addEventListener('click', () => { state.chain = []; state.chainCurBase = state.chainStartBase; renderBuilder(); });
-document.getElementById('b-max-jumps').addEventListener('input', debounce(renderBuilder));
-document.getElementById('b-sort').addEventListener('change', renderBuilder);
+document.getElementById('b-max-jumps').addEventListener('input', debounce(() => { saveUIState(); renderBuilder(); }));
+document.getElementById('b-sort').addEventListener('change', () => { saveUIState(); renderBuilder(); });
 
-document.getElementById('k-mode').addEventListener('change', () => { populateLookupSelect(); renderLookup(); });
-document.getElementById('k-filter').addEventListener('input', debounce(() => { populateLookupSelect(); renderLookup(); }, 100));
-document.getElementById('k-select').addEventListener('change', renderLookup);
+document.getElementById('k-mode').addEventListener('change', () => { populateLookupSelect(); renderLookup(); saveUIState(); });
+document.getElementById('k-filter').addEventListener('input', debounce(() => { populateLookupSelect(); renderLookup(); saveUIState(); }, 100));
+document.getElementById('k-select').addEventListener('change', () => { renderLookup(); saveUIState(); });
 document.getElementById('dm-note').addEventListener('input', updateDiscordPreviews);
 window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDiscordModal(); closeBookmarkInspectModal(); } });
-document.getElementById('j-orig-search').addEventListener('input', debounce(() => populateJourneyBaseDropdown('j-orig-base', 'j-orig-search', state.journeyOrigRegions), 100));
-document.getElementById('j-dest-search').addEventListener('input', debounce(() => populateJourneyBaseDropdown('j-dest-base', 'j-dest-search', state.journeyDestRegions), 100));
+document.getElementById('j-orig-search').addEventListener('input', debounce(() => { saveUIState(); populateJourneyBaseDropdown('j-orig-base', 'j-orig-search', state.journeyOrigRegions); }, 100));
+document.getElementById('j-dest-search').addEventListener('input', debounce(() => { saveUIState(); populateJourneyBaseDropdown('j-dest-base', 'j-dest-search', state.journeyDestRegions); }, 100));
 document.getElementById('j-run').addEventListener('click', craftABJourneys);
+
+for (const id of [...UI_SIMPLE_IDS, ...UI_DYN_SELECT_IDS]) {
+  const el = document.getElementById(id);
+  if (!el) continue;
+  el.addEventListener('change', saveUIState);
+  if (el.tagName === 'INPUT') el.addEventListener('input', debounce(saveUIState, 160));
+}
 
 document.getElementById('p-select').addEventListener('change', e => {
   selectProfileById(e.target.value);
@@ -4909,7 +5107,6 @@ async function bootLoadData() {
     return;
   }
 
-  // 1. Try loading hosted presets.json (non-fatal if absent)
   try {
     const pRes = await fetch('./presets.json', { cache: 'no-cache' });
     if (pRes.ok) {
@@ -4918,14 +5115,12 @@ async function bootLoadData() {
     }
   } catch (e) {}
 
-  // 2. Respect custom manual bundle if user explicitly loaded one
   if (localStorage.getItem(USE_CUSTOM_BUNDLE_KEY) === '1') {
     const ok = await loadSavedBundle();
     if (ok) return;
     localStorage.removeItem(USE_CUSTOM_BUNDLE_KEY);
   }
 
-  // 3. Auto-fetch hosted discovery_data.json and auto-update IndexedDB if newer
   try {
     const dRes = await fetch('./discovery_data.json', { cache: 'no-cache' });
     if (dRes.ok) {
@@ -4945,7 +5140,6 @@ async function bootLoadData() {
     }
   } catch (e) {}
 
-  // 4. Offline / missing hosted file fallback
   await loadSavedBundle();
 }
 
@@ -4955,6 +5149,7 @@ window.addEventListener('DOMContentLoaded', () => {
   loadBookmarks();
   loadJumpRules();
   loadSavedCustomReps();
+  restoreSimpleUIState();
   renderProfileBar();
   renderPrefDrawer();
   renderRepDrawer();
