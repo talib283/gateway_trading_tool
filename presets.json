@@ -1,0 +1,684 @@
+{
+  "schemaVersion": 1,
+  "generated": "2026-12-08T00:06:48.794Z",
+  "profiles": [
+    {
+      "id": "corp_gateway_default_1",
+      "name": "Gateway Default 1",
+      "builtin": true,
+      "settings": {
+        "jumpMode": "freighter",
+        "routePref": "fastest",
+        "cargo": 5000,
+        "cruiseSpeed": 50,
+        "repProfile": "co_nws_grp",
+        "repOverrides": {
+          "ku_koi_grp": -0.6,
+          "co_be_grp": -0.6
+        },
+        "minDockRep": "-0.59",
+        "blockRegions": "Ga, copernicus, alaska, kepler, galileo, omega-5",
+        "blockGoods": "Fire pearls, Detroit Light Arms, Daumann, Counterfeit, Hybrid, Military, Kemwer, Nox, Black, Amulets, Volgo",
+        "blockBases": "Landing, Atmosphere",
+        "catStandard": true,
+        "catTech": false,
+        "catContraband": false,
+        "catSpecial": false,
+        "avoidHostileGates": false,
+        "hideNonMbase": true,
+        "fastDock": true,
+        "prefMode": "boost",
+        "prefFacEnabled": true,
+        "prefGoodEnabled": true,
+        "prefGoodScope": "weighted",
+        "prefFactions": [
+          "co_alg_grp",
+          "gd_im_grp",
+          "gd_z_grp",
+          "co_ti_grp",
+          "br_p_grp",
+          "co_kt_grp",
+          "br_n_grp",
+          "co_ic_grp",
+          "co_ni_grp",
+          "fc_rn_grp"
+        ],
+        "prefGoods": [
+          "commodity_super_alloys",
+          "commodity_high_performance_alloys",
+          "commodity_high_temp_alloys",
+          "commodity_critical_temp_alloys",
+          "commodity_basic_alloys",
+          "commodity_niobium",
+          "commodity_beryllium_ca",
+          "commodity_beryllium",
+          "commodity_boron",
+          "commodity_silver",
+          "commodity_argentium_silver",
+          "commodity_iron",
+          "commodity_tungsten",
+          "commodity_aluminium",
+          "commodity_mining_machinery",
+          "commodity_h_fuel",
+          "commodity_engine_components",
+          "commodity_optronics",
+          "commodity_optronic_arrays",
+          "commodity_quantum_arrays",
+          "commodity_cardamine_fake01",
+          "commodity_nox_fake01",
+          "commodity_consumer_goods_br",
+          "commodity_consumer_goods_ku",
+          "commodity_consumer_goods_rh",
+          "commodity_consumer_goods_ga",
+          "commodity_alien_artifacts_fake01",
+          "commodity_consumer_goods",
+          "commodity_fertilizers",
+          "commodity_hazmat_canisters",
+          "commodity_terraforming_gases",
+          "commodity_food",
+          "commodity_food_br",
+          "commodity_food_ga",
+          "commodity_heavy_water",
+          "commodity_water",
+          "commodity_ablativearmor",
+          "commodity_hydrogen",
+          "commodity_biodome",
+          "commodity_copper"
+        ],
+        "coreGoods": [
+          "commodity_niobium",
+          "commodity_beryllium_ca",
+          "commodity_beryllium",
+          "commodity_boron",
+          "commodity_silver",
+          "commodity_tungsten",
+          "commodity_high_temp_alloys",
+          "commodity_super_alloys",
+          "commodity_copper"
+        ],
+        "jumpRules": {
+          "hi01>ew04": "unstable",
+          "ew04>hi01": "unstable",
+          "ew04>rh08": "unstable",
+          "rh08>ew04": "unstable",
+          "li05>st01": "unstable",
+          "st01>li05": "unstable",
+          "bw10>iw11": "unstable",
+          "iw11>bw10": "unstable",
+          "br08>ga08": "unstable",
+          "ga08>br08": "unstable",
+          "br05>ew08": "unstable",
+          "ew08>br05": "unstable",
+          "hi01>st06": "unstable",
+          "st06>hi01": "unstable"
+        }
+      }
+    }
+  ],
+  "starterBookmarks": [
+    {
+      "id": "bm_1796515548519_511",
+      "title": "4-Leg: Kensington Shipping Platform → Pecos, Camp Lister → Wichter Station → Sabah Shipyard",
+      "note": "",
+      "legs": [
+        {
+          "f": "br01_07_base",
+          "t": "iw11_02_base",
+          "g": "commodity_mox_fuel",
+          "hops": null
+        },
+        {
+          "f": "iw11_02_base",
+          "t": "ew12_02_base",
+          "g": "commodity_copper",
+          "hops": null
+        },
+        {
+          "f": "ew12_02_base",
+          "t": "iw11_03_base",
+          "g": "commodity_high_temp_alloys",
+          "hops": null
+        },
+        {
+          "f": "iw11_03_base",
+          "t": "br01_07_base",
+          "g": "commodity_ship_hull_panels",
+          "hops": null
+        }
+      ]
+    },
+    {
+      "id": "bm_1796513502623_878",
+      "title": "4-Leg: Kensington Shipping Platform → Pecos, Camp Lister → Wichter Station → Sabah Shipyard",
+      "note": "",
+      "legs": [
+        {
+          "f": "br01_07_base",
+          "t": "iw11_02_base",
+          "g": "commodity_mox_fuel",
+          "hops": null
+        },
+        {
+          "f": "iw11_02_base",
+          "t": "ew12_02_base",
+          "g": "commodity_copper",
+          "hops": null
+        },
+        {
+          "f": "ew12_02_base",
+          "t": "iw11_03_base",
+          "g": "commodity_high_temp_alloys",
+          "hops": null
+        },
+        {
+          "f": "iw11_03_base",
+          "t": "br01_07_base",
+          "g": "commodity_ship_hull_panels",
+          "hops": null
+        }
+      ]
+    },
+    {
+      "id": "bm_1796496936168_352",
+      "title": "Journey: Wichter Station → Kensington Shipping Platform (5 legs)",
+      "note": "",
+      "legs": [
+        {
+          "f": "ew12_02_base",
+          "t": "li03_04_base",
+          "g": "commodity_high_temp_alloys",
+          "hops": null
+        },
+        {
+          "f": "li03_04_base",
+          "t": "br03_01_base",
+          "g": "commodity_superconductors",
+          "hops": null
+        },
+        {
+          "f": "br03_01_base",
+          "t": "br01_01_base",
+          "g": "commodity_luxury_food",
+          "hops": null
+        },
+        {
+          "f": "br01_01_base",
+          "t": "ga02_09_base",
+          "g": "commodity_oxygen",
+          "hops": null
+        },
+        {
+          "f": "ga02_09_base",
+          "t": "br01_07_base",
+          "g": "commodity_mox_fuel",
+          "hops": null
+        }
+      ]
+    },
+    {
+      "id": "bm_1796487804006_545",
+      "title": "8-Leg: Kensington Shipping Platform → Wichter Station → Sabah Shipyard → Pecos, Camp Lister → Essen Station → Freistadt Base → Planet Harris → Gateshead Station",
+      "note": "",
+      "legs": [
+        {
+          "f": "br01_07_base",
+          "t": "ew12_02_base",
+          "g": "commodity_super_alloys",
+          "hops": null
+        },
+        {
+          "f": "ew12_02_base",
+          "t": "iw11_03_base",
+          "g": "commodity_high_temp_alloys",
+          "hops": null
+        },
+        {
+          "f": "iw11_03_base",
+          "t": "iw11_02_base",
+          "g": "commodity_ship_hull_panels",
+          "hops": null
+        },
+        {
+          "f": "iw11_02_base",
+          "t": "rh01_06_base",
+          "g": "commodity_copper",
+          "hops": null
+        },
+        {
+          "f": "rh01_06_base",
+          "t": "bw03_01_base",
+          "g": "commodity_mining_machinery",
+          "hops": null
+        },
+        {
+          "f": "bw03_01_base",
+          "t": "bw10_01_base",
+          "g": "commodity_silver",
+          "hops": null
+        },
+        {
+          "f": "bw10_01_base",
+          "t": "br07_03_base",
+          "g": "commodity_fertilizers",
+          "hops": null
+        },
+        {
+          "f": "br07_03_base",
+          "t": "br01_07_base",
+          "g": "commodity_super_alloys",
+          "hops": null
+        }
+      ]
+    },
+    {
+      "id": "bm_1796487220834_310",
+      "title": "8-Leg: Kensington Shipping Platform → Wichter Station → Sabah Shipyard → Pecos, Camp Lister → Essen Station → Freistadt Base → Pueblo Station → Gateshead Station",
+      "note": "",
+      "legs": [
+        {
+          "f": "br01_07_base",
+          "t": "ew12_02_base",
+          "g": "commodity_super_alloys",
+          "hops": null
+        },
+        {
+          "f": "ew12_02_base",
+          "t": "iw11_03_base",
+          "g": "commodity_high_temp_alloys",
+          "hops": null
+        },
+        {
+          "f": "iw11_03_base",
+          "t": "iw11_02_base",
+          "g": "commodity_ship_hull_panels",
+          "hops": null
+        },
+        {
+          "f": "iw11_02_base",
+          "t": "rh01_06_base",
+          "g": "commodity_copper",
+          "hops": null
+        },
+        {
+          "f": "rh01_06_base",
+          "t": "bw03_01_base",
+          "g": "commodity_mining_machinery",
+          "hops": null
+        },
+        {
+          "f": "bw03_01_base",
+          "t": "li03_04_base",
+          "g": "commodity_silver",
+          "hops": null
+        },
+        {
+          "f": "li03_04_base",
+          "t": "br07_03_base",
+          "g": "commodity_tradelane_parts",
+          "hops": null
+        },
+        {
+          "f": "br07_03_base",
+          "t": "br01_07_base",
+          "g": "commodity_super_alloys",
+          "hops": null
+        }
+      ]
+    },
+    {
+      "id": "bm_1796482436016_941",
+      "title": "4-Leg (Loop): Birmingham Station → Birmingham Station",
+      "note": "",
+      "legs": [
+        {
+          "f": "br02_02_base",
+          "t": "br03_02_base",
+          "g": "commodity_terraforming_gases",
+          "hops": null
+        },
+        {
+          "f": "br03_02_base",
+          "t": "ew12_02_base",
+          "g": "commodity_super_alloys",
+          "hops": null
+        },
+        {
+          "f": "ew12_02_base",
+          "t": "iw11_03_base",
+          "g": "commodity_high_temp_alloys",
+          "hops": null
+        },
+        {
+          "f": "iw11_03_base",
+          "t": "br02_02_base",
+          "g": "commodity_water",
+          "hops": null
+        }
+      ]
+    },
+    {
+      "id": "bm_1796478317212_758",
+      "title": "4-Leg: Planet Cambridge → Wuppertal Refinery → Planet Harris → Riverside Station",
+      "note": "",
+      "legs": [
+        {
+          "f": "br03_01_base",
+          "t": "rh07_01_base",
+          "g": "commodity_food",
+          "hops": null
+        },
+        {
+          "f": "rh07_01_base",
+          "t": "bw10_01_base",
+          "g": "commodity_hazmat_canisters",
+          "hops": null
+        },
+        {
+          "f": "bw10_01_base",
+          "t": "li02_07_base",
+          "g": "commodity_tungsten",
+          "hops": null
+        },
+        {
+          "f": "li02_07_base",
+          "t": "br03_01_base",
+          "g": "commodity_biodome",
+          "hops": null
+        }
+      ]
+    },
+    {
+      "id": "bm_1796404691994_929",
+      "title": "2-Way: Freeport 8 ↔ Pecos, Camp Lister",
+      "note": "",
+      "legs": [
+        {
+          "f": "ew85_01_base",
+          "t": "iw11_02_base",
+          "g": "commodity_aluminium",
+          "hops": null
+        },
+        {
+          "f": "iw11_02_base",
+          "t": "ew85_01_base",
+          "g": "commodity_copper",
+          "hops": null
+        }
+      ]
+    },
+    {
+      "id": "bm_1796404674752_462",
+      "title": "2-Way: Freistadt Base ↔ Wuppertal Refinery",
+      "note": "",
+      "legs": [
+        {
+          "f": "bw03_01_base",
+          "t": "rh07_01_base",
+          "g": "commodity_cobalt",
+          "hops": null
+        },
+        {
+          "f": "rh07_01_base",
+          "t": "bw03_01_base",
+          "g": "commodity_hazmat_canisters",
+          "hops": null
+        }
+      ]
+    },
+    {
+      "id": "bm_1796404667281_782",
+      "title": "2-Way: Wuppertal Refinery ↔ Planet Harris",
+      "note": "",
+      "legs": [
+        {
+          "f": "rh07_01_base",
+          "t": "bw10_01_base",
+          "g": "commodity_hazmat_canisters",
+          "hops": null
+        },
+        {
+          "f": "bw10_01_base",
+          "t": "rh07_01_base",
+          "g": "commodity_tungsten",
+          "hops": null
+        }
+      ]
+    },
+    {
+      "id": "bm_1796404600821_373",
+      "title": "3-Leg: Gateshead Station → Newport Station → Planet Yuma",
+      "note": "",
+      "legs": [
+        {
+          "f": "br07_03_base",
+          "t": "ew63_01_base",
+          "g": "commodity_super_alloys",
+          "hops": null
+        },
+        {
+          "f": "ew63_01_base",
+          "t": "iw11_05_base",
+          "g": "commodity_aluminium",
+          "hops": null
+        },
+        {
+          "f": "iw11_05_base",
+          "t": "br07_03_base",
+          "g": "commodity_basic_alloys",
+          "hops": null
+        }
+      ]
+    },
+    {
+      "id": "bm_1796404318621_398",
+      "title": "3-Leg: Belvedere Refinery → Kensington Shipping Platform → Wuppertal Refinery",
+      "note": "",
+      "legs": [
+        {
+          "f": "ga02_09_base",
+          "t": "br01_07_base",
+          "g": "commodity_mox_fuel",
+          "hops": null
+        },
+        {
+          "f": "br01_07_base",
+          "t": "rh07_01_base",
+          "g": "commodity_titanium",
+          "hops": null
+        },
+        {
+          "f": "rh07_01_base",
+          "t": "ga02_09_base",
+          "g": "commodity_hazmat_canisters",
+          "hops": null
+        }
+      ]
+    },
+    {
+      "id": "bm_1796404238764_352",
+      "title": "3-Leg: Birmingham Station → Cold Bay Depot → Freeport 6",
+      "note": "",
+      "legs": [
+        {
+          "f": "br02_02_base",
+          "t": "iw02_04_base",
+          "g": "commodity_terraforming_gases",
+          "hops": null
+        },
+        {
+          "f": "iw02_04_base",
+          "t": "bw09_03_base",
+          "g": "commodity_xenobiotic",
+          "hops": null
+        },
+        {
+          "f": "bw09_03_base",
+          "t": "br02_02_base",
+          "g": "commodity_fertilizers",
+          "hops": null
+        }
+      ]
+    },
+    {
+      "id": "bm_1796404217955_619",
+      "title": "3-Leg: Belvedere Refinery → Pecos, Camp Lister → Wuppertal Refinery",
+      "note": "",
+      "legs": [
+        {
+          "f": "ga02_09_base",
+          "t": "iw11_02_base",
+          "g": "commodity_mox_fuel",
+          "hops": null
+        },
+        {
+          "f": "iw11_02_base",
+          "t": "rh07_01_base",
+          "g": "commodity_copper",
+          "hops": null
+        },
+        {
+          "f": "rh07_01_base",
+          "t": "ga02_09_base",
+          "g": "commodity_hazmat_canisters",
+          "hops": null
+        }
+      ]
+    },
+    {
+      "id": "bm_1796404127847_57",
+      "title": "4-Leg: Canterbury Station → Cold Bay Depot → Planet Miura → Wuppertal Refinery",
+      "note": "",
+      "legs": [
+        {
+          "f": "br01_05_base",
+          "t": "iw02_04_base",
+          "g": "commodity_solarpanels",
+          "hops": null
+        },
+        {
+          "f": "iw02_04_base",
+          "t": "ku13_06_base",
+          "g": "commodity_xenobiotic",
+          "hops": null
+        },
+        {
+          "f": "ku13_06_base",
+          "t": "rh07_01_base",
+          "g": "commodity_uranium",
+          "hops": null
+        },
+        {
+          "f": "rh07_01_base",
+          "t": "br01_05_base",
+          "g": "commodity_hazmat_canisters",
+          "hops": null
+        }
+      ]
+    },
+    {
+      "id": "bm_1796403973875_113",
+      "title": "6-Leg (Loop): Planet Cambridge → Planet Cambridge",
+      "note": "",
+      "legs": [
+        {
+          "f": "br03_01_base",
+          "t": "rh01_02_base",
+          "g": "commodity_super_alloys",
+          "hops": null
+        },
+        {
+          "f": "rh01_02_base",
+          "t": "rh07_01_base",
+          "g": "commodity_engine_components",
+          "hops": null
+        },
+        {
+          "f": "rh07_01_base",
+          "t": "li01_06_base",
+          "g": "commodity_hazmat_canisters",
+          "hops": null
+        },
+        {
+          "f": "li01_06_base",
+          "t": "br03_01_base",
+          "g": "commodity_superconductors",
+          "hops": null
+        },
+        {
+          "f": "br03_01_base",
+          "t": "br01_07_base",
+          "g": "commodity_food",
+          "hops": null
+        },
+        {
+          "f": "br01_07_base",
+          "t": "br03_01_base",
+          "g": "commodity_super_alloys",
+          "hops": null
+        }
+      ]
+    },
+    {
+      "id": "bm_1796403129635_605",
+      "title": "5-Leg (Loop): Planet Cambridge → Planet Cambridge",
+      "note": "",
+      "legs": [
+        {
+          "f": "br03_01_base",
+          "t": "ew12_02_base",
+          "g": "commodity_super_alloys",
+          "hops": null
+        },
+        {
+          "f": "ew12_02_base",
+          "t": "li03_04_base",
+          "g": "commodity_high_temp_alloys",
+          "hops": null
+        },
+        {
+          "f": "li03_04_base",
+          "t": "br03_01_base",
+          "g": "commodity_superconductors",
+          "hops": null
+        },
+        {
+          "f": "br03_01_base",
+          "t": "br01_07_base",
+          "g": "commodity_food",
+          "hops": null
+        },
+        {
+          "f": "br01_07_base",
+          "t": "br03_01_base",
+          "g": "commodity_super_alloys",
+          "hops": null
+        }
+      ]
+    },
+    {
+      "id": "bm_1796403063387_238",
+      "title": "3-Leg: Planet Cambridge → Wichter Station → Pueblo Station",
+      "note": "",
+      "legs": [
+        {
+          "f": "br03_01_base",
+          "t": "ew12_02_base",
+          "g": "commodity_super_alloys",
+          "hops": null
+        },
+        {
+          "f": "ew12_02_base",
+          "t": "li03_04_base",
+          "g": "commodity_high_temp_alloys",
+          "hops": null
+        },
+        {
+          "f": "li03_04_base",
+          "t": "br03_01_base",
+          "g": "commodity_superconductors",
+          "hops": null
+        }
+      ]
+    }
+  ]
+}
