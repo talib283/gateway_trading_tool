@@ -1369,6 +1369,7 @@ function applyProfileSettings(rawCfg, skipHeavyRender = false) {
     updateBlockedGoods();
     updateBlockedBases();
     savePrefs();
+    try { localStorage.setItem('GatewayLastAppliedHash_v1', stableSettingsHash(c)); } catch (e) {}
     renderPrefDrawer();
     renderProfileBar();
   } finally {
@@ -1913,6 +1914,21 @@ function initFromData(data) {
     else renderRepDrawer();
     renderPrefDrawer();
     loadJumpRules();
+
+    const isCustomProf = state.userProfiles.some(p => p.id === state.activeProfileId);
+    if (!isCustomProf && state.corpPresets.length > 0) {
+      const curHash = stableSettingsHash(captureCurrentProfileSettings());
+      const lastHash = localStorage.getItem('GatewayLastAppliedHash_v1') || '';
+      const isUnmodifiedDefault = (curHash === lastHash) || BUILTIN_PRESETS.some(bp => stableSettingsHash(bp.settings) === curHash);
+      if (isUnmodifiedDefault) {
+        const target = state.corpPresets.find(p => p.id === state.activeProfileId) || state.corpPresets[0];
+        if (stableSettingsHash(target.settings) !== curHash) {
+          state.activeProfileId = target.id;
+          localStorage.setItem(ACTIVE_PROFILE_KEY, target.id);
+          applyProfileSettings(target.settings, true);
+        }
+      }
+    }
   }
   loadBookmarks();
   renderBookmarks();
@@ -1939,8 +1955,9 @@ function initFromData(data) {
   state.routes = routes;
 
   document.getElementById('btnClearCache').style.display = 'inline-block';
+  const presetInfo = state.corpPresets.length ? `${state.corpPresets.length} Corp Presets` : 'Starter Presets';
   document.getElementById('summaryText').textContent =
-    `${state.sysList.length} Systems | ${state.baseList.length} Market Bases | ${state.goods.size} Commodities | ${routes.length.toLocaleString()} Legs`;
+    `${state.sysList.length} Systems | ${state.baseList.length} Market Bases | ${state.goods.size} Commodities | ${routes.length.toLocaleString()} Legs | ${presetInfo}`;
 
   rebuildGraph();
   populateStaticSelects();
