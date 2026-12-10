@@ -176,9 +176,9 @@
     <div class="field">
       <label>Ship Jump Capability</label>
       <select id="g-jump-mode">
-        <option value="transport">Transport / Train (Jump Gates Only)</option>
-        <option value="freighter" selected>Freighter (Gates + Jump Holes)</option>
-        <option value="all">All Connections (incl. Unstable Holes)</option>
+        <option value="transport">Jump Gates Only</option>
+        <option value="freighter" selected>Jump Gates + Jump Holes</option>
+        <option value="all">All Connections (incl. Unstable / Small Holes)</option>
       </select>
     </div>
 	<div class="field">
@@ -210,7 +210,8 @@
     <div class="field">
       <label>Min Docking Rep</label>
       <select id="g-min-dock-rep">
-        <option value="-0.59" selected>Non-Hostile (&ge; -0.59)</option>
+        <option value="-0.54" selected>Dockable (&gt; -0.55)</option>
+        <option value="-0.59">Non-Hostile (&gt; -0.60)</option>
         <option value="0.00">Neutral+ (&ge; 0.00)</option>
         <option value="0.60">Friendly Only (&ge; +0.60)</option>
       </select>
@@ -432,7 +433,9 @@
       </div>
       <div style="display:flex; gap:6px; align-items:center;">
         <input type="text" id="rep-filter" placeholder="Filter faction..." style="background:var(--bg); border:1px solid var(--border); color:var(--text); padding:4px 8px; border-radius:4px; font-size:12px;">
-        <button class="btn btn-secondary btn-sm" onclick="resetActiveReps()">Reset to Preset</button>
+		<button class="btn btn-secondary btn-sm" onclick="importRepLogPrompt()" title="Paste an in-game rep log (like Faction: Name : 0.00)">Paste Rep Log</button>
+        <button class="btn btn-secondary btn-sm" onclick="resetToIdDefaults()" title="Revert to clean server-side ID defaults without bribes or manual edits">Reset to ID Defaults</button>
+        <button class="btn btn-secondary btn-sm" onclick="resetAllRepsNeutral()" title="Set all factions to 0.00 Neutral">All 0.00 (Neutral)</button>
       </div>
     </div>
     <div id="rep-grid" class="rep-grid"></div>
@@ -1275,6 +1278,7 @@ const state = {
   factions: new Map(),
   factionSearch: new Map(),
   factionReps: new Map(),
+  idProfiles: new Map(),
   activeReps: null,
   prefFactions: new Set(),
   prefGoods: new Set(),
@@ -1326,7 +1330,7 @@ const BUILTIN_PRESETS = [
       cruiseSpeed: 350,
       repProfile: '__ALL__',
       repOverrides: {},
-      minDockRep: '-0.59',
+      minDockRep: '-0.54',
       blockRegions: '',
       blockGoods: '',
       blockBases: 'Landing Site, Drydock',
@@ -1348,7 +1352,7 @@ const BUILTIN_PRESETS = [
       cruiseSpeed: 350,
       repProfile: '__ALL__',
       repOverrides: {},
-      minDockRep: '-0.59',
+      minDockRep: '-0.54',
       blockRegions: '',
       blockGoods: '',
       blockBases: 'Landing Site, Drydock',
@@ -1369,7 +1373,7 @@ function normalizeProfileSettings(s = {}) {
     cruiseSpeed: Math.max(50, parseInt(s.cruiseSpeed, 10) || 350),
     repProfile: s.repProfile || '__ALL__',
     repOverrides: (s.repOverrides && typeof s.repOverrides === 'object') ? { ...s.repOverrides } : {},
-    minDockRep: String(s.minDockRep ?? '-0.59'),
+    minDockRep: String(s.minDockRep ?? '-0.54'),
     blockRegions: String(s.blockRegions ?? ''),
     blockGoods: String(s.blockGoods ?? ''),
     blockBases: String(s.blockBases ?? ''),
@@ -1412,7 +1416,7 @@ function getBaselineRepsMap(repProfileVal) {
     for (const k of state.factions.keys()) m.set(k, 0);
     return m;
   }
-  const src = state.factionReps.get(repProfileVal);
+  const src = state.idProfiles.get(repProfileVal)?.reps || state.factionReps.get(repProfileVal);
   return src ? new Map(src) : new Map();
 }
 
@@ -1535,7 +1539,11 @@ function applyProfileSettings(rawCfg, skipHeavyRender = false) {
     document.getElementById('pref-good-scope').value = c.prefGoodScope;
 
     const repSel = document.getElementById('g-rep-profile');
-    repSel.value = [...repSel.options].some(o => o.value === c.repProfile) ? c.repProfile : '__ALL__';
+    let repVal = c.repProfile;
+    if (repVal && !repVal.startsWith('dsy_license_') && state.idProfiles.has('dsy_license_' + repVal)) {
+      repVal = 'dsy_license_' + repVal;
+    }
+    repSel.value = [...repSel.options].some(o => o.value === repVal) ? repVal : '__ALL__';
     applyRepPreset();
     if (state.activeReps && c.repOverrides) {
       for (const [k, v] of Object.entries(c.repOverrides)) {
@@ -2039,7 +2047,18 @@ function initFromData(data) {
       return `<option value="${Number(s.hold)}" data-cruise="${sp}">${esc(s.name)} (${Number(s.hold).toLocaleString()}u · ${sp} m/s)</option>`;
     }).join('');
 
+  state.idProfiles.clear();
+  for (const [k, obj] of Object.entries(data.idReps || {})) {
+    const key = k.toLowerCase();
+    const m = new Map();
+    for (const [tk, tv] of Object.entries(obj.reps || {})) m.set(tk.toLowerCase(), Number(tv) || 0);
+    state.idProfiles.set(key, { name: obj.name || k, reps: m });
+  }
+
   const repSel = document.getElementById('g-rep-profile');
+  const idKeys = [...state.idProfiles.keys()]
+    .sort((a, b) => state.idProfiles.get(a).name.localeCompare(state.idProfiles.get(b).name));
+
   const namedFactions = [...state.factionReps.keys()]
     .filter(k => {
       const nm = state.factions.get(k) || '';
@@ -2051,7 +2070,8 @@ function initFromData(data) {
   repSel.innerHTML =
     '<option value="__ALL__">-- Ignore Rep (Show All Bases) --</option>' +
     '<option value="__NEUTRAL__">-- Neutral Freelancer (0.00 All) --</option>' +
-    namedFactions.map(k => `<option value="${esc(k)}">${esc(state.factions.get(k))} [${esc(k)}]</option>`).join('');
+    (idKeys.length ? '<optgroup label="Discovery IDs (Server-Side)">' + idKeys.map(k => `<option value="${esc(k)}">${esc(state.idProfiles.get(k).name)} [${esc(k)}]</option>`).join('') + '</optgroup>' : '') +
+    '<optgroup label="Client Faction Groups (initialworld.ini)">' + namedFactions.map(k => `<option value="${esc(k)}">${esc(state.factions.get(k))} [${esc(k)}]</option>`).join('') + '</optgroup>';
 
   const isFirstSession = !localStorage.getItem(PREFS_KEY);
   if (isFirstSession) {
@@ -2843,10 +2863,21 @@ function applyRepPreset() {
   const val = document.getElementById('g-rep-profile').value;
   if (val === '__ALL__') state.activeReps = null;
   else if (val === '__NEUTRAL__') { const m = new Map(); for (const k of state.factions.keys()) m.set(k, 0); state.activeReps = m; }
-  else { const src = state.factionReps.get(val); state.activeReps = src ? new Map(src) : new Map(); }
+  else { const src = state.idProfiles.get(val)?.reps || state.factionReps.get(val); state.activeReps = src ? new Map(src) : new Map(); }
   renderRepDrawer();
 }
-window.resetActiveReps = function() {
+window.resetToIdDefaults = function() {
+  const sel = document.getElementById('g-rep-profile');
+  let val = sel.value;
+  // If the old client NPC group was selected, auto-switch to the server ID
+  if (val && !val.startsWith('dsy_license_') && state.idProfiles.has('dsy_license_' + val)) {
+    val = 'dsy_license_' + val;
+    sel.value = val;
+  }
+  if (val === '__ALL__') {
+    alert('Select an ID from the "My ID / Faction Rep Sheet" dropdown above to load ID defaults.');
+    return;
+  }
   localStorage.removeItem(CUSTOM_REPS_KEY);
   applyRepPreset();
   autoSaveActiveCustomProfile();
@@ -2854,6 +2885,19 @@ window.resetActiveReps = function() {
   rebuildGraph();
   renderAll();
 };
+
+window.resetAllRepsNeutral = function() {
+  const sel = document.getElementById('g-rep-profile');
+  sel.value = '__NEUTRAL__';
+  localStorage.removeItem(CUSTOM_REPS_KEY);
+  applyRepPreset();
+  autoSaveActiveCustomProfile();
+  updateProfileBarStatus();
+  rebuildGraph();
+  renderAll();
+};
+
+window.resetActiveReps = window.resetToIdDefaults;
 function getFactionRep(facKey) {
   if (!state.activeReps || !facKey) return 0;
   return state.activeReps.has(facKey.toLowerCase()) ? state.activeReps.get(facKey.toLowerCase()) : 0;
@@ -2931,6 +2975,35 @@ window.setSingleRep = function(facKey, rawVal) {
   state.activeReps.set(facKey, Math.max(-1, Math.min(1, parseFloat(rawVal) || 0)));
   saveCustomReps();
   renderRepDrawer(); rebuildGraph(); renderAll();
+};
+
+window.importRepLogPrompt = function() {
+  const txt = prompt('Paste your in-game rep lines (e.g. "[10.12.2026 ...] Faction: Gateway Shipping : 1.00"):');
+  if (!txt || !txt.trim()) return;
+  const norm = s => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ' ').trim();
+  const byName = new Map();
+  for (const [k, nm] of state.factions.entries()) {
+    byName.set(k, k);
+    byName.set(norm(nm), k);
+  }
+  if (!state.activeReps) {
+    document.getElementById('g-rep-profile').value = '__NEUTRAL__';
+    applyRepPreset();
+  }
+  let hits = 0;
+  for (const rawLine of txt.split(/\r?\n/)) {
+    const m = rawLine.trim().match(/^(?:\[[^\]]+\]\s*)?(?:Faction:\s*)?(.+?)\s*:\s*(-?\d+(?:\.\d+)?)\s*$/i);
+    if (!m) continue;
+    const rawName = m[1].trim();
+    const val = Math.max(-1, Math.min(1, parseFloat(m[2])));
+    if (!rawName || isNaN(val)) continue;
+    const fk = byName.get(rawName.toLowerCase()) || byName.get(norm(rawName));
+    if (fk) { state.activeReps.set(fk, Number(val.toFixed(2))); hits++; }
+  }
+  if (!hits) { alert('No matching faction lines found.'); return; }
+  saveCustomReps();
+  renderRepDrawer(); rebuildGraph(); renderAll();
+  alert(`Updated ${hits} faction reputations from pasted log.`);
 };
 
 function getJumpSec() { return document.getElementById('g-fast-dock')?.checked ? 12 : 20; }
