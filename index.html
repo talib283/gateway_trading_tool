@@ -1148,11 +1148,24 @@ function exportUserData() {
   saveJumpRules();
   saveUIState();
 
+  // Sync current live settings into active custom profile if one is selected
+  const curProf = state.userProfiles.find(p => p.id === state.activeProfileId);
+  if (curProf) {
+    curProf.settings = captureCurrentProfileSettings();
+    saveUserProfiles();
+  }
+
+  const livePrefs = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+  livePrefs.coreFactions = [...state.coreFactions];
+  livePrefs.coreGoods = [...state.coreGoods];
+  livePrefs.prefFactions = [...state.prefFactions];
+  livePrefs.prefGoods = [...state.prefGoods];
+
   const backup = {
     app: 'GatewayDispatchTerminal',
     version: 3,
     exportedAt: new Date().toISOString(),
-    prefs: JSON.parse(localStorage.getItem(PREFS_KEY) || '{}'),
+    prefs: livePrefs,
     bookmarks: JSON.parse(localStorage.getItem(BM_KEY) || '[]'),
     jumpRules: JSON.parse(localStorage.getItem(JMP_RULES_KEY) || '{}'),
     customReps: state.activeReps ? Object.fromEntries(state.activeReps) : null,
@@ -1210,7 +1223,12 @@ function importUserData(file) {
       loadPrefs();
       loadBookmarks();
       loadJumpRules();
-      restoreSimpleUIState();
+      restoreSimpleUIState
+	  
+	  if (Array.isArray(data.prefs?.coreFactions)) state.coreFactions = new Set(data.prefs.coreFactions);
+      if (Array.isArray(data.prefs?.coreGoods)) state.coreGoods = new Set(data.prefs.coreGoods);
+      if (Array.isArray(data.prefs?.prefFactions)) state.prefFactions = new Set(data.prefs.prefFactions);
+      if (Array.isArray(data.prefs?.prefGoods)) state.prefGoods = new Set(data.prefs.prefGoods);
 
       if (data.customReps && typeof data.customReps === 'object') {
         state.activeReps = new Map(Object.entries(data.customReps));
@@ -1337,7 +1355,7 @@ const BUILTIN_PRESETS = [
       catStandard: true, catTech: false, catContraband: false, catSpecial: false,
       avoidHostileGates: false, hideNonMbase: true, fastDock: false,
       prefMode: 'boost', prefFacEnabled: true, prefGoodEnabled: true, prefGoodScope: 'weighted',
-      prefFactions: [], prefGoods: [], coreGoods: [], jumpRules: {}
+      prefFactions: [], coreFactions: [], prefGoods: [], coreGoods: [], jumpRules: {}
     }
   },
   {
@@ -1741,6 +1759,18 @@ window.exportPresetsJson = function() {
   const byName = new Map();
   for (const p of state.corpPresets) byName.set(p.name.toLowerCase(), { ...p, builtin: true });
   for (const p of state.userProfiles) byName.set(p.name.toLowerCase(), { id: 'corp_' + p.name.toLowerCase().replace(/[^a-z0-9]+/g, '_'), name: p.name, builtin: true, settings: p.settings });
+  // Always ensure the active profile in byName captures live 2-star factions & goods
+  const activeProf = getAllProfiles().find(p => p.id === state.activeProfileId);
+  if (activeProf) {
+    const live = captureCurrentProfileSettings();
+    const cleanId = 'corp_' + activeProf.name.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+    byName.set(activeProf.name.toLowerCase(), {
+      id: cleanId,
+      name: activeProf.name,
+      builtin: true,
+      settings: live
+    });
+  }
 
   if (isProfileModified()) {
     const inc = confirm('You have live settings on the screen that aren\'t saved as a Custom Profile yet.\n\nOK = Save & include your current screen settings into presets.json\nCancel = Export only saved profiles');
@@ -2776,20 +2806,50 @@ function renderPrefDrawer() {
   }).join('') || '<span style="color:var(--muted); font-size:11px;">No commodities pinned.</span>';
 }
 
-window.toggleFacTier = function(k) {
-  if (state.coreFactions.has(k)) state.coreFactions.delete(k);
-  else state.coreFactions.add(k);
-  savePrefs(); renderPrefDrawer(); renderAll();
-};
-window.togglePrefFaction = function(k) {
-  if (state.prefFactions.has(k)) {
-    state.prefFactions.delete(k);
-    state.coreFactions.delete(k);
-  } else {
-    state.prefFactions.add(k);
+function exportUserData() {
+  savePrefs();
+  saveBookmarks();
+  saveJumpRules();
+  saveUIState();
+
+  // Sync current live settings into active custom profile if one is selected
+  const curProf = state.userProfiles.find(p => p.id === state.activeProfileId);
+  if (curProf) {
+    curProf.settings = captureCurrentProfileSettings();
+    saveUserProfiles();
   }
-  savePrefs(); renderPrefDrawer(); renderAll();
-};
+
+  const livePrefs = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+  livePrefs.coreFactions = [...state.coreFactions];
+  livePrefs.coreGoods = [...state.coreGoods];
+  livePrefs.prefFactions = [...state.prefFactions];
+  livePrefs.prefGoods = [...state.prefGoods];
+
+  const backup = {
+    app: 'GatewayDispatchTerminal',
+    version: 3,
+    exportedAt: new Date().toISOString(),
+    prefs: livePrefs,
+    bookmarks: JSON.parse(localStorage.getItem(BM_KEY) || '[]'),
+    jumpRules: JSON.parse(localStorage.getItem(JMP_RULES_KEY) || '{}'),
+    customReps: state.activeReps ? Object.fromEntries(state.activeReps) : null,
+    userProfiles: state.userProfiles || [],
+    activeProfileId: state.activeProfileId || '',
+    uiState: JSON.parse(localStorage.getItem(UI_STATE_KEY) || '{}'),
+    pobs: state.pobs || []
+  };
+
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const dStr = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `gateway_dispatch_backup_${dStr}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
 window.toggleGoodTier = function(k) {
   if (state.coreGoods.has(k)) state.coreGoods.delete(k);
   else state.coreGoods.add(k);
