@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gateway Shipping // Personnel Dossiers</title>
+<style>
+  :root {
+    --bg: #0b0d11; --panel: #13171f; --panel2: #191e29; --border: #262e3d;
+    --text: #ced5e0; --muted: #7f8798; --gold: #bba672; --gold-bright: #ebd292;
+    --crimson: #8b2332; --crimson-bright: #b83346;
+    --green: #43996c; --green-bright: #5ce09a; --amber: #d49b42;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; font-size: 13.5px; line-height: 1.5; }
+
+  header { background: var(--panel); border-bottom: 2px solid var(--crimson); padding: 9px 18px; min-height: 68px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+  .brand { display: flex; flex-direction: column; min-width: 0; }
+  .brand h1 { margin: 0; font-size: 16px; letter-spacing: 1.5px; color: #edf1f7; text-transform: uppercase; line-height: 1.2; }
+  .brand span { font-size: 11px; color: var(--gold); }
+  .hdr-meta { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 560px; }
+  .hdr-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+  .top-nav { display: inline-flex; align-items: center; gap: 3px; background: var(--bg); border: 1px solid var(--border); padding: 3px; border-radius: 6px; }
+  .top-nav a { color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 4px; transition: all 0.15s; white-space: nowrap; }
+  .top-nav a:hover { color: #fff; background: var(--panel2); }
+  .top-nav a.active { background: var(--crimson); color: #fff; border: 1px solid var(--crimson-bright); }
+  .hdr-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+  .container { max-width: 1320px; margin: 0 auto; padding: 18px 20px; }
+  .btn { background: var(--crimson); color: #fff; border: 1px solid var(--crimson-bright); padding: 6px 14px; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 12.5px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: background 0.15s; }
+  .btn:hover { background: var(--crimson-bright); }
+  .btn-secondary { background: var(--panel2); border: 1px solid var(--border); color: var(--text); }
+  .btn-secondary:hover { border-color: var(--gold); color: #fff; }
+  .btn-sm { padding: 4px 10px; font-size: 11.5px; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab { background: var(--panel); border: 1px solid var(--border); color: var(--muted); padding: 7px 16px; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 13px; transition: all 0.15s; }
+  .tab:hover { color: #fff; border-color: #3c475c; }
+  .tab.active { background: var(--panel2); border-color: var(--gold); color: var(--gold-bright); }
+
+  .search-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: center; }
+  .search-row input, .search-row select { background: var(--panel); border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 5px; font-size: 13px; }
+  .search-row input { flex: 1; min-width: 240px; }
+  .search-row input:focus, .search-row select:focus { outline: none; border-color: var(--gold); }
+
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+  .dcard { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; cursor: pointer; transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s; }
+  .dcard:hover { transform: translateY(-2px); border-color: var(--gold); box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
+  .dcard-head { display: flex; gap: 14px; padding: 14px; background: linear-gradient(135deg, #161b25 0%, #12151d 100%); border-bottom: 1px solid var(--border); }
+  .dcard-img { width: 84px; height: 86px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border); background: var(--bg); flex-shrink: 0; }
+  .dcard-meta { min-width: 0; flex: 1; }
+  .dcard-id { font-family: Consolas, monospace; font-size: 11px; color: var(--gold); letter-spacing: 0.5px; }
+  .dcard-name { font-size: 16px; font-weight: 700; color: #edf1f7; margin: 2px 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dcard-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .dcard-excerpt { color: var(--muted); font-size: 12.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .dcard-foot { padding: 9px 14px; background: var(--panel2); border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--muted); }
+
+  .tag { display: inline-block; padding: 2px 7px; font-size: 10.5px; border-radius: 4px; background: #232834; color: var(--text); font-weight: 600; }
+  .tag-active { background: #12291e; color: #7be0ab; border: 1px solid #24573e; }
+  .tag-pending { background: #2e2412; color: var(--amber); border: 1px solid #59431d; }
+  .tag-inactive { background: #361319; color: #ff8093; border: 1px solid #6b222e; }
+  .tag-gold { background: #2c2413; color: var(--gold-bright); border: 1px solid var(--gold); }
+
+  .form-card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 20px; max-width: 980px; margin: 0 auto; }
+  .form-sec { margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .form-sec:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .form-sec h3 { margin: 0 0 12px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--gold-bright); }
+  .fgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .field label { display: block; font-size: 10.5px; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; font-weight: 700; letter-spacing: 0.4px; }
+  .field input, .field select, .field textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 8px 10px; border-radius: 5px; font-size: 13px; font-family: inherit; }
+  .field textarea { min-height: 210px; resize: vertical; line-height: 1.55; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--gold); }
+
+  .msg-row { display: grid; grid-template-columns: 135px 1fr 220px auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .msg-row-out { display: grid; grid-template-columns: 135px 1fr 140px 200px auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .msg-row input, .msg-row select, .msg-row-out input, .msg-row-out select { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 7px 10px; border-radius: 5px; font-size: 13px; font-family: inherit; }
+  .msg-row input:focus, .msg-row select:focus, .msg-row-out input:focus, .msg-row-out select:focus { outline: none; border-color: var(--gold); }
+  @media (max-width: 820px) { .msg-row, .msg-row-out { grid-template-columns: 1fr; } }
+
+  .msg-input-group { display: flex; align-items: center; background: var(--bg); border: 1px solid var(--border); border-radius: 5px; overflow: hidden; }
+  .msg-input-pfx { padding: 0 10px; font-size: 11.5px; color: var(--muted); background: #161a22; border-right: 1px solid var(--border); white-space: nowrap; user-select: none; }
+  .msg-input-group input { border: none !important; border-radius: 0 !important; }
+
+  /* Modernized Transmission Lists in Reader */
+  .trans-section { background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; padding: 12px 14px; display: flex; flex-direction: column; }
+  .trans-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+  .trans-title strong { font-size: 11px; text-transform: uppercase; color: var(--gold); letter-spacing: 0.6px; }
+  .trans-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; padding-right: 3px; }
+  .trans-item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; background: var(--panel); border: 1px solid var(--border); border-radius: 5px; padding: 6px 10px; gap: 8px; font-size: 12.5px; }
+  .trans-item:hover { border-color: #3f4b61; }
+  .trans-link { color: var(--gold-bright); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; background: #1f2533; border: 1px solid var(--border); border-radius: 4px; font-size: 11px; }
+  .trans-link:hover { border-color: var(--gold); color: #fff; }
+
+  .prio-high { background: #38151c; color: #ff8598; border: 1px solid #702632; }
+  .prio-med { background: #2e2412; color: var(--amber); border: 1px solid #664d1f; }
+  .prio-low { background: #16241c; color: #7be0ab; border: 1px solid #28543b; }
+  @media (max-width: 720px) { .msg-row { grid-template-columns: 1fr; } }
+
+  .diff-box { background: #141821; border: 1px solid var(--gold); border-radius: 6px; padding: 12px 14px; margin-bottom: 16px; }
+  .diff-old { color: #ff8093; text-decoration: line-through; background: rgba(255,128,147,0.1); padding: 1px 5px; border-radius: 3px; }
+  .diff-new { color: #7be0ab; background: rgba(92,224,154,0.12); padding: 1px 5px; border-radius: 3px; font-weight: 600; }
+
+  .admin-row { background: var(--panel); border: 1px solid var(--border); border-radius: 7px; padding: 12px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(5, 7, 10, 0.82); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
+  .modal-card { background: var(--panel); border: 1px solid var(--gold); border-radius: 8px; max-width: 860px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; padding: 20px; box-shadow: 0 16px 48px rgba(0,0,0,0.7); }
+  .modal-scroll { overflow-y: auto; flex: 1; padding-right: 4px; }
+  .modal-pre { background: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 12px; font-family: Consolas, monospace; font-size: 11.5px; color: var(--text); white-space: pre-wrap; max-height: 55vh; overflow-y: auto; }
+
+  .reader-hero { display: flex; flex-wrap: wrap; gap: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .reader-img { width: 175px; height: 178px; object-fit: cover; border-radius: 6px; border: 1px solid var(--gold); background: var(--bg); }
+  .reader-kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-top: 10px; }
+  .kv-box { background: var(--panel2); border: 1px solid var(--border); border-radius: 5px; padding: 6px 10px; }
+  .kv-box span { display: block; font-size: 10px; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+
+  .banner { background: #361319; border: 1px solid #8b2332; color: #ffb3be; padding: 9px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 12.5px; }
+  .date-pick { cursor: pointer !important; color: var(--gold-bright) !important; font-family: Consolas, monospace !important; }
+  .cal-head { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .cal-head select { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 5px 8px; border-radius: 4px; font-size: 13px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .cal-day { background: var(--panel2); border: 1px solid var(--border); color: var(--text); padding: 8px 0; border-radius: 4px; cursor: pointer; font-weight: 600; text-align: center; font-family: Consolas, monospace; }
+  .cal-day:hover { border-color: var(--gold); color: #fff; background: #202736; }
+  .cal-day.active { background: var(--crimson); border-color: var(--crimson-bright); color: #fff; }
+  .hidden { display: none !important; }
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); background: var(--panel); border: 1px dashed var(--border); border-radius: 8px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Gateway Shipping // Personnel Dossiers</h1>
+    <span>Corporate Personnel Files, Biographies &amp; Service Records</span>
+    <div class="hdr-meta">Restricted Corporate Registry · Member Submissions &amp; Admin Review</div>
+  </div>
+  <div class="hdr-right">
+    <nav class="top-nav">
+      <a href="index.html">Trade Terminal</a>
+      <a href="pob.html">POB</a>
+      <a href="dossiers.html" class="active">Dossiers</a>
+    </nav>
+    <div class="hdr-tools">
+      <span id="modeBadge" class="tag tag-gold">LOCKED</span>
+      <button class="btn btn-secondary btn-sm hidden" id="btn-logout-hdr" onclick="logoutAll()">Log Out</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <div id="db-err-banner" class="banner hidden"></div>
+
+  <!-- AUTH GATE (SHOWN UNTIL PASSED BY PASSPHRASE OR ADMIN LOGIN) -->
+  <div id="auth-gate" class="form-card" style="max-width:440px; margin-top:28px;">
+    <h2 style="margin:0 0 6px; font-size:17px; color:var(--gold-bright);">Gateway Personnel Access</h2>
+    <div style="color:var(--muted); font-size:12.5px; margin-bottom:14px;">
+      Enter the corporate access code to view and submit personnel dossiers.
+    </div>
+
+    <div id="gate-member-box">
+      <div class="field" style="margin-bottom:12px;">
+        <label>Corporate Passcode</label>
+        <input type="password" id="gate-code" placeholder="Enter corp passcode..." onkeydown="if(event.key==='Enter') memberPassLogin()">
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; justify-content:space-between;">
+        <button class="btn" id="btn-gate-unlock" onclick="memberPassLogin()">Unlock Dossiers</button>
+        <button class="btn btn-secondary btn-sm" type="button" onclick="toggleGateAdmin(true)">Admin Login</button>
+      </div>
+    </div>
+
+    <div id="gate-admin-box" class="hidden">
+      <div class="field" style="margin-bottom:10px;">
+        <label>Admin Email</label>
+        <input type="email" id="gate-adm-email" placeholder="admin@gateway.corp">
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label>Password</label>
+        <input type="password" id="gate-adm-pass" placeholder="Enter admin password" onkeydown="if(event.key==='Enter') gateAdminLogin()">
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; justify-content:space-between;">
+        <button class="btn" onclick="gateAdminLogin()">Sign In as Admin</button>
+        <button class="btn btn-secondary btn-sm" type="button" onclick="toggleGateAdmin(false)">← Member Passcode</button>
+      </div>
+    </div>
+
+    <div id="gate-err" style="color:#ff8093; font-size:12px; margin-top:10px;"></div>
+  </div>
+
+  <!-- MAIN APP SHELL (ACCESSIBLE UPON SUCCESSFUL LOGIN) -->
+  <div id="app-shell" class="hidden">
+    <div class="topbar">
+      <div class="tabs">
+        <button class="tab active" data-tab="dir">Personnel Directory</button>
+        <button class="tab" data-tab="submit">Submit Dossier</button>
+        <button class="tab" data-tab="admin" id="tab-btn-admin">Admin Panel</button>
+      </div>
+      <div id="topStats" style="color:var(--muted); font-size:12px;"></div>
+    </div>
+
+    <!-- TAB 1: PERSONNEL DIRECTORY -->
+    <div id="panel-dir">
+      <div class="search-row">
+        <input type="text" id="dir-q" placeholder="Search by name, Subject ID, department, position, or nationality...">
+        <select id="dir-dept">
+          <option value="ALL">All Departments</option>
+          <option value="Logistics">Logistics</option>
+          <option value="Executive">Executive</option>
+          <option value="Security">Security</option>
+        </select>
+        <select id="dir-status">
+          <option value="ALL">All Statuses</option>
+          <option value="Active">Active</option>
+          <option value="MIA">MIA</option>
+          <option value="Retired">Retired</option>
+          <option value="KIA">KIA</option>
+        </select>
+      </div>
+      <div id="dir-grid" class="card-grid"></div>
+    </div>
+
+    <!-- TAB 2: MEMBER SUBMISSION FORM -->
+    <div id="panel-submit" class="hidden">
+      <div class="form-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div>
+            <h2 id="form-title" style="margin:0; font-size:17px; color:#edf1f7;">Submit Personnel Dossier</h2>
+            <div style="color:var(--muted); font-size:12px;">Fill out your character details below. Submissions are reviewed by an administrator before appearing in the directory.</div>
+          </div>
+          <button class="btn btn-secondary btn-sm hidden" id="btn-cancel-edit" onclick="cancelEdit()">Cancel</button>
+        </div>
+
+        <div class="form-sec">
+          <h3>Operational Parameters</h3>
+          <div class="fgrid">
+            <div class="field"><label>Enrollment Date</label><input type="text" id="f-enrollment" class="date-pick" readonly placeholder="Click to pick date..." onclick="openSiriusCal({type:'field', id:'f-enrollment'}, true)"></div>
+            <div class="field">
+              <label>Department</label>
+              <select id="f-department">
+                <option value="Logistics" selected>Logistics</option>
+                <option value="Executive">Executive</option>
+                <option value="Security">Security</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Position / Rank</label>
+              <select id="f-position">
+                <option value="Director">Director</option>
+                <option value="Deputy Director">Deputy Director</option>
+                <option value="Executive">Executive</option>
+                <option value="Coordinator">Coordinator</option>
+                <option value="Officer">Officer</option>
+                <option value="Apprentice" selected>Apprentice</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-sec">
+          <h3>Character Profile</h3>
+          <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:start;">
+            <div style="flex:1; min-width:260px;">
+              <div class="fgrid">
+                <div class="field"><label>Character Name *</label><input type="text" id="f-name" placeholder="e.g. Craig Palmer"></div>
+                <div class="field">
+                  <label>Subject ID</label>
+                  <div style="display:flex; gap:6px;">
+                    <input type="text" id="f-subject-id" readonly style="flex:1; font-family:Consolas,monospace; color:var(--gold-bright);" placeholder="Click Generate">
+                    <button class="btn btn-secondary btn-sm" type="button" id="btn-gen-id" onclick="generateSubjectId()">Generate</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Status</label>
+                  <select id="f-status">
+                    <option value="Active" selected>Active</option>
+                    <option value="MIA">MIA</option>
+                    <option value="Retired">Retired</option>
+                    <option value="KIA">KIA</option>
+                  </select>
+                </div>
+                <div class="field"><label>Date of Birth</label><input type="text" id="f-dob" class="date-pick" readonly placeholder="Click to pick date..." onclick="openSiriusCal({type:'field', id:'f-dob'}, true)"></div>
+                <div class="field"><label>Nationality</label><input type="text" id="f-nationality" placeholder="e.g. Bretonia"></div>
+                <div class="field"><label>Eye Color</label><input type="text" id="f-eye" placeholder="e.g. Brown / Marroni"></div>
+                <div class="field"><label>Affiliation</label><input type="text" id="f-affiliation" value="Gateway (GSC)"></div>
+                <div class="field"><label>Portrait Imgur URL (Optional)</label><input type="url" id="f-portrait" placeholder="https://i.imgur.com/... (blank = default)"></div>
+              </div>
+            </div>
+            <div style="width:150px; text-align:center;">
+              <label style="display:block; font-size:10px; text-transform:uppercase; color:var(--gold); font-weight:700; margin-bottom:4px;">Preview</label>
+              <img id="f-portrait-prev" src="https://i.imgur.com/oO04c9P.png" style="width:146px; height:148px; object-fit:cover; border-radius:6px; border:1px solid var(--border); background:var(--bg);" onerror="this.src='https://i.imgur.com/oO04c9P.png'">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-sec">
+          <h3>Biography *</h3>
+          <div class="field">
+            <textarea id="f-bio" placeholder="Write the character's detailed biography and service history..."></textarea>
+          </div>
+        </div>
+
+        <div class="form-sec">
+          <h3>Archives &amp; Reports</h3>
+          <div id="f-progress-wrap" class="fgrid hidden" style="margin-bottom:14px;">
+            <div class="field"><label>Stage I (Admin Only)</label><input type="text" id="f-st1" value="Pending review"></div>
+            <div class="field"><label>Stage II (Admin Only)</label><input type="text" id="f-st2" value="Pending review"></div>
+            <div class="field"><label>Stage III (Admin Only)</label><input type="text" id="f-st3" value="Pending review"></div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <label style="font-size:11px; text-transform:uppercase; color:var(--gold); font-weight:700;">Internal Messages</label>
+              <button class="btn btn-secondary btn-sm" type="button" onclick="addMsgRow('internal')">+ Add Internal Message</button>
+            </div>
+            <div id="f-int-msgs"></div>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <label style="font-size:11px; text-transform:uppercase; color:var(--gold); font-weight:700;">Outgoing Messages</label>
+              <button class="btn btn-secondary btn-sm" type="button" onclick="addMsgRow('outgoing')">+ Add Outgoing Message</button>
+            </div>
+            <div id="f-out-msgs"></div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <button class="btn" id="btn-submit-dossier" onclick="submitDossier()">Submit Dossier for Approval</button>
+          <button class="btn btn-secondary" type="button" onclick="resetForm()">Clear Form</button>
+          <span id="submit-msg" style="font-size:12.5px;"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: ADMIN PANEL -->
+    <div id="panel-admin" class="hidden">
+      <div id="admin-login-box" class="form-card" style="max-width:440px;">
+        <h2 style="margin:0 0 8px; font-size:16px; color:var(--gold-bright);">Admin Authentication</h2>
+        <div style="color:var(--muted); font-size:12px; margin-bottom:12px;">Sign in with your Supabase Admin email &amp; password to review pending dossiers and generate BBCode.</div>
+        <div class="field" style="margin-bottom:10px;">
+          <label>Admin Email</label>
+          <input type="email" id="adm-email" placeholder="admin@gateway.corp">
+        </div>
+        <div class="field" style="margin-bottom:12px;">
+          <label>Password</label>
+          <input type="password" id="adm-pass" placeholder="Enter admin password" onkeydown="if(event.key==='Enter') adminLogin()">
+        </div>
+        <button class="btn" onclick="adminLogin()">Log In as Admin</button>
+        <div id="adm-login-err" style="color:#ff8093; font-size:12px; margin-top:8px;"></div>
+      </div>
+
+      <div id="admin-dash" class="hidden">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+          <strong style="color:var(--gold-bright); font-size:14px;">PENDING SUBMISSIONS (<span id="adm-pend-cnt">0</span>)</strong>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-sm" onclick="fetchDossiers().then(renderAll)">Refresh</button>
+            <button class="btn btn-secondary btn-sm" onclick="exportDossiersJson()">Backup JSON</button>
+            <button class="btn btn-secondary btn-sm" onclick="document.getElementById('adm-restore-file').click()">Restore JSON</button>
+            <input type="file" id="adm-restore-file" accept=".json" style="display:none;" onchange="restoreDossiersJson(this.files[0])">
+            <button class="btn btn-secondary btn-sm" onclick="adminLogout()">Log Out Admin</button>
+          </div>
+        </div>
+        <div id="adm-pending-list" style="margin-bottom:22px;"></div>
+
+        <div style="margin-bottom:10px;">
+          <strong style="color:var(--gold); font-size:14px;">APPROVED DOSSIERS (<span id="adm-app-cnt">0</span>)</strong>
+        </div>
+        <div id="adm-approved-list"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- DOSSIER READER MODAL -->
+<div id="reader-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('reader-modal')">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px;">
+      <strong style="color:var(--gold-bright); font-size:14px;">PERSONNEL DOSSIER</strong>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary btn-sm hidden" id="reader-update-btn">Request Update</button>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('reader-modal')">Close (Esc)</button>
+      </div>
+    </div>
+    <div id="reader-body" class="modal-scroll"></div>
+  </div>
+</div>
+
+<!-- SIRIUS CALENDAR PICKER MODAL -->
+<div id="cal-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('cal-modal')">
+  <div class="modal-card" style="max-width:360px; padding:16px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong style="color:var(--gold-bright); font-size:13px;">SELECT SIRIUS DATE (AS)</strong>
+      <button class="btn btn-secondary btn-sm" onclick="closeModal('cal-modal')">Close</button>
+    </div>
+    <div class="cal-head">
+      <button class="btn btn-secondary btn-sm" type="button" onclick="shiftCalMonth(-1)">◀</button>
+      <div style="display:flex; gap:6px;">
+        <select id="cal-month" onchange="renderSiriusCal()"></select>
+        <select id="cal-year" onchange="renderSiriusCal()"></select>
+      </div>
+      <button class="btn btn-secondary btn-sm" type="button" onclick="shiftCalMonth(1)">▶</button>
+    </div>
+    <div id="cal-grid" class="cal-grid"></div>
+  </div>
+</div>
+
+<!-- ADMIN BBCODE MODAL (ADMIN ONLY) -->
+<div id="bbcode-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('bbcode-modal')">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong style="color:var(--gold-bright); font-size:14px;">GENERATED FORUM BBCODE</strong>
+      <button class="btn btn-secondary btn-sm" onclick="closeModal('bbcode-modal')">Close (Esc)</button>
+    </div>
+    <pre id="bbcode-pre" class="modal-pre"></pre>
+    <div style="display:flex; gap:8px; margin-top:10px;">
+      <button class="btn" id="bbcode-copy-btn" onclick="copyBBCode()">Copy BBCode</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://jfsckezqtfyjnivmxidk.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_d39VjbVU7aM-DTZN2aZykw_IqD9Gxvt';
+const MEMBER_EMAIL = 'member@gateway.corp';
+const DEFAULT_PORTRAIT = 'https://i.imgur.com/oO04c9P.png';
+const MEMBER_SESS_KEY = 'GatewayMemberSess_v1';
+const ADMIN_SESS_KEY = 'GatewayAdminSess_v1';
+
+const state = {
+  dossiers: [],
+  authToken: '',
+  refreshToken: '',
+  userEmail: '',
+  isAdmin: false,
+  editId: null,
+  updateTargetId: null,
+  draftInternal: [],
+  draftOutgoing: []
+};
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const closeModal = id => document.getElementById(id).classList.add('hidden');
+const imgOrDefault = url => (url && url.trim()) ? url.trim() : DEFAULT_PORTRAIT;
+
+function sbHeaders(withJson = false) {
+  const h = { apikey: SUPABASE_ANON_KEY };
+  if (state.authToken) h.Authorization = 'Bearer ' + state.authToken;
+  if (withJson) h['Content-Type'] = 'application/json';
+  return h;
+}
+
+function setDbError(msg) {
+  const el = document.getElementById('db-err-banner');
+  if (!msg) { el.classList.add('hidden'); el.textContent = ''; return; }
+  el.textContent = msg;
+  el.classList.remove('hidden');
+}
+
+function applySession(access, refresh, email, isAdm) {
+  state.authToken = access || '';
+  state.refreshToken = refresh || '';
+  state.userEmail = (email || '').toLowerCase();
+  state.isAdmin = !!isAdm && !!state.authToken && (state.userEmail !== MEMBER_EMAIL.toLowerCase());
+  const payload = JSON.stringify({ access: state.authToken, refresh: state.refreshToken, email: state.userEmail });
+  if (state.isAdmin) sessionStorage.setItem(ADMIN_SESS_KEY, payload);
+  else if (state.authToken) localStorage.setItem(MEMBER_SESS_KEY, payload);
+}
+
+function loadSavedSession() {
+  try {
+    const adm = JSON.parse(sessionStorage.getItem(ADMIN_SESS_KEY) || 'null');
+    if (adm?.access && adm?.email && adm.email.toLowerCase() !== MEMBER_EMAIL.toLowerCase()) {
+      applySession(adm.access, adm.refresh, adm.email, true);
+      return true;
+    }
+  } catch (e) {}
+  try {
+    const mem = JSON.parse(localStorage.getItem(MEMBER_SESS_KEY) || 'null');
+    if (mem?.access && mem?.email) {
+      applySession(mem.access, mem.refresh, mem.email, mem.email.toLowerCase() !== MEMBER_EMAIL.toLowerCase());
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
+
+async function refreshSession() {
+  if (!state.refreshToken) return false;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: state.refreshToken })
+    });
+    if (!res.ok) return false;
+    const json = await res.json();
+    if (!json.access_token) return false;
+    const em = json.user?.email || state.userEmail;
+    applySession(json.access_token, json.refresh_token || state.refreshToken, em, em.toLowerCase() !== MEMBER_EMAIL.toLowerCase());
+    return true;
+  } catch (e) { return false; }
+}
+
+async function passwordSignIn(email, password) {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password })
+  });
+  const json = await res.json();
+  if (!res.ok || !json.access_token) throw new Error(json.error_description || json.msg || 'Invalid credentials');
+  return json;
+}
+
+window.toggleGateAdmin = function(showAdm) {
+  document.getElementById('gate-member-box').classList.toggle('hidden', showAdm);
+  document.getElementById('gate-admin-box').classList.toggle('hidden', !showAdm);
+  document.getElementById('gate-err').textContent = '';
+};
+
+window.memberPassLogin = async function() {
+  const errEl = document.getElementById('gate-err');
+  errEl.textContent = '';
+  const code = document.getElementById('gate-code').value;
+  if (!code) { errEl.textContent = 'Enter the corporate passcode.'; return; }
+  const btn = document.getElementById('btn-gate-unlock');
+  btn.disabled = true;
+  try {
+    const json = await passwordSignIn(MEMBER_EMAIL, code);
+    applySession(json.access_token, json.refresh_token, json.user?.email || MEMBER_EMAIL, false);
+    document.getElementById('gate-code').value = '';
+    await fetchDossiers();
+    generateSubjectId();
+    renderAll();
+  } catch (e) {
+    errEl.textContent = 'Incorrect passcode (or member account not created in Supabase yet).';
+  } finally { btn.disabled = false; }
+};
+
+window.gateAdminLogin = async function() {
+  const errEl = document.getElementById('gate-err');
+  errEl.textContent = '';
+  const email = document.getElementById('gate-adm-email').value.trim();
+  const pass = document.getElementById('gate-adm-pass').value;
+  try {
+    const json = await passwordSignIn(email, pass);
+    const actualEmail = (json.user?.email || email).toLowerCase();
+    if (actualEmail === MEMBER_EMAIL.toLowerCase()) throw new Error('Use the Member Passcode screen for the shared member login.');
+    applySession(json.access_token, json.refresh_token, actualEmail, true);
+    document.getElementById('gate-adm-pass').value = '';
+    await fetchDossiers();
+    generateSubjectId();
+    renderAll();
+  } catch (e) { errEl.textContent = e.message; }
+};
+
+window.adminLogin = async function() {
+  const errEl = document.getElementById('adm-login-err');
+  errEl.textContent = '';
+  const email = document.getElementById('adm-email').value.trim();
+  const pass = document.getElementById('adm-pass').value;
+  try {
+    const json = await passwordSignIn(email, pass);
+    const actualEmail = (json.user?.email || email).toLowerCase();
+    if (actualEmail === MEMBER_EMAIL.toLowerCase()) throw new Error('Not an Admin account.');
+    applySession(json.access_token, json.refresh_token, actualEmail, true);
+    document.getElementById('adm-pass').value = '';
+    await fetchDossiers();
+    renderAll();
+  } catch (e) { errEl.textContent = e.message; }
+};
+
+window.adminLogout = function() {
+  sessionStorage.removeItem(ADMIN_SESS_KEY);
+  state.isAdmin = false;
+  state.authToken = '';
+  state.refreshToken = '';
+  state.userEmail = '';
+  if (loadSavedSession()) {
+    fetchDossiers().then(renderAll);
+  } else {
+    state.dossiers = [];
+    renderAll();
+  }
+};
+
+window.logoutAll = function() {
+  sessionStorage.removeItem(ADMIN_SESS_KEY);
+  localStorage.removeItem(MEMBER_SESS_KEY);
+  state.authToken = '';
+  state.refreshToken = '';
+  state.userEmail = '';
+  state.isAdmin = false;
+  state.dossiers = [];
+  renderAll();
+};
+
+// ---------- BBCODE GENERATOR (EXACT TEMPLATE PRESERVED) ----------
+function generateBBCode(d) {
+  const intLines = (d.internalMsgs || []).map(m =>
+    `[size=9][url=${m.url || '##'}][color=#968d6e]»[/color] [color=#878992][b][${m.date || ''}][/b][/color] [color=#616470]${m.title || ''}[/color][/url][/size]`
+  ).join('\n');
+
+  const outLines = (d.outgoingMsgs || []).map(m => {
+    const target = m.recipient ? m.recipient.trim() : (m.title ? m.title.replace(/^Outgoing Comms\s*»?\s*/i, '').replace(/\s*\(.*?\)$/, '').trim() : '');
+    const prio = m.priority || 'High Priority';
+    return `[size=9][url=${m.url || '##'}][color=#968d6e]»[/color] [color=#878992][b][${m.date || ''}][/b][/color] [color=#616470]Outgoing Comms [color=#968d6e]»[/color] ${target} [i](${prio})[/i][/color][/url][/size]`;
+  }).join('\n');
+
+  return `[pi amount=15][align=justify][font=Open Sans][color=#616470]
+[anchor=top][color=transparent][size=2].[/size][/color]
+[anchor=s1][hrc]#272c30[/hrc]
+[float=right][color=transparent][size=3].[/size][/color]
+[table=transparent][tr][td]
+[font=Montserrat][size=20][color=transparent].[/color][color=#4a4f55]⭡[/color] [color=#4a4f55]/[/color] [a=s2][color=#915f5f]⭣[/color][/a][color=transparent].[/color][/size][/font]
+[/td][/tr][/table][/float]
+[float=left][table=transparent][tr][td][color=transparent][size=1].[/size][/color]
+[font=Verdana][size=12][color=#878992][align=center][color=transparent]..[/color] SEC[color=transparent]...[/color] 
+01[/align][/color][/size][/font][color=transparent][size=1].[/size][/color]
+[/td][/tr][/table][/float]
+[color=transparent][size=5].[/size][/color]
+[color=transparent]..[/color] [font=Montserrat][size=16][color=#8b2332][color=#968d6e]»[/color] [b]Overview[/b][/color][/size]
+[color=transparent]..[/color] [color=transparent]»» [/color][size=10][color=#878992]Data Regarding the Character[/color][/size][/font]
+[color=transparent][size=6].[/size][/color]
+[hrc]#272c30[/hrc]
+
+[table=transparent][tr][td]
+[indent][float=left][color=transparent][size=1].[/size][/color]
+[font=Montserrat][size=13][color=#616470][align=center][color=transparent]..[/color] Operational[color=transparent]...[/color] 
+Parameters[/align][/color][/size][/font][color=transparent][size=1].[/size][/color][/float]
+[float=right][color=transparent][size=4].[/size][/color]
+[font=Montserrat][color=#8f2434][align=left][size=11][color=#968d6e]»[/color] Enrollment[color=transparent]...[/color][/size]
+[color=#737b82][color=transparent]....[/color] [size=10]${d.enrollment || ''}[/size][/color][/align][/color][/font][color=transparent][size=3].[/size][/color][/float]
+[float=right][color=transparent][size=4].[/size][/color]
+[font=Montserrat][color=#8f2434][align=left][size=11][color=#968d6e]»[/color] Department[color=transparent]...[/color][/size]
+[color=#737b82][color=transparent]....[/color] [size=10]${d.department || ''}[/size][/color][/align][/color][/font][color=transparent][size=3].[/size][/color][/float]
+[float=right][color=transparent][size=4].[/size][/color]
+[font=Montserrat][color=#8f2434][align=left][size=11][color=#968d6e]»[/color] Position[color=transparent].......[/color][/size]
+[color=#737b82][color=transparent]....[/color] [size=10]${d.position || ''}[/size][/color][/align][/color][/font][color=transparent][size=3].[/size][/color][/float][/indent]
+[color=transparent][size=6].[/size][/color]
+[/td][/tr][/table]
+
+[color=transparent][size=1].[/size][/color]
+[float=left][img=232x236]${imgOrDefault(d.portraitUrl)}[/img][/float]
+[indent]
+[color=transparent][size=6].[/size][/color]
+[font=Consolas][size=small][color=transparent][/color] [color=#4E4F56]Subject ID:[/color] [${d.subjectId || ''}][/size][/font]
+[font=Montserrat][size=14][color=transparent]..[/color] [color=#8b2332][u][color=#8b2332]${d.name || ''}[/color][/u][/color][/size] [sup]${d.charStatus || 'Active'}[/sup][/font]
+[color=transparent][size=4].[/size][/color]
+[float=left][font=Montserrat][size=11][color=transparent]..[/color] [color=#8b2332]» [/color][color=#878992]Date of Birth:[/color][/size][/font][/float]
+[float=left][font=Montserrat][size=11][color=transparent]....................................[/color] ${d.dob || ''}[/size][/font][/float]
+
+[color=transparent][size=7].[/size][/color]
+[hrc]#262626[/hrc]
+[float=left][font=Montserrat][size=11][color=transparent]..[/color] [color=#8b2332]» [/color][color=#878992]Nationality:[/color][/size][/font][/float]
+[float=left][font=Montserrat][size=11][color=transparent].........................................[/color] ${d.nationality || ''}[/size][/font][/float]
+
+[color=transparent][size=7].[/size][/color]
+[hrc]#262626[/hrc]
+[float=left][font=Montserrat][size=11][color=transparent]..[/color] [color=#8b2332]» [/color][color=#878992]Eye Color:[/color][/size][/font][/float]
+[float=left][font=Montserrat][size=11][color=transparent].............................................[/color] ${d.eyeColor || ''} [/size][/font][/float]
+
+[color=transparent][size=7].[/size][/color]
+[hrc]#262626[/hrc]
+[float=left][font=Montserrat][size=11][color=transparent]..[/color] [color=#8b2332]» [/color][color=#878992]Affiliation:[/color][/size][/font][/float]
+[float=left][font=Montserrat][size=11][color=transparent]..............................................[/color]${d.affiliation || ''}[/size][/font][/float]
+
+[color=transparent][size=8].[/size][/color]
+[hrc]#262626[/hrc]
+[/indent]
+
+
+[color=transparent][size=1].[/size][/color]
+[anchor=s2][hrc]#272c30[/hrc]
+[float=right][color=transparent][size=3].[/size][/color]
+[table=transparent][tr][td]
+[font=Montserrat][size=20][color=transparent].[/color][a=s1][color=#5f9169]⭡[/color][/a] [color=#4a4f55]/[/color] [a=s3][color=#915f5f]⭣[/color][/a][color=transparent].[/color][/size][/font]
+[/td][/tr][/table][/float]
+[float=left][table=transparent][tr][td][color=transparent][size=1].[/size][/color]
+[font=Verdana][size=12][color=#878992][align=center][color=transparent]..[/color] SEC[color=transparent]...[/color] 
+02[/align][/color][/size][/font][color=transparent][size=1].[/size][/color]
+[/td][/tr][/table][/float]
+[color=transparent][size=5].[/size][/color]
+[color=transparent]..[/color] [font=Montserrat][size=16][color=#8b2332][color=#968d6e]»[/color] [b]Biography[/b][/color][/size]
+[color=transparent]..[/color] [color=transparent]»» [/color][size=10][color=#878992]Detailed Biography of the Character[/color][/size][/font]
+[color=transparent][size=6].[/size][/color]
+[hrc]#272c30[/hrc]
+
+[indent][color=transparent][size=5].[/size][/color]
+[indent]
+${(d.biography || '').trim()}
+[/indent]
+[/indent]
+
+[color=transparent][size=1].[/size][/color]
+[anchor=s3][hrc]#272c30[/hrc]
+[float=right][color=transparent][size=3].[/size][/color]
+[table=transparent][tr][td]
+[font=Montserrat][size=20][color=transparent].[/color][a=s2][color=#5f9169]⭡[/color][/a] [color=#4a4f55]/[/color] [color=#4a4f55]⭣[/color][color=transparent].[/color][/size][/font]
+[/td][/tr][/table][/float]
+[float=left][table=transparent][tr][td][color=transparent][size=1].[/size][/color]
+[font=Verdana][size=12][color=#878992][align=center][color=transparent]..[/color] SEC[color=transparent]...[/color] 
+03[/align][/color][/size][/font][color=transparent][size=1].[/size][/color]
+[/td][/tr][/table][/float]
+[color=transparent][size=5].[/size][/color]
+[color=transparent]..[/color] [font=Montserrat][size=16][color=#8b2332][color=#968d6e]»[/color] [b]Archives[/b][/color][/size]
+[color=transparent]..[/color] [color=transparent]»» [/color][size=10][color=#878992]Everything related to communication and reports.[/color][/size][/font]
+[color=transparent][size=6].[/size][/color]
+[hrc]#272c30[/hrc]
+
+[indent][indent]
+[float=left][size=small][color=#968d6e]»[/color] [color=#616470][b]Progress[/b][/color][/size][/float][align=right][spoiler="Click to open"][align=justify][font=Open Sans][color=#616470]
+[indent][font=Montserrat][size=12][color=#968d6e]»[/color] [color=#8f2434][b]Progress[/b][/color][/size][/font]
+
+[indent]
+[color=#968d6e]»[/color] [color=#878992][b]Stage I:[/b][/color] [color=#616470]${d.stage1 || 'Pending review'}[/color]
+[color=#968d6e]»[/color] [color=#878992][b]Stage II:[/b][/color] [color=#616470]${d.stage2 || 'Pending review'}[/color]
+[color=#968d6e]»[/color] [color=#878992][b]Stage III:[/b][/color] [color=#616470]${d.stage3 || 'Pending review'}[/color]
+[/indent][/indent]
+[b][/b]
+[/color][/font][/align][/spoiler][/align]
+[float=left][size=small][color=#968d6e]»[/color] [color=#616470][b]Internal Messages[/b][/color][/size][/float][align=right][spoiler="Click to open"][align=justify][font=Open Sans][color=#616470]
+[indent][font=Montserrat][size=12][color=#968d6e]»[/color] [color=#8f2434][b]Internal Messages[/b][/color][/size][/font]
+
+[indent]
+${intLines}
+[/indent][/indent]
+[b][/b]
+[/color][/font][/align][/spoiler][/align]
+[float=left][size=small][color=#968d6e]»[/color] [color=#616470][b]Outgoing Messages[/b][/color][/size][/float][align=right][spoiler="Click to open"][align=justify][font=Open Sans][color=#616470]
+[indent][font=Montserrat][size=12][color=#968d6e]»[/color] [color=#8f2434][b]Outgoing Messages[/b][/color][/size][/font]
+
+[indent]
+${outLines}
+[/indent][/indent]
+[b][/b]
+[/color][/font][/align][/spoiler][/align]
+[/indent][/indent]
+[/color][/font][/align][/pi]`;
+}
+
+// ---------- SUPABASE API ----------
+async function fetchDossiers(retried = false) {
+  setDbError('');
+  if (!state.authToken) { state.dossiers = []; return; }
+  try {
+    const filter = state.isAdmin ? '' : '&status=eq.approved';
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/dossiers?select=*&order=created_at.desc${filter}`, { headers: sbHeaders(false) });
+    if (res.status === 401 && !retried && await refreshSession()) {
+      return fetchDossiers(true);
+    }
+    if (res.status === 401) { logoutAll(); return; }
+    if (!res.ok) {
+      setDbError(`Database error (${res.status}): ${await res.text()}`);
+      return;
+    }
+    state.dossiers = await res.json();
+  } catch (e) {
+    setDbError('Could not reach Supabase: ' + e.message);
+  }
+}
+
+async function createSubmission(dataObj, parentId = null) {
+  let res = await fetch(`${SUPABASE_URL}/rest/v1/dossiers`, {
+    method: 'POST',
+    headers: { ...sbHeaders(true), Prefer: 'return=minimal' },
+    body: JSON.stringify({ status: 'pending', parent_id: parentId || null, data: dataObj })
+  });
+  if (res.status === 401 && await refreshSession()) {
+    res = await fetch(`${SUPABASE_URL}/rest/v1/dossiers`, {
+      method: 'POST',
+      headers: { ...sbHeaders(true), Prefer: 'return=minimal' },
+      body: JSON.stringify({ status: 'pending', parent_id: parentId || null, data: dataObj })
+    });
+  }
+  if (!res.ok) throw new Error(await res.text());
+  await fetchDossiers();
+}
+
+async function updateDossier(id, patch) {
+  let res = await fetch(`${SUPABASE_URL}/rest/v1/dossiers?id=eq.${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: { ...sbHeaders(true), Prefer: 'return=minimal' },
+    body: JSON.stringify(patch)
+  });
+  if (res.status === 401 && await refreshSession()) {
+    res = await fetch(`${SUPABASE_URL}/rest/v1/dossiers?id=eq.${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      headers: { ...sbHeaders(true), Prefer: 'return=minimal' },
+      body: JSON.stringify(patch)
+    });
+  }
+  if (res.status === 401) { adminLogout(); throw new Error('Admin session expired — please log in again.'); }
+  if (!res.ok) throw new Error(await res.text());
+  await fetchDossiers();
+}
+
+async function deleteDossierById(id) {
+  let res = await fetch(`${SUPABASE_URL}/rest/v1/dossiers?id=eq.${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    headers: sbHeaders(false)
+  });
+  if (res.status === 401 && await refreshSession()) {
+    res = await fetch(`${SUPABASE_URL}/rest/v1/dossiers?id=eq.${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: sbHeaders(false)
+    });
+  }
+  if (res.status === 401) { adminLogout(); throw new Error('Admin session expired — please log in again.'); }
+  if (!res.ok) throw new Error(await res.text());
+  await fetchDossiers();
+}
+
+// ---------- RENDERING ----------
+function statusBadge(st) {
+  const s = (st || 'Active').toLowerCase();
+  const cls = s === 'active' ? 'tag-active' : (s === 'retired' ? 'tag-pending' : 'tag-inactive');
+  return `<span class="tag ${cls}">${esc(st || 'Active')}</span>`;
+}
+
+function renderDirectory() {
+  const RANK_ORDER = { 'director': 0, 'deputy director': 1, 'executive': 2, 'coordinator': 3, 'officer': 4, 'apprentice': 5 };
+  const rankOf = item => {
+    const k = String(item?.data?.position || '').trim().toLowerCase();
+    return k in RANK_ORDER ? RANK_ORDER[k] : 99;
+  };
+
+  const approved = state.dossiers.filter(x => x.status === 'approved');
+  const q = document.getElementById('dir-q').value.trim().toLowerCase();
+  const dept = document.getElementById('dir-dept').value;
+  const stFilter = document.getElementById('dir-status').value;
+
+  const filtered = approved.filter(item => {
+    const d = item.data;
+    if (dept !== 'ALL' && (d.department || '').toLowerCase() !== dept.toLowerCase()) return false;
+    if (stFilter !== 'ALL' && d.charStatus !== stFilter) return false;
+    if (q) {
+      const hay = `${d.name} ${d.subjectId} ${d.department} ${d.position} ${d.nationality} ${d.affiliation}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  }).sort((a, b) => rankOf(a) - rankOf(b) || (a.data?.name || '').localeCompare(b.data?.name || ''));
+
+  document.getElementById('topStats').textContent = `${approved.length} Approved Dossiers`;
+  const grid = document.getElementById('dir-grid');
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">No approved dossiers yet (or none match your search).</div>';
+    return;
+  }
+
+  grid.innerHTML = filtered.map(item => {
+    const d = item.data;
+    return `<div class="dcard" onclick="openReader('${esc(item.id)}')">
+      <div class="dcard-head">
+        <img class="dcard-img" src="${esc(imgOrDefault(d.portraitUrl))}" alt="" onerror="this.src='${DEFAULT_PORTRAIT}'">
+        <div class="dcard-meta">
+          <div class="dcard-id">[${esc(d.subjectId || 'NO-ID')}]</div>
+          <div class="dcard-name">${esc(d.name)}</div>
+          <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
+            ${statusBadge(d.charStatus)}
+            ${d.department ? `<span class="tag">${esc(d.department)}</span>` : ''}
+            ${d.position ? `<span class="tag tag-gold">${esc(d.position)}</span>` : ''}
+          </div>
+        </div>
+      </div>
+      <div class="dcard-body">
+        <div class="dcard-excerpt">${esc(d.biography || '')}</div>
+      </div>
+      <div class="dcard-foot">
+        <span>${esc(d.nationality || 'Unknown')} · ${esc(d.affiliation || 'GSC')}</span>
+        <span>Enrolled: ${esc(d.enrollment || '-')}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function buildUpdateDiffHtml(oldD, newD) {
+  const fields = [
+    ['Name', 'name'], ['Subject ID', 'subjectId'], ['Status', 'charStatus'],
+    ['Enrollment', 'enrollment'], ['Department', 'department'], ['Position', 'position'],
+    ['Date of Birth', 'dob'], ['Nationality', 'nationality'], ['Eye Color', 'eyeColor'],
+    ['Affiliation', 'affiliation'], ['Portrait URL', 'portraitUrl']
+  ];
+  const changes = [];
+  for (const [lbl, k] of fields) {
+    const o = String(oldD[k] || ''), n = String(newD[k] || '');
+    if (o !== n) changes.push(`<div style="margin-bottom:4px;"><strong>${esc(lbl)}:</strong> <span class="diff-old">${esc(o || '(empty)')}</span> → <span class="diff-new">${esc(n || '(empty)')}</span></div>`);
+  }
+
+  const oldBio = (oldD.biography || '').trim().split('\n');
+  const newBio = (newD.biography || '').trim().split('\n');
+  if (oldBio.join('\n') !== newBio.join('\n')) {
+    const oldSet = new Set(oldBio), newSet = new Set(newBio);
+    const bioDiff = [];
+    for (const ln of oldBio) if (ln.trim() && !newSet.has(ln)) bioDiff.push(`<div class="diff-old" style="display:block; margin:3px 0; text-decoration:none;">- ${esc(ln)}</div>`);
+    for (const ln of newBio) if (ln.trim() && !oldSet.has(ln)) bioDiff.push(`<div class="diff-new" style="display:block; margin:3px 0;">+ ${esc(ln)}</div>`);
+    changes.push(`<div style="margin-top:8px;"><strong>Biography Changes:</strong>${bioDiff.join('') || '<div class="sub">Whitespace/formatting changed</div>'}</div>`);
+  }
+
+  const msgDiff = (lbl, oldL = [], newL = []) => {
+    const fmt = m => `[${m.date || ''}] ${m.title || ''} (${m.url || '##'})`;
+    const oSet = new Set(oldL.map(fmt)), nSet = new Set(newL.map(fmt));
+    const lines = [];
+    for (const x of oSet) if (!nSet.has(x)) lines.push(`<div class="diff-old" style="display:block; margin:2px 0; text-decoration:none;">- ${esc(x)}</div>`);
+    for (const x of nSet) if (!oSet.has(x)) lines.push(`<div class="diff-new" style="display:block; margin:2px 0;">+ ${esc(x)}</div>`);
+    if (lines.length) changes.push(`<div style="margin-top:8px;"><strong>${esc(lbl)}:</strong>${lines.join('')}</div>`);
+  };
+  msgDiff('Internal Messages', oldD.internalMsgs, newD.internalMsgs);
+  const outFmt = m => `[${m.date || ''}] Outgoing Comms » ${m.recipient || m.title || ''} (${m.priority || 'High Priority'}) [${m.url || '##'}]`;
+  const oOut = new Set((oldD.outgoingMsgs || []).map(outFmt));
+  const nOut = new Set((newD.outgoingMsgs || []).map(outFmt));
+  const outChanges = [];
+  for (const x of oOut) if (!nOut.has(x)) outChanges.push(`<div class="diff-old" style="display:block; margin:2px 0; text-decoration:none;">- ${esc(x)}</div>`);
+  for (const x of nOut) if (!oOut.has(x)) outChanges.push(`<div class="diff-new" style="display:block; margin:2px 0;">+ ${esc(x)}</div>`);
+  if (outChanges.length) changes.push(`<div style="margin-top:8px;"><strong>Outgoing Messages:</strong>${outChanges.join('')}</div>`);
+
+  return `<div class="diff-box">
+    <div style="color:var(--gold-bright); font-weight:700; font-size:12px; text-transform:uppercase; margin-bottom:8px;">Changes Requested (Compared to Current Approved Dossier)</div>
+    ${changes.length ? changes.join('') : '<div style="color:var(--muted);">No differences detected.</div>'}
+  </div>`;
+}
+
+window.openReader = function(id) {
+  const item = state.dossiers.find(x => x.id === id);
+  if (!item) return;
+  const d = item.data;
+  const parent = item.parent_id ? state.dossiers.find(p => p.id === item.parent_id) : null;
+  const diffHtml = (parent && state.isAdmin) ? buildUpdateDiffHtml(parent.data, d) : '';
+  const bioHtml = esc(d.biography || '').split(/\n{2,}/).map(p => `<p style="margin:0 0 11px;">${p.replace(/\n/g, '<br>')}</p>`).join('');
+  const safeHref = u => /^https?:\/\//i.test(u) ? u : 'https://' + u;
+  const renderMsgs = list => (list && list.length)
+    ? list.map(m => `<div style="margin-bottom:4px;"><span class="tag">${esc(m.date)}</span> ${m.url && m.url !== '##' ? `<a href="${esc(safeHref(m.url))}" target="_blank" style="color:var(--gold-bright);">${esc(m.title)}</a>` : esc(m.title)}</div>`).join('')
+    : '<span style="color:var(--muted);">None</span>';
+
+  const updBtn = document.getElementById('reader-update-btn');
+  updBtn.classList.toggle('hidden', item.status !== 'approved');
+  updBtn.onclick = () => { closeModal('reader-modal'); requestDossierUpdate(item.id); };
+
+  document.getElementById('reader-body').innerHTML = `
+    ${diffHtml}
+    <div class="reader-hero">
+      <img class="reader-img" src="${esc(imgOrDefault(d.portraitUrl))}" onerror="this.src='${DEFAULT_PORTRAIT}'">
+      <div style="flex:1; min-width:240px;">
+        <div class="dcard-id">[${esc(d.subjectId || 'NO-ID')}]</div>
+        <h2 style="margin:2px 0 6px; color:#edf1f7;">${esc(d.name)} ${statusBadge(d.charStatus)}</h2>
+        <div class="reader-kv">
+          <div class="kv-box"><span>Department / Position</span><strong>${esc(d.department || '-')} · ${esc(d.position || '-')}</strong></div>
+          <div class="kv-box"><span>Enrollment</span><strong>${esc(d.enrollment || '-')}</strong></div>
+          <div class="kv-box"><span>Date of Birth</span><strong>${esc(d.dob || '-')}</strong></div>
+          <div class="kv-box"><span>Nationality</span><strong>${esc(d.nationality || '-')}</strong></div>
+          <div class="kv-box"><span>Eye Color</span><strong>${esc(d.eyeColor || '-')}</strong></div>
+          <div class="kv-box"><span>Affiliation</span><strong>${esc(d.affiliation || '-')}</strong></div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-bottom:16px;">
+      <h3 style="margin:0 0 8px; color:var(--gold); font-size:12px; text-transform:uppercase; letter-spacing:0.7px;">Biography</h3>
+      <div style="color:var(--text);">${bioHtml}</div>
+    </div>
+    ${state.isAdmin ? `
+      <div class="kv-box" style="margin-bottom:14px;">
+        <span>Progress (Admin Only)</span>
+        <div style="margin-top:4px; font-size:12.5px;">
+          Stage I: <strong>${esc(d.stage1 || 'Pending review')}</strong> · 
+          Stage II: <strong>${esc(d.stage2 || 'Pending review')}</strong> · 
+          Stage III: <strong>${esc(d.stage3 || 'Pending review')}</strong>
+        </div>
+      </div>` : ''}
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(330px,1fr)); gap:14px; padding-top:12px; border-top:1px solid var(--border);">
+      <!-- INTERNAL MESSAGES -->
+      <div class="trans-section">
+        <div class="trans-title">
+          <strong>Internal Reports &amp; Assignments</strong>
+          <span class="sub" style="margin:0;">${(d.internalMsgs || []).length} logged</span>
+        </div>
+        <div class="trans-list">
+          ${(d.internalMsgs && d.internalMsgs.length) ? d.internalMsgs.map(m => `
+            <div class="trans-item">
+              <div style="min-width:0; flex:1;">
+                <span class="tag tag-gold" style="font-family:Consolas,monospace;">${esc(m.date || '')}</span>
+                <span style="font-weight:600; color:#edf1f7; margin-left:4px;">${esc(m.title || '')}</span>
+              </div>
+              ${m.url && m.url !== '##' ? `<a href="${esc(safeHref(m.url))}" target="_blank" class="trans-link">Report ↗</a>` : ''}
+            </div>
+          `).join('') : '<div style="color:var(--muted); font-size:11.5px; padding:4px 0;">No internal messages logged.</div>'}
+        </div>
+      </div>
+
+      <!-- OUTGOING COMMS -->
+      <div class="trans-section">
+        <div class="trans-title">
+          <strong>Outgoing Transmissions</strong>
+          <span class="sub" style="margin:0;">${(d.outgoingMsgs || []).length} logged</span>
+        </div>
+        <div class="trans-list">
+          ${(d.outgoingMsgs && d.outgoingMsgs.length) ? d.outgoingMsgs.map(m => {
+            const target = m.recipient ? m.recipient : (m.title ? m.title.replace(/^Outgoing Comms\s*»?\s*/i, '').replace(/\s*\(.*?\)$/, '').trim() : 'External');
+            const prio = m.priority || (m.title && m.title.includes('Low') ? 'Low Priority' : (m.title && m.title.includes('Medium') ? 'Medium Priority' : 'High Priority'));
+            const prioCls = prio.includes('High') ? 'prio-high' : (prio.includes('Low') ? 'prio-low' : 'prio-med');
+            return `
+            <div class="trans-item">
+              <div style="min-width:0; flex:1; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span class="tag tag-gold" style="font-family:Consolas,monospace;">${esc(m.date || '')}</span>
+                <span style="color:var(--muted); font-size:11px;">Comms »</span>
+                <strong style="color:#edf1f7;">${esc(target)}</strong>
+                <span class="tag ${prioCls}" style="font-size:10px;">${esc(prio)}</span>
+              </div>
+              ${m.url && m.url !== '##' ? `<a href="${esc(safeHref(m.url))}" target="_blank" class="trans-link">Link ↗</a>` : ''}
+            </div>`;
+          }).join('') : '<div style="color:var(--muted); font-size:11.5px; padding:4px 0;">No outgoing comms logged.</div>'}
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById('reader-modal').classList.remove('hidden');
+};
+
+function renderAdmin() {
+  document.getElementById('admin-login-box').classList.toggle('hidden', state.isAdmin);
+  document.getElementById('admin-dash').classList.toggle('hidden', !state.isAdmin);
+  if (!state.isAdmin) return;
+
+  const RANK_ORDER = { 'director': 0, 'deputy director': 1, 'executive': 2, 'coordinator': 3, 'officer': 4, 'apprentice': 5 };
+  const pending = state.dossiers.filter(x => x.status !== 'approved');
+  const approved = state.dossiers
+    .filter(x => x.status === 'approved')
+    .sort((a, b) => {
+      const ra = RANK_ORDER[String(a.data?.position || '').toLowerCase()] ?? 99;
+      const rb = RANK_ORDER[String(b.data?.position || '').toLowerCase()] ?? 99;
+      return ra - rb || (a.data?.name || '').localeCompare(b.data?.name || '');
+    });
+  document.getElementById('adm-pend-cnt').textContent = pending.length;
+  document.getElementById('adm-app-cnt').textContent = approved.length;
+
+  const rowHtml = (item, isPend) => {
+    const d = item.data;
+    const parent = item.parent_id ? state.dossiers.find(p => p.id === item.parent_id) : null;
+    const updTag = item.parent_id ? `<span class="tag tag-gold">UPDATE${parent ? ': ' + esc(parent.data.name) : ''}</span>` : '';
+    return `<div class="admin-row">
+      <div>
+        <span class="tag ${isPend ? 'tag-pending' : 'tag-active'}">${isPend ? 'PENDING' : 'APPROVED'}</span>
+        ${updTag}
+        <strong>${esc(d.name)}</strong> <span style="color:var(--gold); font-family:Consolas,monospace; font-size:11.5px;">[${esc(d.subjectId || '-')}]</span>
+        <div style="color:var(--muted); font-size:12px;">${esc(d.department || '-')} · ${esc(d.position || '-')} · ${esc(d.nationality || '-')}</div>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-secondary btn-sm" onclick="openReader('${esc(item.id)}')">${parent ? 'Compare Changes' : 'Inspect'}</button>
+        ${isPend ? `<button class="btn btn-sm" style="background:var(--green); border-color:var(--green-bright);" onclick="approveDossier('${esc(item.id)}')">${parent ? 'Approve Update' : 'Approve'}</button>` : ''}
+        <button class="btn btn-secondary btn-sm" onclick="editDossier('${esc(item.id)}')">Edit</button>
+        <button class="btn btn-sm" onclick="openBBCodeModal('${esc(item.id)}')">Generate BBCode</button>
+        <button class="btn btn-secondary btn-sm" style="color:#ff94a4;" onclick="removeDossier('${esc(item.id)}')">Delete</button>
+      </div>
+    </div>`;
+  };
+
+  document.getElementById('adm-pending-list').innerHTML = pending.length
+    ? pending.map(x => rowHtml(x, true)).join('')
+    : '<div class="empty-state" style="padding:18px;">No pending dossier submissions.</div>';
+
+  document.getElementById('adm-approved-list').innerHTML = approved.length
+    ? approved.map(x => rowHtml(x, false)).join('')
+    : '<div class="empty-state" style="padding:18px;">No approved dossiers yet.</div>';
+}
+
+window.approveDossier = async function(id) {
+  const item = state.dossiers.find(x => x.id === id);
+  if (!item) return;
+  try {
+    const parent = item.parent_id ? state.dossiers.find(p => p.id === item.parent_id) : null;
+    if (parent) {
+      const mergedData = {
+        ...item.data,
+        stage1: parent.data?.stage1 || 'Pending review',
+        stage2: parent.data?.stage2 || 'Pending review',
+        stage3: parent.data?.stage3 || 'Pending review'
+      };
+      await updateDossier(parent.id, { data: mergedData });
+      await deleteDossierById(item.id);
+    } else {
+      await updateDossier(id, { status: 'approved', parent_id: null });
+    }
+    renderAll();
+  } catch (e) { alert('Approve failed: ' + e.message); }
+};
+
+window.removeDossier = async function(id) {
+  if (!confirm('Delete this dossier permanently?')) return;
+  try {
+    await deleteDossierById(id);
+    renderAll();
+  } catch (e) { alert('Delete failed: ' + e.message); }
+};
+
+window.openBBCodeModal = function(id) {
+  if (!state.isAdmin) return;
+  const item = state.dossiers.find(x => x.id === id);
+  if (!item) return;
+  document.getElementById('bbcode-pre').textContent = generateBBCode(item.data);
+  document.getElementById('bbcode-copy-btn').textContent = 'Copy BBCode';
+  document.getElementById('bbcode-modal').classList.remove('hidden');
+};
+
+window.copyBBCode = function() {
+  const txt = document.getElementById('bbcode-pre').textContent;
+  navigator.clipboard?.writeText(txt).then(() => {
+    const b = document.getElementById('bbcode-copy-btn');
+    b.textContent = 'Copied!';
+    setTimeout(() => b.textContent = 'Copy BBCode', 1500);
+  });
+};
+
+window.exportDossiersJson = function() {
+  const blob = new Blob([JSON.stringify(state.dossiers, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'dossiers_backup.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+};
+
+// ---------- SUBMISSION FORM ----------
+window.generateSubjectId = function() {
+  const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', D = '0123456789';
+  const pick = s => s[Math.floor(Math.random() * s.length)];
+  const existing = new Set(state.dossiers.map(x => x.data?.subjectId));
+  let id = '';
+  for (let i = 0; i < 40; i++) {
+    id = `${pick(L)}${pick(L)}-${pick(D)}${pick(D)}${pick(D)}-${pick(D)}${pick(L)}`;
+    if (!existing.has(id)) break;
+  }
+  document.getElementById('f-subject-id').value = id;
+};
+
+window.restoreDossiersJson = async function(file) {
+  if (!file || !state.isAdmin) return;
+  try {
+    const arr = JSON.parse(await file.text());
+    if (!Array.isArray(arr)) throw new Error('Backup must be a JSON array.');
+    if (!confirm(`Restore ${arr.length} dossier(s) from backup into Supabase?`)) return;
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/dossiers?on_conflict=id`, {
+      method: 'POST',
+      headers: { ...sbHeaders(true), Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify(arr)
+    });
+    if (!res.ok) throw new Error(await res.text());
+    await fetchDossiers();
+    renderAll();
+    alert(`Restored ${arr.length} dossier(s) successfully.`);
+  } catch (e) { alert('Restore failed: ' + e.message); }
+  document.getElementById('adm-restore-file').value = '';
+};
+
+function renderMsgRows() {
+  document.getElementById('f-int-msgs').innerHTML = state.draftInternal.map((m, i) => `
+    <div class="msg-row">
+      <input type="text" class="date-pick" readonly placeholder="Pick date..." value="${esc(m.date)}" onclick="openSiriusCal({type:'msg', kind:'internal', idx:${i}}, false)">
+      <input type="text" placeholder="Title of the internal report / message..." value="${esc(m.title)}" oninput="state.draftInternal[${i}].title=this.value">
+      <input type="text" placeholder="Report link (required)..." value="${esc(m.url === '##' ? '' : (m.url || ''))}" oninput="state.draftInternal[${i}].url=this.value">
+      <button class="btn btn-secondary btn-sm" type="button" style="color:#ff94a4;" onclick="removeMsgRow('internal', ${i})">×</button>
+    </div>
+  `).join('') || '<div style="color:var(--muted); font-size:11.5px;">No internal messages logged.</div>';
+
+  document.getElementById('f-out-msgs').innerHTML = state.draftOutgoing.map((m, i) => {
+    const prio = m.priority || 'High Priority';
+    return `
+    <div class="msg-row-out">
+      <input type="text" class="date-pick" readonly placeholder="Pick date..." value="${esc(m.date)}" onclick="openSiriusCal({type:'msg', kind:'outgoing', idx:${i}}, false)">
+      <div class="msg-input-group">
+        <span class="msg-input-pfx">Outgoing Comms »</span>
+        <input type="text" placeholder="Recipient / Faction (e.g. IMG, BMM)..." value="${esc(m.recipient || '')}" oninput="state.draftOutgoing[${i}].recipient=this.value">
+      </div>
+      <select onchange="state.draftOutgoing[${i}].priority=this.value">
+        <option value="High Priority" ${prio === 'High Priority' ? 'selected' : ''}>High Priority</option>
+        <option value="Medium Priority" ${prio === 'Medium Priority' ? 'selected' : ''}>Medium Priority</option>
+        <option value="Low Priority" ${prio === 'Low Priority' ? 'selected' : ''}>Low Priority</option>
+      </select>
+      <input type="text" placeholder="Comms link (required)..." value="${esc(m.url === '##' ? '' : (m.url || ''))}" oninput="state.draftOutgoing[${i}].url=this.value">
+      <button class="btn btn-secondary btn-sm" type="button" style="color:#ff94a4;" onclick="removeMsgRow('outgoing', ${i})">×</button>
+    </div>`;
+  }).join('') || '<div style="color:var(--muted); font-size:11.5px;">No outgoing comms logged.</div>';
+}
+
+window.addMsgRow = function(kind) {
+  if (kind === 'internal') {
+    state.draftInternal.push({ date: '', title: '', url: '' });
+  } else {
+    state.draftOutgoing.push({ date: '', recipient: '', priority: 'High Priority', url: '' });
+  }
+  renderMsgRows();
+};
+
+function populateFormFields(d) {
+  document.getElementById('f-enrollment').value = d.enrollment || '';
+  const deptSel = document.getElementById('f-department');
+  deptSel.value = [...deptSel.options].some(o => o.value === d.department) ? d.department : 'Logistics';
+  const posSel = document.getElementById('f-position');
+  posSel.value = [...posSel.options].some(o => o.value === d.position) ? d.position : 'Apprentice';
+  document.getElementById('f-name').value = d.name || '';
+  document.getElementById('f-subject-id').value = d.subjectId || '';
+  document.getElementById('f-status').value = d.charStatus || 'Active';
+  document.getElementById('f-dob').value = d.dob || '';
+  document.getElementById('f-nationality').value = d.nationality || '';
+  document.getElementById('f-eye').value = d.eyeColor || '';
+  document.getElementById('f-affiliation').value = d.affiliation || '';
+  document.getElementById('f-portrait').value = d.portraitUrl || '';
+  document.getElementById('f-portrait-prev').src = imgOrDefault(d.portraitUrl);
+  document.getElementById('f-bio').value = d.biography || '';
+  document.getElementById('f-st1').value = d.stage1 || 'Pending review';
+  document.getElementById('f-st2').value = d.stage2 || 'Pending review';
+  document.getElementById('f-st3').value = d.stage3 || 'Pending review';
+  state.draftInternal = (d.internalMsgs || []).map(x => ({ ...x }));
+  state.draftOutgoing = (d.outgoingMsgs || []).map(x => ({
+    date: x.date || '',
+    recipient: x.recipient || (x.title ? x.title.replace(/^Outgoing Comms\s*»?\s*/i, '').replace(/\s*\(.*?\)$/, '').trim() : ''),
+    priority: x.priority || (x.title && x.title.includes('Low') ? 'Low Priority' : (x.title && x.title.includes('Medium') ? 'Medium Priority' : 'High Priority')),
+    url: x.url || ''
+  }));
+  renderMsgRows();
+}
+
+function readFormData() {
+  return {
+    enrollment: document.getElementById('f-enrollment').value.trim(),
+    department: document.getElementById('f-department').value,
+    position: document.getElementById('f-position').value,
+    name: document.getElementById('f-name').value.trim(),
+    subjectId: document.getElementById('f-subject-id').value.trim(),
+    charStatus: document.getElementById('f-status').value,
+    dob: document.getElementById('f-dob').value.trim(),
+    nationality: document.getElementById('f-nationality').value.trim(),
+    eyeColor: document.getElementById('f-eye').value.trim(),
+    affiliation: document.getElementById('f-affiliation').value.trim(),
+    portraitUrl: imgOrDefault(document.getElementById('f-portrait').value),
+    biography: document.getElementById('f-bio').value.trim(),
+    stage1: document.getElementById('f-st1').value.trim() || 'Pending review',
+    stage2: document.getElementById('f-st2').value.trim() || 'Pending review',
+    stage3: document.getElementById('f-st3').value.trim() || 'Pending review',
+    internalMsgs: state.draftInternal.filter(m => (m.title || '').trim() || (m.date || '').trim()),
+    outgoingMsgs: state.draftOutgoing.filter(m => (m.recipient || m.title || '').trim() || (m.date || '').trim()).map(m => {
+      const rec = (m.recipient || '').trim();
+      const prio = m.priority || 'High Priority';
+      return {
+        date: m.date || '',
+        recipient: rec,
+        priority: prio,
+        title: rec ? `Outgoing Comms » ${rec} (${prio})` : (m.title || 'Outgoing Comms'),
+        url: m.url || ''
+      };
+    })
+  };
+}
+
+window.submitDossier = async function() {
+  const msgEl = document.getElementById('submit-msg');
+  const checkInternal = list => {
+    for (let i = 0; i < list.length; i++) {
+      const dt = (list[i].date || '').trim(), ti = (list[i].title || '').trim(), ur = (list[i].url || '').trim();
+      if (!dt || !ti || !ur || ur === '##') return `Internal Message #${i + 1} requires a Date, Title, and Report Link.`;
+    }
+    return null;
+  };
+  const checkOutgoing = list => {
+    for (let i = 0; i < list.length; i++) {
+      const dt = (list[i].date || '').trim(), rec = (list[i].recipient || '').trim(), ur = (list[i].url || '').trim();
+      if (!dt || !rec || !ur || ur === '##') return `Outgoing Message #${i + 1} requires a Date, Recipient, and Comms Link.`;
+    }
+    return null;
+  };
+  const msgErr = checkInternal(state.draftInternal) || checkOutgoing(state.draftOutgoing);
+  if (msgErr) {
+    msgEl.style.color = '#ff8093';
+    msgEl.textContent = msgErr;
+    return;
+  }
+
+  const data = readFormData();
+  if (!data.name || !data.biography) {
+    msgEl.style.color = '#ff8093';
+    msgEl.textContent = 'Character Name and Biography are required.';
+    return;
+  }
+
+  const btn = document.getElementById('btn-submit-dossier');
+  btn.disabled = true;
+  try {
+    if (state.editId && state.isAdmin) {
+      await updateDossier(state.editId, { data });
+      cancelEdit();
+      msgEl.style.color = 'var(--green-bright)';
+      msgEl.textContent = 'Dossier updated!';
+      switchTab('admin');
+    } else {
+      const targetId = state.updateTargetId;
+      await createSubmission(data, targetId);
+      cancelEdit();
+      msgEl.style.color = 'var(--green-bright)';
+      msgEl.textContent = targetId
+        ? 'Update request submitted! An administrator will review and apply it.'
+        : 'Submitted! An administrator will review and approve it shortly.';
+    }
+    renderAll();
+  } catch (e) {
+    msgEl.style.color = '#ff8093';
+    msgEl.textContent = 'Submit failed: ' + e.message;
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+window.requestDossierUpdate = function(id) {
+  const item = state.dossiers.find(x => x.id === id);
+  if (!item) return;
+  state.editId = null;
+  state.updateTargetId = id;
+  document.getElementById('form-title').textContent = `Request Update for: ${item.data.name}`;
+  document.getElementById('btn-submit-dossier').textContent = 'Submit Update for Approval';
+  document.getElementById('btn-cancel-edit').classList.remove('hidden');
+  document.getElementById('submit-msg').textContent = '';
+  document.getElementById('btn-gen-id').classList.add('hidden');
+  populateFormFields(item.data);
+  syncProgressVisibility();
+  switchTab('submit');
+};
+
+window.editDossier = function(id) {
+  const item = state.dossiers.find(x => x.id === id);
+  if (!item || !state.isAdmin) return;
+  state.updateTargetId = null;
+  state.editId = id;
+  document.getElementById('form-title').textContent = `Admin Edit: ${item.data.name}`;
+  document.getElementById('btn-submit-dossier').textContent = 'Save Admin Changes';
+  document.getElementById('btn-cancel-edit').classList.remove('hidden');
+  populateFormFields(item.data);
+  syncProgressVisibility();
+  switchTab('submit');
+};
+
+window.cancelEdit = function() {
+  state.editId = null;
+  state.updateTargetId = null;
+  document.getElementById('form-title').textContent = 'Submit Personnel Dossier';
+  document.getElementById('btn-submit-dossier').textContent = 'Submit Dossier for Approval';
+  document.getElementById('btn-cancel-edit').classList.add('hidden');
+  resetForm();
+  syncProgressVisibility();
+};
+
+window.resetForm = function() {
+  ['f-enrollment','f-name','f-subject-id','f-dob','f-nationality','f-eye','f-portrait','f-bio'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('f-position').value = 'Apprentice';
+  generateSubjectId();
+  document.getElementById('btn-gen-id').classList.remove('hidden');
+  document.getElementById('f-department').value = 'Logistics';
+  document.getElementById('f-portrait-prev').src = DEFAULT_PORTRAIT;
+  document.getElementById('f-status').value = 'Active';
+  document.getElementById('f-affiliation').value = 'Gateway (GSC)';
+  document.getElementById('f-st1').value = 'Pending review';
+  document.getElementById('f-st2').value = 'Pending review';
+  document.getElementById('f-st3').value = 'Pending review';
+  state.draftInternal = [];
+  state.draftOutgoing = [];
+  renderMsgRows();
+};
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  ['dir', 'submit', 'admin'].forEach(p => document.getElementById('panel-' + p).classList.toggle('hidden', p !== name));
+}
+
+function syncProgressVisibility() {
+  document.getElementById('f-progress-wrap')?.classList.toggle('hidden', !state.isAdmin || !!state.updateTargetId);
+}
+
+function renderAll() {
+  const authed = !!state.authToken;
+  document.getElementById('auth-gate').classList.toggle('hidden', authed);
+  document.getElementById('app-shell').classList.toggle('hidden', !authed);
+  document.getElementById('btn-logout-hdr').classList.toggle('hidden', !authed);
+  document.getElementById('modeBadge').textContent = !authed ? 'LOCKED' : (state.isAdmin ? 'ADMIN CONNECTED' : 'MEMBER ACCESS');
+  if (!authed) return;
+
+  renderDirectory();
+  renderAdmin();
+  syncProgressVisibility();
+  const pendingCount = state.dossiers.filter(x => x.status !== 'approved').length;
+  document.getElementById('tab-btn-admin').textContent = state.isAdmin && pendingCount > 0 ? `Admin Panel (${pendingCount})` : 'Admin Panel';
+}
+
+document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+document.getElementById('dir-q').addEventListener('input', renderDirectory);
+document.getElementById('dir-dept').addEventListener('change', renderDirectory);
+document.getElementById('dir-status').addEventListener('change', renderDirectory);
+document.getElementById('f-portrait').addEventListener('input', e => { document.getElementById('f-portrait-prev').src = imgOrDefault(e.target.value); });
+window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('reader-modal'); closeModal('bbcode-modal'); closeModal('cal-modal'); } });
+
+const CAL_MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+let _calCtx = null;
+
+window.openSiriusCal = function(target, withAS) {
+  let curVal = '';
+  if (target.type === 'field') curVal = document.getElementById(target.id)?.value || '';
+  else curVal = (target.kind === 'internal' ? state.draftInternal : state.draftOutgoing)[target.idx]?.date || '';
+
+  let d = 1, m = 0, y = (target.id === 'f-dob') ? 805 : 836;
+  const mt = curVal.match(/^(\d{1,2})\/([A-Z]{3})\/(\d{3,4})/i);
+  if (mt) {
+    d = parseInt(mt[1], 10) || 1;
+    const mi = CAL_MONTHS.indexOf(mt[2].toUpperCase());
+    if (mi >= 0) m = mi;
+    y = parseInt(mt[3], 10) || y;
+  }
+  _calCtx = { target, withAS, selDay: d, selMonth: m, selYear: y };
+
+  document.getElementById('cal-month').innerHTML = CAL_MONTHS.map((nm, i) => `<option value="${i}" ${i === m ? 'selected' : ''}>${nm}</option>`).join('');
+  let yrs = '';
+  for (let yr = 750; yr <= 860; yr++) yrs += `<option value="${yr}" ${yr === y ? 'selected' : ''}>${yr} AS</option>`;
+  document.getElementById('cal-year').innerHTML = yrs;
+
+  renderSiriusCal();
+  document.getElementById('cal-modal').classList.remove('hidden');
+};
+
+window.shiftCalMonth = function(delta) {
+  const mSel = document.getElementById('cal-month'), ySel = document.getElementById('cal-year');
+  let m = parseInt(mSel.value, 10) + delta, y = parseInt(ySel.value, 10);
+  if (m < 0) { m = 11; y = Math.max(750, y - 1); }
+  else if (m > 11) { m = 0; y = Math.min(860, y + 1); }
+  mSel.value = m; ySel.value = y;
+  renderSiriusCal();
+};
+
+window.renderSiriusCal = function() {
+  const m = parseInt(document.getElementById('cal-month').value, 10);
+  const y = parseInt(document.getElementById('cal-year').value, 10);
+  const isLeap = (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+  const daysInMonth = [31, isLeap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m];
+
+  let html = '';
+  for (let day = 1; day <= daysInMonth; day++) {
+    const active = (_calCtx && _calCtx.selDay === day && _calCtx.selMonth === m && _calCtx.selYear === y) ? 'active' : '';
+    html += `<button type="button" class="cal-day ${active}" onclick="pickSiriusDay(${day})">${day}</button>`;
+  }
+  document.getElementById('cal-grid').innerHTML = html;
+};
+
+window.pickSiriusDay = function(day) {
+  if (!_calCtx) return;
+  const m = parseInt(document.getElementById('cal-month').value, 10);
+  const y = parseInt(document.getElementById('cal-year').value, 10);
+  const dd = String(day).padStart(2, '0');
+  const formatted = `${dd}/${CAL_MONTHS[m]}/${y}${_calCtx.withAS ? ' AS.' : ''}`;
+
+  const t = _calCtx.target;
+  if (t.type === 'field') {
+    document.getElementById(t.id).value = formatted;
+  } else {
+    const list = t.kind === 'internal' ? state.draftInternal : state.draftOutgoing;
+    if (list[t.idx]) list[t.idx].date = formatted;
+    renderMsgRows();
+  }
+  closeModal('cal-modal');
+};
+
+window.addEventListener('DOMContentLoaded', async () => {
+  renderMsgRows();
+  if (loadSavedSession()) {
+    await fetchDossiers();
+    generateSubjectId();
+  }
+  renderAll();
+});
+</script>
+</body>
+</html>

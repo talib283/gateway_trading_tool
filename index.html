@@ -19,9 +19,17 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; font-size: 13px; line-height: 1.4; }
-  header { background: var(--panel); border-bottom: 2px solid var(--crimson); padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-  .brand h1 { margin: 0; font-size: 18px; letter-spacing: 1.8px; color: #edf1f7; text-transform: uppercase; }
-  .brand span { font-size: 11.5px; color: var(--gold); }
+  header { background: var(--panel); border-bottom: 2px solid var(--crimson); padding: 9px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+  .brand { display: flex; flex-direction: column; min-width: 0; }
+  .brand h1 { margin: 0; font-size: 16px; letter-spacing: 1.5px; color: #edf1f7; text-transform: uppercase; line-height: 1.2; }
+  .brand span { font-size: 11px; color: var(--gold); }
+  .hdr-meta { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 560px; }
+  .hdr-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+  .top-nav { display: inline-flex; align-items: center; gap: 3px; background: var(--bg); border: 1px solid var(--border); padding: 3px; border-radius: 6px; }
+  .top-nav a { color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 4px; transition: all 0.15s; white-space: nowrap; }
+  .top-nav a:hover { color: #fff; background: var(--panel2); }
+  .top-nav a.active { background: var(--crimson); color: #fff; border: 1px solid var(--crimson-bright); }
+  .hdr-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .container { max-width: 1560px; margin: 0 auto; padding: 14px 18px; }
   .dropzone { border: 2px dashed var(--border); background: var(--panel); border-radius: 6px; padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
   .dropzone.dragover { border-color: var(--gold); background: #1a1f2b; }
@@ -34,7 +42,7 @@
   .profile-bar { background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--crimson-bright); border-radius: 6px; padding: 8px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
   .btn:disabled { opacity: 0.42; cursor: not-allowed; }
 
-  .nav-bar { background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--gold); border-radius: 6px; padding: 10px 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; margin-bottom: 12px; align-items: end; }
+  .nav-bar { background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--gold); border-radius: 6px; padding: 10px 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 10px; margin-bottom: 12px; align-items: end; }
   .drawer { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 12px 14px; margin-bottom: 12px; }
   .rep-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; max-height: 260px; overflow-y: auto; margin-top: 8px; }
   .rep-item { display: flex; justify-content: space-between; align-items: center; background: var(--panel2); border: 1px solid var(--border); padding: 4px 8px; border-radius: 4px; font-size: 11.5px; gap: 6px; }
@@ -108,14 +116,21 @@
   <div class="brand">
     <h1>Gateway Shipping // Sirius Dispatch Terminal</h1>
     <span>Discovery Jump-Graph, Trade Lane Chain, Nav Grid &amp; Loop Analyzer</span>
+    <div id="summaryText" class="hdr-meta">Checking data...</div>
   </div>
-  <div style="display:flex; gap:10px; align-items:center;">
-    <div id="summaryText" style="color: var(--muted); font-size: 12px;">Checking data...</div>
-    <button class="btn btn-secondary btn-sm" id="btnShowLoader" style="display:none;" onclick="toggleDropzone()" title="Load a custom discovery_data.json or switch back to hosted data">Data Source</button>
-    <button class="btn btn-secondary btn-sm" onclick="exportUserData()" title="Download a backup file with all your profiles, bookmarks, priorities & settings">Backup Data</button>
-    <button class="btn btn-secondary btn-sm" onclick="document.getElementById('importBackupInput').click()" title="Restore profiles, bookmarks & settings from a backup file">Restore Data</button>
-    <input type="file" id="importBackupInput" accept=".json" style="display:none;" onchange="importUserData(this.files[0])">
-    <button class="btn btn-secondary btn-sm" id="btnClearCache" style="display:none;" onclick="clearSavedData()">Clear Cache</button>
+  <div class="hdr-right">
+    <nav class="top-nav">
+      <a href="index.html" class="active">Trade Terminal</a>
+      <a href="pob.html">POB</a>
+      <a href="dossiers.html">Dossiers</a>
+    </nav>
+    <div class="hdr-tools">
+      <button class="btn btn-secondary btn-sm" id="btnShowLoader" style="display:none;" onclick="toggleDropzone()" title="Load a custom discovery_data.json or switch back to hosted data">Data Source</button>
+      <button class="btn btn-secondary btn-sm" onclick="exportUserData()" title="Download a backup file with all your profiles, bookmarks, priorities & settings">Backup</button>
+      <button class="btn btn-secondary btn-sm" onclick="document.getElementById('importBackupInput').click()" title="Restore profiles, bookmarks & settings from a backup file">Restore</button>
+      <input type="file" id="importBackupInput" accept=".json" style="display:none;" onchange="importUserData(this.files[0])">
+      <button class="btn btn-secondary btn-sm" id="btnClearCache" style="display:none;" onclick="clearSavedData()">Clear Cache</button>
+    </div>
   </div>
 </header>
 
@@ -220,13 +235,91 @@
       <label class="check-field" style="color:var(--amber);"><input type="checkbox" id="g-avoid-hostile-gates"> Avoid Hostile Gates</label>
       <label class="check-field" style="color:var(--amber);"><input type="checkbox" id="g-hide-nonmbase" checked> Verified Bases Only</label>
 	  <label class="check-field" style="color:var(--green-bright);"><input type="checkbox" id="g-fast-dock"> Fast Dock / Skip Cutscenes</label>
+	  <label class="check-field" style="color:var(--gold-bright);"><input type="checkbox" id="g-include-pobs" checked> Include POBs</label>
       <div style="margin-left:auto; display:flex; gap:6px;">
+	  <button class="btn btn-secondary btn-sm" id="btn-pob-drawer">POBs (0)</button>
 	  <button class="btn btn-secondary btn-sm" id="btn-jump-rules">Blocked Jumps (0)</button>
 	  <button class="btn btn-secondary btn-sm" id="btn-bookmarks">★ Bookmarks (0)</button>
         <button class="btn btn-secondary btn-sm" id="btn-pref-drawer">★ Lore &amp; Trade Priorities</button>
         <button class="btn btn-secondary btn-sm" id="btn-rep-sheet">Inspect / Edit Rep Sheet</button>
       </div>
     </div>
+  </div>
+  
+  <!-- COLLAPSIBLE PLAYER-OWNED BASES (POBs) -->
+  <div id="pob-drawer" class="drawer hidden">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+      <div>
+        <strong style="color:var(--gold-bright);">PLAYER-OWNED BASES (POBs)</strong>
+        <span style="color:var(--muted); font-size:11.5px; margin-left:8px;">Add modular player installations with /pos coordinates or Grid Square and their buy/sell prices.</span>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-secondary btn-sm hidden" id="pob-restore-corp" onclick="restoreCorpPobs()">Restore Corp POBs</button>
+        <button class="btn btn-secondary btn-sm" onclick="clearUserPobs()">Clear Personal POBs</button>
+      </div>
+    </div>
+
+    <div style="margin-top:10px; background:var(--panel2); padding:10px; border-radius:5px; border:1px solid var(--border);">
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:8px; align-items:end;">
+        <div class="field">
+          <label>POB Name</label>
+          <input type="text" id="pob-name" placeholder="e.g. Gateway Depot Alpha">
+        </div>
+        <div class="field">
+          <label>System</label>
+          <input type="text" id="pob-sys-filter" placeholder="Filter system..." style="margin-bottom:4px;">
+          <select id="pob-sys-select"></select>
+        </div>
+        <div class="field">
+          <label>Faction / Access</label>
+          <select id="pob-fac-select"></select>
+        </div>
+        <div class="field">
+          <label>In-Game /pos (X, Y, Z) — Optional</label>
+          <div style="display:flex; gap:4px;">
+            <input type="text" id="pob-pos-input" placeholder="e.g. -24500, 120, 38100" style="flex:1;">
+            <select id="pob-pos-unit" style="width:92px;">
+              <option value="m" selected>Meters</option>
+              <option value="km">km</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Or Grid Square (A1–H8)</label>
+          <input type="text" id="pob-grid-input" placeholder="e.g. D6 (auto from /pos)" maxlength="3">
+        </div>
+      </div>
+
+      <div style="margin-top:10px; padding-top:9px; border-top:1px solid var(--border); display:flex; flex-wrap:wrap; gap:8px; align-items:end;">
+        <div class="field" style="min-width:220px; flex:2;">
+          <label>Add Commodity Sells / Buys</label>
+          <input type="text" id="pob-good-filter" placeholder="Filter commodity (e.g. Niobium, H-Fuel)..." style="margin-bottom:4px;">
+          <select id="pob-good-select"></select>
+        </div>
+        <div class="field" style="min-width:175px; flex:1;">
+          <label>Market Direction</label>
+          <select id="pob-good-mode">
+            <option value="sell" selected>Base SELLS (Export)</option>
+            <option value="buy">Base BUYS (Demand)</option>
+          </select>
+        </div>
+        <div class="field" style="min-width:120px; flex:1;">
+          <label>Price (cr)</label>
+          <input type="number" id="pob-good-price" min="1" placeholder="e.g. 1500">
+        </div>
+        <button class="btn btn-secondary" onclick="addPobDraftGood()">+ Add Good</button>
+      </div>
+
+      <div id="pob-draft-goods" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
+
+      <div style="margin-top:10px; display:flex; gap:8px; align-items:center;">
+        <button class="btn" id="pob-save-btn" onclick="savePobFromForm()">+ Save POB</button>
+        <button class="btn btn-secondary hidden" id="pob-cancel-edit" onclick="cancelPobEdit()">Cancel Edit</button>
+        <span id="pob-pos-preview" style="color:var(--muted); font-size:11.5px; font-family:Consolas, monospace;"></span>
+      </div>
+    </div>
+
+    <div id="pob-list" style="margin-top:10px; display:flex; flex-direction:column; gap:6px; max-height:360px; overflow-y:auto;"></div>
   </div>
   
   <!-- COLLAPSIBLE UNSTABLE / BLOCKED JUMP LINKS -->
@@ -295,9 +388,16 @@
 
     <div class="pref-cols">
       <div class="pref-box">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;">
           <label style="font-size:10.5px; text-transform:uppercase; color:var(--gold); font-weight:700;">Preferred Factions / Affiliations</label>
-          <label class="check-field" style="font-size:11px;"><input type="checkbox" id="pref-fac-enabled" checked> Active</label>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <select id="pref-fac-scope" style="background:var(--bg); border:1px solid var(--border); color:var(--text); padding:2px 5px; border-radius:3px; font-size:11px;">
+              <option value="weighted" selected>Boost Core (★★) over Secondary (★)</option>
+              <option value="core_only">Core (★★) Only</option>
+              <option value="equal">Treat All Equally</option>
+            </select>
+            <label class="check-field" style="font-size:11px;"><input type="checkbox" id="pref-fac-enabled" checked> Active</label>
+          </div>
         </div>
         <input type="text" id="pref-fac-search" placeholder="Search faction or initials (e.g. IMG, ALG, BMM)..." style="width:100%; margin-top:4px; background:var(--bg); border:1px solid var(--border); color:var(--text); padding:5px 8px; border-radius:4px; font-size:12px;">
         <div id="pref-fac-results" class="pref-results"></div>
@@ -346,6 +446,7 @@
     <button class="tab" data-tab="circular">Circular Loop (3-4 Legs)</button>
     <button class="tab" data-tab="builder">Manual Multi-Leg Builder</button>
     <button class="tab" data-tab="lookup">Lookup</button>
+	<label class="check-field" style="margin-left:auto; color:var(--gold); font-size:11.5px; padding:4px 8px;" title="Show in-system trade lane waypoints (e.g. which way to turn in Cambridge/New York) inside Path pills"><input type="checkbox" id="g-lane-hints"> Lane Hints</label>
   </div>
 
   <!-- TAB 1: 1-WAY ROUTES -->
@@ -835,6 +936,71 @@
   </div>
 </div>
 
+<div id="redirect-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeRedirectModal()">
+  <div class="modal-card" style="max-width:940px; max-height:90vh; display:flex; flex-direction:column;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <strong style="color:var(--gold-bright); font-size:14px;">REDIRECT LEG DESTINATION</strong>
+      <button class="btn btn-secondary btn-sm" onclick="closeRedirectModal()">Cancel (Esc)</button>
+    </div>
+
+    <div id="rm-cur-info" style="background:var(--panel2); border:1px solid var(--border); border-radius:5px; padding:8px 11px; margin-bottom:10px; font-size:12px;"></div>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:8px; margin-bottom:8px; align-items:end;">
+      <div class="field">
+        <label>Target Region</label>
+        <select id="rm-region">
+          <option value="ALL" selected>All Regions</option>
+          <option value="Br">Bretonia (Br)</option>
+          <option value="Li">Liberty (Li)</option>
+          <option value="Rh">Rheinland (Rh)</option>
+          <option value="Ku">Kusari (Ku)</option>
+          <option value="Ga">Gallia (Ga)</option>
+          <option value="Bw">Borderworlds (Bw)</option>
+          <option value="Iw">Independent (Iw)</option>
+          <option value="Ew">Edge Worlds (Ew)</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Target Faction (Name / Initials)</label>
+        <input type="text" id="rm-fac-q" placeholder="e.g. ALG, Bretonia, IMG">
+      </div>
+      <div class="field">
+        <label>Target Base / System</label>
+        <input type="text" id="rm-base-q" placeholder="e.g. New London, Cambridge">
+      </div>
+      <div class="field">
+        <label>Max Jumps (This Leg)</label>
+        <input type="number" id="rm-max-j" value="10" min="0" max="40">
+      </div>
+      <div class="field">
+        <label>Adjust Following Legs</label>
+        <select id="rm-strategy">
+          <option value="keep_tail" selected>Rejoin Next Stop (Keep Tail)</option>
+          <option value="recraft_end">Re-craft Remainder to Home/End</option>
+          <option value="truncate" id="rm-opt-trunc">End at New Dest (Open Chain)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Sort Offers By</label>
+        <select id="rm-sort">
+          <option value="combo" selected>Best New Route cr/hr</option>
+          <option value="leg_rate">Best Leg cr/hr</option>
+          <option value="leg_profit">Highest Leg Profit</option>
+          <option value="jumps">Fewest Jumps</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:12px;">
+      <label class="check-field"><input type="checkbox" id="rm-same-good" checked> <span id="rm-same-good-lbl">Same commodity only</span></label>
+      <span id="rm-count" style="color:var(--muted);"></span>
+    </div>
+
+    <div id="rm-list" style="overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:6px; max-height:52vh;"></div>
+  </div>
+</div>
+
 <div id="discord-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeDiscordModal()">
   <div class="modal-card">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -876,6 +1042,8 @@ const CORP_PRESETS_CACHE_KEY = 'GatewayCorpPresetsCache_v1';
 const USE_CUSTOM_BUNDLE_KEY = 'GatewayUseCustomBundle_v1';
 const STARTER_INIT_KEY = 'GatewayStarterInit_v1';
 const UI_STATE_KEY = 'GatewayUIState_v1';
+const POBS_KEY = 'GatewayPOBs_v1';
+const DELETED_CORP_POBS_KEY = 'GatewayDeletedCorpPobs_v1';
 let _applyingProfile = false;
 let _restoringUI = false;
 
@@ -987,7 +1155,8 @@ function exportUserData() {
     customReps: state.activeReps ? Object.fromEntries(state.activeReps) : null,
     userProfiles: state.userProfiles || [],
     activeProfileId: state.activeProfileId || '',
-    uiState: JSON.parse(localStorage.getItem(UI_STATE_KEY) || '{}')
+    uiState: JSON.parse(localStorage.getItem(UI_STATE_KEY) || '{}'),
+    pobs: state.pobs || []
   };
 
   const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
@@ -1030,6 +1199,10 @@ function importUserData(file) {
       if (data.uiState && typeof data.uiState === 'object') {
         localStorage.setItem(UI_STATE_KEY, JSON.stringify(data.uiState));
       }
+	  if (Array.isArray(data.pobs)) {
+        state.pobs = data.pobs.map(normalizePobObj).filter(Boolean);
+        savePOBsToStorage();
+      }
 
       loadPrefs();
       loadBookmarks();
@@ -1045,10 +1218,13 @@ function importUserData(file) {
       }
 
       if (state.raw) {
+        rebuildMarketsAndRoutes();
         rebuildGraph();
         populateStaticSelects();
+        populatePobSelects();
         restoreDynamicUIState();
       }
+      renderPobDrawer();
       renderProfileBar();
       renderPrefDrawer();
       renderRepDrawer();
@@ -1085,6 +1261,9 @@ const state = {
   corpPresets: [],
   userProfiles: [],
   starterBookmarks: [],
+  pobs: [],
+  _pobDraftMarkets: [],
+  _pobEditId: null,
   cruiseKmS: 0.30,
   intraCache: new Map(),
   sysPathCache: new Map(),
@@ -1100,6 +1279,7 @@ const state = {
   prefFactions: new Set(),
   prefGoods: new Set(),
   coreGoods: new Set(),
+  coreFactions: new Set(),
   blockedGoodTerms: [],
   blockedBaseTerms: [],
   marketsByBase: new Map(),
@@ -1200,10 +1380,13 @@ function normalizeProfileSettings(s = {}) {
     avoidHostileGates: !!s.avoidHostileGates,
     hideNonMbase: s.hideNonMbase !== undefined ? !!s.hideNonMbase : true,
     fastDock: !!s.fastDock,
+	includePobs: s.includePobs !== undefined ? !!s.includePobs : true,
     prefMode: s.prefMode || 'boost',
     prefFacEnabled: s.prefFacEnabled !== undefined ? !!s.prefFacEnabled : true,
     prefGoodEnabled: s.prefGoodEnabled !== undefined ? !!s.prefGoodEnabled : true,
+    prefFacScope: s.prefFacScope || 'weighted',
     prefGoodScope: s.prefGoodScope || 'weighted',
+    coreFactions: Array.isArray(s.coreFactions) ? [...s.coreFactions] : [],
     prefFactions: Array.isArray(s.prefFactions) ? [...s.prefFactions] : [],
     prefGoods: Array.isArray(s.prefGoods) ? [...s.prefGoods] : [],
     coreGoods: Array.isArray(s.coreGoods) ? [...s.coreGoods] : [],
@@ -1280,10 +1463,13 @@ function captureCurrentProfileSettings() {
     avoidHostileGates: document.getElementById('g-avoid-hostile-gates').checked,
     hideNonMbase: document.getElementById('g-hide-nonmbase').checked,
     fastDock: document.getElementById('g-fast-dock').checked,
+	includePobs: document.getElementById('g-include-pobs').checked,
     prefMode: document.getElementById('pref-mode').value,
     prefFacEnabled: document.getElementById('pref-fac-enabled').checked,
     prefGoodEnabled: document.getElementById('pref-good-enabled').checked,
+    prefFacScope: document.getElementById('pref-fac-scope').value,
     prefGoodScope: document.getElementById('pref-good-scope').value,
+    coreFactions: [...state.coreFactions],
     prefFactions: [...state.prefFactions],
     prefGoods: [...state.prefGoods],
     coreGoods: [...state.coreGoods],
@@ -1297,6 +1483,7 @@ function stableSettingsHash(rawCfg) {
   return JSON.stringify({
     ...c,
     shipPreset: '',
+	coreFactions: c.coreFactions.slice().sort(),
     prefFactions: c.prefFactions.slice().sort(),
     prefGoods: c.prefGoods.slice().sort(),
     coreGoods: c.coreGoods.slice().sort(),
@@ -1339,9 +1526,12 @@ function applyProfileSettings(rawCfg, skipHeavyRender = false) {
     document.getElementById('g-avoid-hostile-gates').checked = c.avoidHostileGates;
     document.getElementById('g-hide-nonmbase').checked = c.hideNonMbase;
     document.getElementById('g-fast-dock').checked = c.fastDock;
+	document.getElementById('g-include-pobs').checked = c.includePobs;
+    updatePobBtn();
     document.getElementById('pref-mode').value = c.prefMode;
     document.getElementById('pref-fac-enabled').checked = c.prefFacEnabled;
     document.getElementById('pref-good-enabled').checked = c.prefGoodEnabled;
+	document.getElementById('pref-fac-scope').value = c.prefFacScope;
     document.getElementById('pref-good-scope').value = c.prefGoodScope;
 
     const repSel = document.getElementById('g-rep-profile');
@@ -1355,6 +1545,7 @@ function applyProfileSettings(rawCfg, skipHeavyRender = false) {
     }
     saveCustomReps();
 
+	state.coreFactions = new Set(c.coreFactions);
     state.prefFactions = new Set(c.prefFactions);
     state.prefGoods = new Set(c.prefGoods);
     state.coreGoods = new Set(c.coreGoods);
@@ -1412,6 +1603,9 @@ function applyLoadedPresets(data, fromManual = false) {
   }
   if (Array.isArray(data.starterBookmarks)) {
     state.starterBookmarks = data.starterBookmarks;
+  }
+  if (Array.isArray(data.pobs)) {
+    mergeCorpPobs(data.pobs);
   }
   try {
     localStorage.setItem(CORP_PRESETS_CACHE_KEY, JSON.stringify({
@@ -1561,11 +1755,17 @@ window.exportPresetsJson = function() {
     starterBookmarks = state.bookmarks;
   }
 
+  let pobs = [];
+  if (state.pobs.length > 0 && confirm(`Include your ${state.pobs.length} Player Base(s) (POBs) inside presets.json?\n\nOK = Include POBs\nCancel = Skip POBs`)) {
+    pobs = state.pobs.map(p => ({ ...p, fromCorp: true }));
+  }
+
   const out = {
     schemaVersion: 1,
     generated: new Date().toISOString(),
     profiles: [...byName.values()],
-    starterBookmarks
+    starterBookmarks,
+    pobs
   };
 
   const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
@@ -1730,10 +1930,13 @@ function savePrefs() {
       avoidHostileGates: document.getElementById('g-avoid-hostile-gates').checked,
       hideNonMbase: document.getElementById('g-hide-nonmbase').checked,
       fastDock: document.getElementById('g-fast-dock').checked,
+	  includePobs: document.getElementById('g-include-pobs').checked,
       prefMode: document.getElementById('pref-mode').value,
       prefFacEnabled: document.getElementById('pref-fac-enabled').checked,
       prefGoodEnabled: document.getElementById('pref-good-enabled').checked,
+      prefFacScope: document.getElementById('pref-fac-scope').value,
       prefGoodScope: document.getElementById('pref-good-scope').value,
+      coreFactions: [...state.coreFactions],
       coreGoods: [...state.coreGoods],
       prefFactions: [...state.prefFactions],
       prefGoods: [...state.prefGoods]
@@ -1764,10 +1967,13 @@ function loadPrefs() {
     if (p.avoidHostileGates !== undefined) document.getElementById('g-avoid-hostile-gates').checked = !!p.avoidHostileGates;
     if (p.hideNonMbase !== undefined) document.getElementById('g-hide-nonmbase').checked = !!p.hideNonMbase;
     if (p.fastDock !== undefined) document.getElementById('g-fast-dock').checked = !!p.fastDock;
+	if (p.includePobs !== undefined) document.getElementById('g-include-pobs').checked = !!p.includePobs;
     if (p.prefMode) document.getElementById('pref-mode').value = p.prefMode;
     if (p.prefFacEnabled !== undefined) document.getElementById('pref-fac-enabled').checked = !!p.prefFacEnabled;
     if (p.prefGoodEnabled !== undefined) document.getElementById('pref-good-enabled').checked = !!p.prefGoodEnabled;
+    if (p.prefFacScope) document.getElementById('pref-fac-scope').value = p.prefFacScope;
     if (p.prefGoodScope) document.getElementById('pref-good-scope').value = p.prefGoodScope;
+    if (Array.isArray(p.coreFactions)) state.coreFactions = new Set(p.coreFactions);
     if (Array.isArray(p.coreGoods)) state.coreGoods = new Set(p.coreGoods);
     if (Array.isArray(p.prefFactions)) state.prefFactions = new Set(p.prefFactions);
     if (Array.isArray(p.prefGoods)) state.prefGoods = new Set(p.prefGoods);
@@ -1816,64 +2022,14 @@ function initFromData(data) {
     state.sysIdx.set(key, state.sysList.length);
     state.sysList.push(obj);
   }
-
-  for (const [k, b] of Object.entries(data.bases || {})) {
-    const key = k.toLowerCase();
-    const sys = state.sysList[state.sysIdx.get((b.sys || '').toLowerCase())];
-    const facKey = (b.faction || '').toLowerCase();
-    state.bases.set(key, {
-      key, nick: b.nick || k, name: b.name || b.nick || k,
-      sysKey: sys ? sys.key : (b.sys || '').toLowerCase(),
-      sysIdx: sys ? state.sysIdx.get(sys.key) : -1,
-      sysName: sys ? sys.name : (b.sys || 'Unknown'),
-      region: sys ? sys.region : 'Other',
-      faction: facKey,
-      factionName: state.factions.get(facKey) || b.faction || 'Independent',
-      inMbases: !!b.inMbases, pos: b.pos || null, offLaneKm: b.offLaneKm ?? 999, grid: b.grid || ''
-    });
-  }
-
+	
   for (const [k, g] of Object.entries(data.goods || {})) {
     const key = k.toLowerCase();
     state.goods.set(key, {
       key, nick: g.nick || k, name: g.name || g.nick || k,
-      price: Number(g.price) || 0, vol: Math.max(1, Number(g.vol) || 1), cat: g.cat || 'standard'
+      price: Number(g.price) || 0, vol: (Number(g.vol) > 0) ? Math.max(0.01, Number(g.vol)) : 1, cat: g.cat || 'standard'
     });
   }
-
-  const schemaVer = Number(data.schemaVersion) || 1;
-  for (const m of (data.markets || [])) {
-    const bKey = (m.b || '').toLowerCase(), gKey = (m.g || '').toLowerCase();
-    const base = state.bases.get(bKey), good = state.goods.get(gKey);
-    if (!base || !good) continue;
-    const mult = Number(m.m) || 0;
-    // Schema v2 had m.s inverted ($flag -eq 0); v1 and v3 use Discovery's $flag -eq 1 = sells
-    const sells = (schemaVer === 2) ? !m.s : !!m.s;
-    const buyFromBase = Math.round(good.price * mult);
-    const bp = Number(m.bp) || 0;
-    const sellToBase = sells
-      ? (bp > 0 ? Math.min(bp, buyFromBase) : Math.round(good.price * Math.min(1, mult)))
-      : (bp > 0 ? bp : buyFromBase);
-    const sellMult = good.price > 0 ? (sellToBase / good.price) : mult;
-    const entry = {
-      base, good,
-      price: sells ? buyFromBase : sellToBase,
-      buyFromBase,
-      sellToBase,
-      mult,
-      sellMult,
-      minRep: m.r ?? -1,
-      sells
-    };
-    if (!state.marketsByBase.has(bKey)) state.marketsByBase.set(bKey, []);
-    state.marketsByBase.get(bKey).push(entry);
-    if (!state.marketsByGood.has(gKey)) state.marketsByGood.set(gKey, { sellers: [], buyers: [] });
-    const bucket = state.marketsByGood.get(gKey);
-    if (entry.sells) bucket.sellers.push(entry);
-    bucket.buyers.push(entry);
-  }
-
-  state.baseList = [...state.bases.values()].filter(b => state.marketsByBase.has(b.key)).sort((a, b) => a.name.localeCompare(b.name));
 
   const presetSel = document.getElementById('g-ship-preset');
   const ships = arr(data.ships).filter(s => s && s.name && Number(s.hold) > 0).sort((a, b) => Number(a.hold) - Number(b.hold));
@@ -1934,6 +2090,285 @@ function initFromData(data) {
   renderBookmarks();
   renderProfileBar();
 
+  rebuildMarketsAndRoutes();
+  document.getElementById('btnClearCache').style.display = 'inline-block';
+
+  rebuildGraph();
+  populateStaticSelects();
+  restoreDynamicUIState();
+  populateJumpRuleSelects();
+  populatePobSelects();
+  renderPobDrawer();
+  renderProfileBar();
+  renderAll();
+}
+
+function inferSystemNavScale(sysKey) {
+  const objs = [];
+  if (state.raw?.bases) {
+    for (const b of Object.values(state.raw.bases)) {
+      if ((b.sys || '').toLowerCase() === sysKey && b.pos && b.grid) objs.push({ pos: b.pos, grid: b.grid });
+    }
+  }
+  const sys = state.sysList[state.sysIdx.get(sysKey)];
+  if (sys) {
+    for (const j of sys.jumps) if (j.pos && j.grid) objs.push({ pos: j.pos, grid: j.grid });
+  }
+  if (!objs.length) return 1.0;
+
+  const calcG = (pos, sc) => {
+    const halfKm = 140.0 / sc, cellKm = 35.0 / sc;
+    let col = Math.floor((pos[0] + halfKm) / cellKm);
+    let row = Math.floor((pos[2] + halfKm) / cellKm);
+    col = Math.max(0, Math.min(7, col));
+    row = Math.max(0, Math.min(7, row));
+    return 'ABCDEFGH'[col] + (row + 1);
+  };
+
+  if (objs.every(o => calcG(o.pos, 1.0) === o.grid)) return 1.0;
+
+  const cands = new Set([0.25, 0.33, 0.5, 0.67, 0.75, 0.8, 1.0, 1.25, 1.5, 2.0]);
+  for (const o of objs) {
+    const col = 'ABCDEFGH'.indexOf(o.grid[0]);
+    const row = parseInt(o.grid.slice(1), 10) - 1;
+    if (col >= 1 && col <= 6 && Math.abs(o.pos[0]) > 1) {
+      const sc = Math.round((((col - 3.5) * 35) / o.pos[0]) * 100) / 100;
+      if (sc > 0.1 && sc <= 4.0) cands.add(sc);
+    }
+    if (row >= 1 && row <= 6 && Math.abs(o.pos[2]) > 1) {
+      const sc = Math.round((((row - 3.5) * 35) / o.pos[2]) * 100) / 100;
+      if (sc > 0.1 && sc <= 4.0) cands.add(sc);
+    }
+  }
+  let bestSc = 1.0, bestHits = -1;
+  for (const sc of cands) {
+    let hits = 0;
+    for (const o of objs) if (calcG(o.pos, sc) === o.grid) hits++;
+    if (hits > bestHits || (hits === bestHits && Math.abs(sc - 1.0) < Math.abs(bestSc - 1.0))) {
+      bestHits = hits; bestSc = sc;
+    }
+  }
+  return bestSc;
+}
+
+function posKmToGrid(sysKey, posKm) {
+  if (!posKm) return '';
+  const sc = inferSystemNavScale(sysKey);
+  const halfKm = 140.0 / sc, cellKm = 35.0 / sc;
+  const col = Math.max(0, Math.min(7, Math.floor((posKm[0] + halfKm) / cellKm)));
+  const row = Math.max(0, Math.min(7, Math.floor((posKm[2] + halfKm) / cellKm)));
+  return 'ABCDEFGH'[col] + (row + 1);
+}
+
+function gridToPosKm(sysKey, gridStr) {
+  const g = String(gridStr || '').trim().toUpperCase();
+  if (!/^[A-H][1-8]$/.test(g)) return null;
+  const col = 'ABCDEFGH'.indexOf(g[0]);
+  const row = parseInt(g[1], 10) - 1;
+  const sc = inferSystemNavScale(sysKey);
+  const halfKm = 140.0 / sc, cellKm = 35 / sc;
+  const xKm = Math.round((-halfKm + (col + 0.5) * cellKm) * 10) / 10;
+  const zKm = Math.round((-halfKm + (row + 0.5) * cellKm) * 10) / 10;
+  return [xKm, 0, zKm];
+}
+
+function parsePosInput(raw, unit) {
+  const nums = String(raw || '').match(/-?\d+(?:\.\d+)?/g);
+  if (!nums || nums.length < 3) return null;
+  const arr3 = nums.slice(-3).map(Number);
+  if (arr3.some(n => !isFinite(n))) return null;
+  const div = unit === 'km' ? 1 : 1000;
+  return arr3.map(v => Math.round((v / div) * 10) / 10);
+}
+
+function computeOffLaneKm(sysObj, posKm) {
+  if (!sysObj || !sysObj.hasLanes || !posKm || !sysObj.lanes?.length) return 999;
+  let minD = 1e9;
+  for (const chain of sysObj.lanes) {
+    for (const r of chain) {
+      const d = Math.hypot(posKm[0] - r[0], posKm[1] - r[1], posKm[2] - r[2]);
+      if (d < minD) minD = d;
+    }
+  }
+  return minD < 1e8 ? Math.round(minD * 10) / 10 : 999;
+}
+
+function normalizePobObj(p) {
+  if (!p || !p.name || !p.sysKey) return null;
+  const markets = Array.isArray(p.markets)
+    ? p.markets.filter(m => m && m.g && Number(m.price) > 0).map(m => ({
+        g: String(m.g).toLowerCase(),
+        mode: m.mode === 'buy' ? 'buy' : 'sell',
+        price: Math.round(Number(m.price))
+      }))
+    : [];
+  return {
+    id: String(p.id || ('pob_' + Date.now() + '_' + Math.floor(Math.random() * 1000))),
+    name: String(p.name).trim(),
+    sysKey: String(p.sysKey).toLowerCase(),
+    faction: String(p.faction || '').toLowerCase(),
+    alwaysDock: p.alwaysDock !== undefined ? !!p.alwaysDock : !p.faction,
+    pos: Array.isArray(p.pos) && p.pos.length >= 3 ? p.pos.slice(0, 3).map(Number) : null,
+    grid: String(p.grid || '').toUpperCase(),
+    fromCorp: !!p.fromCorp,
+    markets
+  };
+}
+
+function loadPOBsFromStorage() {
+  try {
+    const raw = localStorage.getItem(POBS_KEY);
+    state.pobs = raw ? JSON.parse(raw).map(normalizePobObj).filter(Boolean) : [];
+  } catch (e) { state.pobs = []; }
+  updatePobBtn();
+}
+
+function savePOBsToStorage() {
+  try { localStorage.setItem(POBS_KEY, JSON.stringify(state.pobs)); } catch (e) {}
+  updatePobBtn();
+}
+
+function getDeletedCorpPobIds() {
+  try { return new Set(JSON.parse(localStorage.getItem(DELETED_CORP_POBS_KEY) || '[]')); }
+  catch (e) { return new Set(); }
+}
+
+function mergeCorpPobs(corpList) {
+  const deleted = getDeletedCorpPobIds();
+  const byId = new Map(state.pobs.map(p => [p.id, p]));
+  let changed = false;
+  for (const raw of corpList) {
+    const p = normalizePobObj({ ...raw, fromCorp: true });
+    if (!p || deleted.has(p.id)) continue;
+    const prev = byId.get(p.id);
+    if (!prev || prev.fromCorp) {
+      byId.set(p.id, p);
+      changed = true;
+    }
+  }
+  if (changed) {
+    state.pobs = [...byId.values()];
+    savePOBsToStorage();
+    if (state.raw) onPobsChanged(false);
+  }
+  updateRestoreCorpPobsBtn();
+}
+
+function updatePobBtn() {
+  const btn = document.getElementById('btn-pob-drawer');
+  if (!btn) return;
+  const n = state.pobs.length;
+  const on = document.getElementById('g-include-pobs')?.checked !== false;
+  btn.textContent = (n > 0 && !on) ? `POBs (${n} · Off)` : `POBs (${n})`;
+  btn.style.borderColor = (n > 0 && on) ? 'var(--gold)' : '';
+  btn.style.color = (n > 0 && on) ? 'var(--gold-bright)' : (n > 0 && !on ? 'var(--muted)' : '');
+}
+
+function updateRestoreCorpPobsBtn() {
+  const btn = document.getElementById('pob-restore-corp');
+  if (!btn) return;
+  btn.classList.toggle('hidden', getDeletedCorpPobIds().size === 0);
+}
+
+function rebuildMarketsAndRoutes() {
+  const data = state.raw;
+  if (!data) return;
+
+  state.bases.clear();
+  state.marketsByBase.clear();
+  state.marketsByGood.clear();
+
+  for (const [k, b] of Object.entries(data.bases || {})) {
+    const key = k.toLowerCase();
+    const sys = state.sysList[state.sysIdx.get((b.sys || '').toLowerCase())];
+    const facKey = (b.faction || '').toLowerCase();
+    state.bases.set(key, {
+      key, nick: b.nick || k, name: b.name || b.nick || k,
+      sysKey: sys ? sys.key : (b.sys || '').toLowerCase(),
+      sysIdx: sys ? state.sysIdx.get(sys.key) : -1,
+      sysName: sys ? sys.name : (b.sys || 'Unknown'),
+      region: sys ? sys.region : 'Other',
+      faction: facKey,
+      factionName: state.factions.get(facKey) || b.faction || 'Independent',
+      inMbases: !!b.inMbases, invis: !!b.invis, pos: b.pos || null, offLaneKm: b.offLaneKm ?? 999, grid: b.grid || '',
+      isPob: false, alwaysDock: false
+    });
+  }
+
+  const schemaVer = Number(data.schemaVersion) || 1;
+  for (const m of (data.markets || [])) {
+    const bKey = (m.b || '').toLowerCase(), gKey = (m.g || '').toLowerCase();
+    const base = state.bases.get(bKey), good = state.goods.get(gKey);
+    if (!base || !good) continue;
+    const mult = Number(m.m) || 0;
+    const sells = (schemaVer === 2) ? !m.s : !!m.s;
+    const buyFromBase = Math.round(good.price * mult);
+    const bp = Number(m.bp) || 0;
+    const sellToBase = sells
+      ? (bp > 0 ? Math.min(bp, buyFromBase) : Math.round(good.price * Math.min(1, mult)))
+      : (bp > 0 ? bp : buyFromBase);
+    const sellMult = good.price > 0 ? (sellToBase / good.price) : mult;
+    const entry = {
+      base, good,
+      price: sells ? buyFromBase : sellToBase,
+      buyFromBase, sellToBase, mult, sellMult,
+      minRep: m.r ?? -1, sells
+    };
+    if (!state.marketsByBase.has(bKey)) state.marketsByBase.set(bKey, []);
+    state.marketsByBase.get(bKey).push(entry);
+    if (!state.marketsByGood.has(gKey)) state.marketsByGood.set(gKey, { sellers: [], buyers: [] });
+    const bucket = state.marketsByGood.get(gKey);
+    if (entry.sells) bucket.sellers.push(entry);
+    bucket.buyers.push(entry);
+  }
+
+  // Merge Player-Owned Bases (POBs)
+  for (const p of state.pobs) {
+    const si = state.sysIdx.get(p.sysKey);
+    if (si === undefined) continue;
+    const sys = state.sysList[si];
+    const bKey = 'pob_' + p.id;
+    let posKm = p.pos ? p.pos.slice(0, 3) : null;
+    let grid = p.grid || '';
+    if (posKm && !grid) grid = posKmToGrid(sys.key, posKm);
+    else if (!posKm && grid) posKm = gridToPosKm(sys.key, grid);
+    const offLaneKm = computeOffLaneKm(sys, posKm);
+    const facKey = p.faction || '';
+    const rawFacName = facKey ? (state.factions.get(facKey) || facKey) : 'Public';
+    const baseObj = {
+      key: bKey, nick: bKey, name: p.name,
+      sysKey: sys.key, sysIdx: si, sysName: sys.name, region: sys.region,
+      faction: facKey,
+      factionName: 'POB · ' + rawFacName,
+      inMbases: true, pos: posKm, offLaneKm, grid,
+      isPob: true, alwaysDock: !!p.alwaysDock
+    };
+    state.bases.set(bKey, baseObj);
+
+    for (const pm of p.markets) {
+      const good = state.goods.get(pm.g);
+      if (!good) continue;
+      const sells = pm.mode === 'sell';
+      const mult = good.price > 0 ? (pm.price / good.price) : 1;
+      const entry = {
+        base: baseObj, good,
+        price: pm.price,
+        buyFromBase: sells ? pm.price : 0,
+        sellToBase: sells ? 0 : pm.price,
+        mult, sellMult: mult,
+        minRep: -1, sells
+      };
+      if (!state.marketsByBase.has(bKey)) state.marketsByBase.set(bKey, []);
+      state.marketsByBase.get(bKey).push(entry);
+      if (!state.marketsByGood.has(pm.g)) state.marketsByGood.set(pm.g, { sellers: [], buyers: [] });
+      const bucket = state.marketsByGood.get(pm.g);
+      if (sells) bucket.sellers.push(entry);
+      else bucket.buyers.push(entry);
+    }
+  }
+
+  state.baseList = [...state.bases.values()].filter(b => state.marketsByBase.has(b.key)).sort((a, b) => a.name.localeCompare(b.name));
+
   const routes = [];
   for (const bucket of state.marketsByGood.values()) {
     for (const src of bucket.sellers) {
@@ -1954,17 +2389,293 @@ function initFromData(data) {
   }
   state.routes = routes;
 
-  document.getElementById('btnClearCache').style.display = 'inline-block';
   const presetInfo = state.corpPresets.length ? `${state.corpPresets.length} Corp Presets` : 'Starter Presets';
+  const pobInfo = state.pobs.length ? ` | ${state.pobs.length} POBs` : '';
   document.getElementById('summaryText').textContent =
-    `${state.sysList.length} Systems | ${state.baseList.length} Market Bases | ${state.goods.size} Commodities | ${routes.length.toLocaleString()} Legs | ${presetInfo}`;
+    `${state.sysList.length} Systems | ${state.baseList.length} Market Bases | ${state.goods.size} Commodities | ${routes.length.toLocaleString()} Legs | ${presetInfo}${pobInfo}`;
+}
 
-  rebuildGraph();
+function onPobsChanged(doRender = true) {
+  savePOBsToStorage();
+  if (!state.raw) { renderPobDrawer(); return; }
+  rebuildMarketsAndRoutes();
   populateStaticSelects();
-  restoreDynamicUIState();
-  populateJumpRuleSelects();
-  renderProfileBar();
-  renderAll();
+  renderPobDrawer();
+  if (doRender) renderAll();
+}
+
+function populatePobSelects() {
+  const sysFilter = (document.getElementById('pob-sys-filter')?.value || '').trim().toLowerCase();
+  const sysSel = document.getElementById('pob-sys-select');
+  if (sysSel) {
+    const prevSys = sysSel.value;
+    const list = state.sysList
+      .filter(s => !sysFilter || s.name.toLowerCase().includes(sysFilter) || s.nick.toLowerCase().includes(sysFilter))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    sysSel.innerHTML = list.map(s => `<option value="${esc(s.key)}">${esc(s.name)} [${esc(s.nick)}]</option>`).join('') || '<option value="">-- Load data first --</option>';
+    if (prevSys && list.some(s => s.key === prevSys)) sysSel.value = prevSys;
+  }
+
+  const facSel = document.getElementById('pob-fac-select');
+  if (facSel && facSel.options.length <= 1) {
+    const facs = [...state.factions.keys()]
+      .filter(k => {
+        const nm = state.factions.get(k) || '';
+        return !(/^pf_\d+_grp$/i.test(k) && nm.toLowerCase() === k);
+      })
+      .sort((a, b) => (state.factions.get(a) || a).localeCompare(state.factions.get(b) || b));
+    facSel.innerHTML = '<option value="__PUBLIC__">-- Public / Always Dockable --</option>' +
+      facs.map(k => `<option value="${esc(k)}">${esc(state.factions.get(k))} [${esc(k)}]</option>`).join('');
+  }
+
+  const gFilter = (document.getElementById('pob-good-filter')?.value || '').trim().toLowerCase();
+  const gSel = document.getElementById('pob-good-select');
+  if (gSel) {
+    const prevG = gSel.value;
+    const goods = [...state.goods.values()]
+      .filter(g => !gFilter || g.name.toLowerCase().includes(gFilter) || g.key.includes(gFilter))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    gSel.innerHTML = goods.map(g => `<option value="${esc(g.key)}">${esc(g.name)} (Base ${g.price.toLocaleString()} cr · v${g.vol})</option>`).join('') || '<option value="">-- Load data first --</option>';
+    if (prevG && goods.some(g => g.key === prevG)) gSel.value = prevG;
+    updatePobPriceHint();
+  }
+}
+
+function updatePobPriceHint() {
+  const gKey = document.getElementById('pob-good-select')?.value;
+  const priceInp = document.getElementById('pob-good-price');
+  if (!gKey || !priceInp || priceInp.value) return;
+  const g = state.goods.get(gKey);
+  if (g && g.price > 0) priceInp.placeholder = `Base ~${g.price}`;
+}
+
+function updatePobPosPreview() {
+  const prevEl = document.getElementById('pob-pos-preview');
+  const sysKey = document.getElementById('pob-sys-select')?.value;
+  const rawPos = document.getElementById('pob-pos-input')?.value || '';
+  const unit = document.getElementById('pob-pos-unit')?.value || 'm';
+  const gridInp = document.getElementById('pob-grid-input');
+  if (!prevEl || !sysKey || !state.sysList.length) return;
+
+  const posKm = parsePosInput(rawPos, unit);
+  const sysObj = state.sysList[state.sysIdx.get(sysKey)];
+  if (posKm) {
+    const g = posKmToGrid(sysKey, posKm);
+    if (gridInp && !gridInp.dataset.manual) gridInp.value = g;
+    const off = computeOffLaneKm(sysObj, posKm);
+    const laneTxt = sysObj?.hasLanes ? ` · ${off} km off-lane` : ' · Cruise-only system';
+    prevEl.textContent = `Parsed: [${posKm.join(', ')}] km → Grid ${g}${laneTxt}`;
+  } else {
+    const gVal = (gridInp?.value || '').trim().toUpperCase();
+    const gPos = gridToPosKm(sysKey, gVal);
+    if (gPos) {
+      const off = computeOffLaneKm(sysObj, gPos);
+      const laneTxt = sysObj?.hasLanes ? ` · ~${off} km off-lane` : '';
+      prevEl.textContent = `Grid ${gVal} center: [${gPos.join(', ')}] km${laneTxt}`;
+    } else {
+      prevEl.textContent = 'Tip: Paste /pos from game OR type a Grid (e.g. D6).';
+    }
+  }
+}
+
+function renderPobDraftGoods() {
+  const box = document.getElementById('pob-draft-goods');
+  if (!box) return;
+  if (!state._pobDraftMarkets.length) {
+    box.innerHTML = '<span style="color:var(--muted); font-size:11px;">No commodities added yet — select a good above and click "+ Add Good".</span>';
+    return;
+  }
+  box.innerHTML = state._pobDraftMarkets.map((m, idx) => {
+    const g = state.goods.get(m.g);
+    const nm = g ? g.name : m.g;
+    const cls = m.mode === 'sell' ? 'tag-gate' : 'tag-hole';
+    const lbl = m.mode === 'sell' ? 'SELLS' : 'BUYS';
+    return `<span class="pin-pill" style="background:var(--panel); border-color:var(--border); color:var(--text);">
+      <span class="tag ${cls}">${lbl}</span> ${esc(nm)} @ <strong>${Number(m.price).toLocaleString()} cr</strong>
+      <button onclick="removePobDraftGood(${idx})">×</button>
+    </span>`;
+  }).join('');
+}
+
+window.addPobDraftGood = function() {
+  const g = document.getElementById('pob-good-select')?.value;
+  const mode = document.getElementById('pob-good-mode')?.value || 'sell';
+  const price = Math.round(Number(document.getElementById('pob-good-price')?.value) || 0);
+  if (!g) { alert('Select a commodity first.'); return; }
+  if (price <= 0) { alert('Enter a valid price (> 0 cr).'); return; }
+  const existing = state._pobDraftMarkets.findIndex(x => x.g === g && x.mode === mode);
+  if (existing >= 0) state._pobDraftMarkets[existing].price = price;
+  else state._pobDraftMarkets.push({ g, mode, price });
+  document.getElementById('pob-good-price').value = '';
+  renderPobDraftGoods();
+};
+
+window.removePobDraftGood = function(idx) {
+  state._pobDraftMarkets.splice(idx, 1);
+  renderPobDraftGoods();
+};
+
+window.savePobFromForm = function() {
+  if (!state.raw) { alert('Load discovery_data.json first.'); return; }
+  const name = (document.getElementById('pob-name')?.value || '').trim();
+  const sysKey = document.getElementById('pob-sys-select')?.value;
+  if (!name) { alert('Enter a POB Name.'); return; }
+  if (!sysKey) { alert('Select a System.'); return; }
+
+  // Convenience: if user filled commodity+price without clicking "+ Add Good", include it automatically
+  const pendingGood = document.getElementById('pob-good-select')?.value;
+  const pendingPrice = Math.round(Number(document.getElementById('pob-good-price')?.value) || 0);
+  if (pendingGood && pendingPrice > 0 && state._pobDraftMarkets.length === 0) {
+    addPobDraftGood();
+  }
+  if (!state._pobDraftMarkets.length) {
+    alert('Add at least one commodity that this POB sells or buys.');
+    return;
+  }
+
+  const facVal = document.getElementById('pob-fac-select')?.value || '__PUBLIC__';
+  const alwaysDock = facVal === '__PUBLIC__';
+  const faction = alwaysDock ? '' : facVal;
+  const rawPos = document.getElementById('pob-pos-input')?.value || '';
+  const unit = document.getElementById('pob-pos-unit')?.value || 'm';
+  let pos = parsePosInput(rawPos, unit);
+  let grid = (document.getElementById('pob-grid-input')?.value || '').trim().toUpperCase();
+  if (grid && !/^[A-H][1-8]$/.test(grid)) {
+    alert('Grid must be A1–H8 (or leave blank).');
+    return;
+  }
+  if (pos && !grid) grid = posKmToGrid(sysKey, pos);
+  else if (!pos && grid) pos = gridToPosKm(sysKey, grid);
+
+  if (state._pobEditId) {
+    const idx = state.pobs.findIndex(p => p.id === state._pobEditId);
+    if (idx >= 0) {
+      state.pobs[idx] = {
+        ...state.pobs[idx],
+        name, sysKey, faction, alwaysDock, pos, grid,
+        fromCorp: false,
+        markets: state._pobDraftMarkets.map(m => ({ ...m }))
+      };
+    }
+  } else {
+    state.pobs.push({
+      id: 'pob_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+      name, sysKey, faction, alwaysDock, pos, grid,
+      fromCorp: false,
+      markets: state._pobDraftMarkets.map(m => ({ ...m }))
+    });
+  }
+
+  cancelPobEdit();
+  onPobsChanged(true);
+};
+
+window.editPob = function(id) {
+  const p = state.pobs.find(x => x.id === id);
+  if (!p) return;
+  state._pobEditId = p.id;
+  document.getElementById('pob-name').value = p.name;
+  document.getElementById('pob-sys-filter').value = '';
+  populatePobSelects();
+  document.getElementById('pob-sys-select').value = p.sysKey;
+  document.getElementById('pob-fac-select').value = p.alwaysDock ? '__PUBLIC__' : (p.faction || '__PUBLIC__');
+  document.getElementById('pob-pos-unit').value = 'km';
+  document.getElementById('pob-pos-input').value = p.pos ? p.pos.join(', ') : '';
+  const gInp = document.getElementById('pob-grid-input');
+  gInp.value = p.grid || '';
+  if (p.grid && !p.pos) gInp.dataset.manual = '1'; else delete gInp.dataset.manual;
+
+  state._pobDraftMarkets = p.markets.map(m => ({ ...m }));
+  renderPobDraftGoods();
+  updatePobPosPreview();
+  document.getElementById('pob-save-btn').textContent = 'Save POB Changes';
+  document.getElementById('pob-cancel-edit').classList.remove('hidden');
+};
+
+window.cancelPobEdit = function() {
+  state._pobEditId = null;
+  document.getElementById('pob-name').value = '';
+  document.getElementById('pob-pos-unit').value = 'm';
+  document.getElementById('pob-pos-input').value = '';
+  const gInp = document.getElementById('pob-grid-input');
+  gInp.value = '';
+  delete gInp.dataset.manual;
+  document.getElementById('pob-good-price').value = '';
+  state._pobDraftMarkets = [];
+  renderPobDraftGoods();
+  updatePobPosPreview();
+  document.getElementById('pob-save-btn').textContent = '+ Save POB';
+  document.getElementById('pob-cancel-edit').classList.add('hidden');
+};
+
+window.deletePob = function(id) {
+  const p = state.pobs.find(x => x.id === id);
+  if (!p || !confirm(`Delete POB "${p.name}"?`)) return;
+  if (p.fromCorp) {
+    const del = getDeletedCorpPobIds();
+    del.add(p.id);
+    try { localStorage.setItem(DELETED_CORP_POBS_KEY, JSON.stringify([...del])); } catch (e) {}
+    updateRestoreCorpPobsBtn();
+  }
+  state.pobs = state.pobs.filter(x => x.id !== id);
+  if (state._pobEditId === id) cancelPobEdit();
+  onPobsChanged(true);
+};
+
+window.clearUserPobs = function() {
+  const cnt = state.pobs.filter(p => !p.fromCorp).length;
+  if (!cnt) { alert('No personal POBs to clear.'); return; }
+  if (!confirm(`Delete ${cnt} personal POB(s)? (Corp POBs from presets.json will stay.)`)) return;
+  state.pobs = state.pobs.filter(p => p.fromCorp);
+  cancelPobEdit();
+  onPobsChanged(true);
+};
+
+window.restoreCorpPobs = function() {
+  localStorage.removeItem(DELETED_CORP_POBS_KEY);
+  updateRestoreCorpPobsBtn();
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    bootLoadData();
+  } else {
+    alert('Deleted Corp POB list cleared. Reload presets.json to re-import them.');
+  }
+};
+
+function renderPobDrawer() {
+  updatePobBtn();
+  updateRestoreCorpPobsBtn();
+  renderPobDraftGoods();
+  const box = document.getElementById('pob-list');
+  if (!box) return;
+  if (!state.pobs.length) {
+    box.innerHTML = '<div style="color:var(--muted); font-size:11.5px; padding:6px;">No Player-Owned Bases added yet.</div>';
+    return;
+  }
+  box.innerHTML = state.pobs.map(p => {
+    const si = state.sysIdx.get(p.sysKey);
+    const sys = si !== undefined ? state.sysList[si] : null;
+    const sysName = sys ? sys.name : p.sysKey;
+    const facName = p.alwaysDock ? 'Public (Always Dockable)' : (state.factions.get(p.faction) || p.faction || 'Independent');
+    const corpTag = p.fromCorp ? '<span class="tag tag-vol">CORP</span>' : '';
+    const gTag = p.grid ? `<span class="tag tag-grid">${esc(p.grid)}</span>` : '';
+    const posTxt = p.pos ? `[${p.pos.join(', ')}] km` : 'No coords';
+    const goodsHtml = p.markets.map(m => {
+      const gn = state.goods.get(m.g)?.name || m.g;
+      const cls = m.mode === 'sell' ? 'tag-gate' : 'tag-hole';
+      return `<span class="tag ${cls}">${m.mode === 'sell' ? 'SELLS' : 'BUYS'} ${esc(gn)} @ ${Number(m.price).toLocaleString()}</span>`;
+    }).join(' ');
+    return `<div class="chain-leg">
+      <div style="flex:1; min-width:260px;">
+        <span class="tag tag-tech">POB</span>${corpTag}${gTag}<strong>${esc(p.name)}</strong>
+        <span class="sub" style="display:inline; margin-left:6px;">${esc(sysName)} · ${esc(facName)} · ${esc(posTxt)}</span>
+        <div style="margin-top:4px;">${goodsHtml}</div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-secondary btn-sm" onclick="editPob('${esc(p.id)}')">Edit</button>
+        <button class="btn btn-secondary btn-sm" style="color:#ff94a4;" onclick="deletePob('${esc(p.id)}')">Delete</button>
+      </div>
+    </div>`;
+  }).join('');
 }
 
 // ---------- LORE & TRADE PRIORITIES ----------
@@ -2011,9 +2722,16 @@ function renderPrefDrawer() {
     `<button class="pref-cand" onclick="togglePrefFaction('${esc(k)}')">+ ${esc(state.factions.get(k))}</button>`
   ).join('') || '<span style="color:var(--muted); font-size:11px;">No matching factions.</span>';
 
-  document.getElementById('pref-fac-pinned').innerHTML = [...state.prefFactions].map(k =>
-    `<span class="pin-pill">★ ${esc(state.factions.get(k) || k)} <button onclick="togglePrefFaction('${esc(k)}')">×</button></span>`
-  ).join('') || '<span style="color:var(--muted); font-size:11px;">No factions pinned (all treated equally).</span>';
+  document.getElementById('pref-fac-pinned').innerHTML = [...state.prefFactions].map(k => {
+    const isCore = state.coreFactions.has(k);
+    const bg = isCore ? 'background:#3d2f14; border-color:var(--gold-bright); color:#fff;' : '';
+    const starTxt = isCore ? '★★ CORE' : '★';
+    return `<span class="pin-pill" style="${bg}">
+      <button onclick="toggleFacTier('${esc(k)}')" style="background:none; border:none; color:var(--gold-bright); cursor:pointer; font-weight:700; padding:0 3px 0 0;" title="Click to toggle Core (★★) / Secondary (★)">${starTxt}</button>
+      ${esc(state.factions.get(k) || k)}
+      <button onclick="togglePrefFaction('${esc(k)}')">×</button>
+    </span>`;
+  }).join('') || '<span style="color:var(--muted); font-size:11px;">No factions pinned (all treated equally).</span>';
 
   const gq = document.getElementById('pref-good-search').value.trim().toLowerCase();
   const gRes = document.getElementById('pref-good-results');
@@ -2038,8 +2756,18 @@ function renderPrefDrawer() {
   }).join('') || '<span style="color:var(--muted); font-size:11px;">No commodities pinned.</span>';
 }
 
+window.toggleFacTier = function(k) {
+  if (state.coreFactions.has(k)) state.coreFactions.delete(k);
+  else state.coreFactions.add(k);
+  savePrefs(); renderPrefDrawer(); renderAll();
+};
 window.togglePrefFaction = function(k) {
-  if (state.prefFactions.has(k)) state.prefFactions.delete(k); else state.prefFactions.add(k);
+  if (state.prefFactions.has(k)) {
+    state.prefFactions.delete(k);
+    state.coreFactions.delete(k);
+  } else {
+    state.prefFactions.add(k);
+  }
   savePrefs(); renderPrefDrawer(); renderAll();
 };
 window.toggleGoodTier = function(k) {
@@ -2059,7 +2787,7 @@ window.togglePrefGood = function(k) {
 };
 
 window.clearPreferences = function() {
-  state.prefFactions.clear(); state.prefGoods.clear(); state.coreGoods.clear();
+  state.prefFactions.clear(); state.coreFactions.clear(); state.prefGoods.clear(); state.coreGoods.clear();
   savePrefs(); renderPrefDrawer(); renderAll();
 };
 
@@ -2068,8 +2796,22 @@ function evalTradePref(r) {
   const useGood = document.getElementById('pref-good-enabled').checked && state.prefGoods.size > 0;
   if (!useFac && !useGood) return { ok: true, score: 0 };
 
-  const fFrom = useFac && state.prefFactions.has(r.from.faction);
-  const fTo = useFac && state.prefFactions.has(r.to.faction);
+  let fScore = 0, fFromOk = !useFac, fToOk = !useFac;
+  if (useFac) {
+    const facScope = document.getElementById('pref-fac-scope')?.value || 'weighted';
+    const scoreFac = fk => {
+      const isCore = state.coreFactions.has(fk);
+      const isPref = state.prefFactions.has(fk);
+      if (facScope === 'core_only') return isCore ? 2 : 0;
+      if (facScope === 'weighted') return isCore ? 2 : (isPref ? 1 : 0);
+      return isPref ? 1 : 0;
+    };
+    const s1 = scoreFac(r.from.faction);
+    const s2 = scoreFac(r.to.faction);
+    fFromOk = s1 > 0;
+    fToOk = s2 > 0;
+    fScore = s1 + s2;
+  }
 
   let gScore = 0;
   let gOk = !useGood;
@@ -2088,11 +2830,11 @@ function evalTradePref(r) {
     }
   }
 
-  const score = (fFrom ? 1 : 0) + (fTo ? 1 : 0) + gScore;
+  const score = fScore + gScore;
   const mode = document.getElementById('pref-mode').value;
   if (mode === 'boost') return { ok: true, score };
 
-  const facOk = !useFac || (mode === 'strict_both' ? (fFrom && fTo) : (fFrom || fTo));
+  const facOk = !useFac || (mode === 'strict_both' ? (fFromOk && fToOk) : (fFromOk || fToOk));
   return { ok: facOk && gOk, score };
 }
 
@@ -2118,6 +2860,7 @@ function getFactionRep(facKey) {
 }
 function isBaseExcluded(base) {
   const mode = document.getElementById('g-jump-mode')?.value;
+  if (base.isPob && document.getElementById('g-include-pobs') && !document.getElementById('g-include-pobs').checked) return true;
   const bn = base.name.toLowerCase();
   const sn = base.sysName.toLowerCase();
   if (mode === 'transport' && (sn.includes('atmosphere') || bn.includes('landing site'))) return true;
@@ -2130,8 +2873,9 @@ function isBaseExcluded(base) {
   return false;
 }
 function isBaseDockable(base) {
-  if (document.getElementById('g-hide-nonmbase').checked && !base.inMbases) return false;
+  if (document.getElementById('g-hide-nonmbase').checked && (!base.inMbases || base.invis)) return false;
   if (isBaseExcluded(base)) return false;
+  if (base.alwaysDock) return true;
   if (!state.activeReps) return true;
   return getFactionRep(base.faction) >= parseFloat(document.getElementById('g-min-dock-rep').value);
 }
@@ -2797,7 +3541,216 @@ function findAltPaths(baseA, baseB) {
   return [...candidates.values()].sort((a, b) => a.t.sec - b.t.sec || a.t.jumps - b.t.jumps).slice(0, 8);
 }
 
+function getIntraRouteHint(sysObj, p1, p2) {
+  if (!sysObj || !p1 || !p2 || !sysObj.hasLanes || !sysObj.lanes?.length) return '';
+  const cruiseKmS = state.cruiseKmS || 0.35;
+  const dist3 = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]);
+  const directCruise = dist3(p1, p2) / cruiseKmS + 8;
+
+  const nodes = [{ pos: p1, lane: -1, ring: -1 }, { pos: p2, lane: -1, ring: -1 }];
+  const laneNodeIdx = [];
+  for (let li = 0; li < sysObj.lanes.length; li++) {
+    const L = sysObj.lanes[li];
+    if (!Array.isArray(L) || L.length < 2) continue;
+    let b1 = 0, d1 = 1e9, b2 = 0, d2 = 1e9;
+    for (let k = 0; k < L.length; k++) {
+      const x1 = dist3(p1, L[k]), x2 = dist3(p2, L[k]);
+      if (x1 < d1) { d1 = x1; b1 = k; }
+      if (x2 < d2) { d2 = x2; b2 = k; }
+    }
+    const ringIndices = [...new Set([0, b1, b2, L.length - 1])].sort((a, b) => a - b);
+    const idxs = [];
+    for (const rIdx of ringIndices) {
+      idxs.push(nodes.length);
+      nodes.push({ pos: L[rIdx], lane: li, ring: rIdx });
+    }
+    laneNodeIdx.push({ li, L, idxs });
+  }
+
+  const m = nodes.length;
+  const adj = Array.from({ length: m }, () => []);
+  for (const ln of laneNodeIdx) {
+    for (let j = 0; j < ln.idxs.length - 1; j++) {
+      const u = ln.idxs[j], v = ln.idxs[j + 1];
+      let laneKm = 0;
+      for (let r = nodes[u].ring; r < nodes[v].ring; r++) laneKm += dist3(ln.L[r], ln.L[r + 1]);
+      const tLane = laneKm / 2.25;
+      adj[u].push({ to: v, w: tLane });
+      adj[v].push({ to: u, w: tLane });
+    }
+  }
+  for (let u = 0; u < m; u++) {
+    for (let v = u + 1; v < m; v++) {
+      if (nodes[u].lane !== -1 && nodes[u].lane === nodes[v].lane) continue;
+      const dKm = dist3(nodes[u].pos, nodes[v].pos);
+      const cSec = dKm < 4.5 ? (dKm / 0.20) : (dKm / cruiseKmS + 8);
+      const penUV = (nodes[v].lane !== -1 ? 10 : 0) + (nodes[u].lane !== -1 ? 4 : 0);
+      const penVU = (nodes[u].lane !== -1 ? 10 : 0) + (nodes[v].lane !== -1 ? 4 : 0);
+      adj[u].push({ to: v, w: cSec + penUV });
+      adj[v].push({ to: u, w: cSec + penVU });
+    }
+  }
+
+  const dist = new Float64Array(m).fill(1e9);
+  const prev = new Int16Array(m).fill(-1);
+  const vis = new Uint8Array(m);
+  dist[0] = 0;
+  for (let it = 0; it < m; it++) {
+    let u = -1, best = 1e9;
+    for (let i = 0; i < m; i++) if (!vis[i] && dist[i] < best) { best = dist[i]; u = i; }
+    if (u === -1 || u === 1) break;
+    vis[u] = 1;
+    for (const e of adj[u]) {
+      if (dist[u] + e.w < dist[e.to]) { dist[e.to] = dist[u] + e.w; prev[e.to] = u; }
+    }
+  }
+
+  if (directCruise <= dist[1]) return dist3(p1, p2) > 8 ? 'Direct Cruise' : '';
+
+  const pathNodes = [];
+  let cur = 1;
+  while (cur !== -1) { pathNodes.push(nodes[cur]); cur = prev[cur]; }
+  pathNodes.reverse();
+
+  const sysBases = [...state.bases.values()].filter(b => b.sysKey === sysObj.key && !b.invis && !b.isPob && b.pos);
+  const labelForPos = (pos) => {
+    if (dist3(pos, p1) < 10 || dist3(pos, p2) < 10) return null;
+    let bestB = null, bestD = 12;
+    for (const b of sysBases) {
+      const d = dist3(pos, b.pos);
+      if (d < bestD) { bestD = d; bestB = b; }
+    }
+    if (bestB) return bestB.name + (bestB.grid ? ` [${bestB.grid}]` : '');
+    let bestJ = null, bestJD = 10;
+    for (const j of (sysObj.jumps || [])) {
+      if (!j.pos) continue;
+      const d = dist3(pos, j.pos);
+      if (d < bestJD) { bestJD = d; bestJ = j; }
+    }
+    if (bestJ) return (bestJ.name || bestJ.to) + (bestJ.grid ? ` [${bestJ.grid}]` : '');
+    const g = posKmToGrid(sysObj.key, pos);
+    return g ? `Grid ${g}` : null;
+  };
+
+  const labels = [];
+  for (let i = 1; i < pathNodes.length - 1; i++) {
+    const curN = pathNodes[i];
+    if (curN.lane === -1) continue;
+    const prevN = pathNodes[i - 1], nextN = pathNodes[i + 1];
+    const isSwitch = (prevN.lane !== curN.lane) && (nextN.lane !== curN.lane);
+    if (!isSwitch && prevN.lane === curN.lane && nextN.lane === curN.lane) continue;
+    const lbl = labelForPos(curN.pos);
+    if (lbl && labels[labels.length - 1] !== lbl) labels.push(lbl);
+  }
+  return labels.length ? 'via ' + labels.slice(0, 4).join(' → ') : '';
+}
+
+function getIntraRouteHint(sysObj, p1, p2) {
+  if (!sysObj || !p1 || !p2 || !sysObj.hasLanes || !sysObj.lanes?.length) return '';
+  const cruiseKmS = state.cruiseKmS || 0.35;
+  const dist3 = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]);
+  const directCruise = dist3(p1, p2) / cruiseKmS + 8;
+
+  const nodes = [{ pos: p1, lane: -1, ring: -1 }, { pos: p2, lane: -1, ring: -1 }];
+  const laneNodeIdx = [];
+  for (let li = 0; li < sysObj.lanes.length; li++) {
+    const L = sysObj.lanes[li];
+    if (!Array.isArray(L) || L.length < 2) continue;
+    let b1 = 0, d1 = 1e9, b2 = 0, d2 = 1e9;
+    for (let k = 0; k < L.length; k++) {
+      const x1 = dist3(p1, L[k]), x2 = dist3(p2, L[k]);
+      if (x1 < d1) { d1 = x1; b1 = k; }
+      if (x2 < d2) { d2 = x2; b2 = k; }
+    }
+    const ringIndices = [...new Set([0, b1, b2, L.length - 1])].sort((a, b) => a - b);
+    const idxs = [];
+    for (const rIdx of ringIndices) {
+      idxs.push(nodes.length);
+      nodes.push({ pos: L[rIdx], lane: li, ring: rIdx });
+    }
+    laneNodeIdx.push({ li, L, idxs });
+  }
+
+  const m = nodes.length;
+  const adj = Array.from({ length: m }, () => []);
+  for (const ln of laneNodeIdx) {
+    for (let j = 0; j < ln.idxs.length - 1; j++) {
+      const u = ln.idxs[j], v = ln.idxs[j + 1];
+      let laneKm = 0;
+      for (let r = nodes[u].ring; r < nodes[v].ring; r++) laneKm += dist3(ln.L[r], ln.L[r + 1]);
+      const tLane = laneKm / 2.25;
+      adj[u].push({ to: v, w: tLane });
+      adj[v].push({ to: u, w: tLane });
+    }
+  }
+  for (let u = 0; u < m; u++) {
+    for (let v = u + 1; v < m; v++) {
+      if (nodes[u].lane !== -1 && nodes[u].lane === nodes[v].lane) continue;
+      const dKm = dist3(nodes[u].pos, nodes[v].pos);
+      const cSec = dKm < 4.5 ? (dKm / 0.20) : (dKm / cruiseKmS + 8);
+      const penUV = (nodes[v].lane !== -1 ? 10 : 0) + (nodes[u].lane !== -1 ? 4 : 0);
+      const penVU = (nodes[u].lane !== -1 ? 10 : 0) + (nodes[v].lane !== -1 ? 4 : 0);
+      adj[u].push({ to: v, w: cSec + penUV });
+      adj[v].push({ to: u, w: cSec + penVU });
+    }
+  }
+
+  const dist = new Float64Array(m).fill(1e9);
+  const prev = new Int16Array(m).fill(-1);
+  const vis = new Uint8Array(m);
+  dist[0] = 0;
+  for (let it = 0; it < m; it++) {
+    let u = -1, best = 1e9;
+    for (let i = 0; i < m; i++) if (!vis[i] && dist[i] < best) { best = dist[i]; u = i; }
+    if (u === -1 || u === 1) break;
+    vis[u] = 1;
+    for (const e of adj[u]) {
+      if (dist[u] + e.w < dist[e.to]) { dist[e.to] = dist[u] + e.w; prev[e.to] = u; }
+    }
+  }
+
+  if (directCruise <= dist[1]) return dist3(p1, p2) > 8 ? 'Direct Cruise' : '';
+
+  const pathNodes = [];
+  let cur = 1;
+  while (cur !== -1) { pathNodes.push(nodes[cur]); cur = prev[cur]; }
+  pathNodes.reverse();
+
+  const sysBases = [...state.bases.values()].filter(b => b.sysKey === sysObj.key && !b.invis && !b.isPob && b.pos);
+  const labelForPos = (pos) => {
+    if (dist3(pos, p1) < 10 || dist3(pos, p2) < 10) return null;
+    let bestB = null, bestD = 12;
+    for (const b of sysBases) {
+      const d = dist3(pos, b.pos);
+      if (d < bestD) { bestD = d; bestB = b; }
+    }
+    if (bestB) return bestB.name + (bestB.grid ? ` [${bestB.grid}]` : '');
+    let bestJ = null, bestJD = 10;
+    for (const j of (sysObj.jumps || [])) {
+      if (!j.pos) continue;
+      const d = dist3(pos, j.pos);
+      if (d < bestJD) { bestJD = d; bestJ = j; }
+    }
+    if (bestJ) return (bestJ.name || bestJ.to) + (bestJ.grid ? ` [${bestJ.grid}]` : '');
+    const g = posKmToGrid(sysObj.key, pos);
+    return g ? `Grid ${g}` : null;
+  };
+
+  const labels = [];
+  for (let i = 1; i < pathNodes.length - 1; i++) {
+    const curN = pathNodes[i];
+    if (curN.lane === -1) continue;
+    const prevN = pathNodes[i - 1], nextN = pathNodes[i + 1];
+    const isSwitch = (prevN.lane !== curN.lane) && (nextN.lane !== curN.lane);
+    if (!isSwitch && prevN.lane === curN.lane && nextN.lane === curN.lane) continue;
+    const lbl = labelForPos(curN.pos);
+    if (lbl && labels[labels.length - 1] !== lbl) labels.push(lbl);
+  }
+  return labels.length ? 'via ' + labels.slice(0, 4).join(' → ') : '';
+}
+
 function renderPathHtml(baseA, baseB, customHops = null) {
+  const showHints = !!document.getElementById('g-lane-hints')?.checked;
   const cruiseKmS = state.cruiseKmS || 0.35;
   const bAGrid = baseA.grid ? `<span class="tag tag-grid">${esc(baseA.grid)}</span>` : '';
   const bBGrid = baseB.grid ? `<span class="tag tag-grid">${esc(baseB.grid)}</span>` : '';
@@ -2805,7 +3758,9 @@ function renderPathHtml(baseA, baseB, customHops = null) {
     const sys = state.sysList[baseA.sysIdx];
     const legSec = Math.max(20, getDockSec() + flightSecBetween(sys, baseA.pos, baseA.offLaneKm, baseB.pos, baseB.offLaneKm));
     const modeTag = (sys && !sys.hasLanes) ? '<span class="tag tag-hole">NO LANES · CRUISE</span>' : '';
-    return `<span class="hop-pill">Same system: <strong>${esc(baseA.sysName)}</strong> ${bAGrid} → ${bBGrid} ${modeTag} · <strong>${fmtTime(legSec)}</strong></span>` +
+    const hint = showHints ? getIntraRouteHint(sys, baseA.pos, baseB.pos) : '';
+    const hintHtml = hint ? ` <span style="color:var(--gold);">(${esc(hint)})</span>` : '';
+    return `<span class="hop-pill">Same system: <strong>${esc(baseA.sysName)}</strong> ${bAGrid} → ${bBGrid} ${modeTag} · <strong>${fmtTime(legSec)}</strong>${hintHtml}</span>` +
            ` <span class="hop-pill" style="border-color:var(--gold); color:var(--gold-bright);">Total: <strong>${fmtTime(legSec)}</strong></span>`;
   }
 
@@ -2820,13 +3775,16 @@ function renderPathHtml(baseA, baseB, customHops = null) {
     const gridTag = (h.jump && h.jump.grid) ? `<span class="tag tag-grid">${esc(h.jump.grid)}</span>` : '';
 
     let segSec = getJumpSec();
+    let startPos = null;
     if (i === 0) {
+      startPos = baseA.pos;
       segSec += h.jump
         ? flightSecBetween(h.from, baseA.pos, baseA.offLaneKm, h.jump.pos, h.jump.offLaneKm)
         : (h.from.hasLanes ? 55 : Math.round((h.from.avgHopKm || 80) / cruiseKmS + 8));
     } else {
       const prevSys = hops[i - 1].from;
       const arrInFrom = hops[i - 1].arrEdge || getMatchingArrivalEdge(h.from, prevSys.key, hops[i - 1].jump);
+      startPos = arrInFrom ? arrInFrom.pos : null;
       segSec += (arrInFrom && h.jump)
         ? flightSecBetween(h.from, arrInFrom.pos, arrInFrom.offLaneKm, h.jump.pos, h.jump.offLaneKm)
         : (h.from.hasLanes ? 55 : Math.round((h.from.avgHopKm || 80) / cruiseKmS + 8));
@@ -2837,8 +3795,10 @@ function renderPathHtml(baseA, baseB, customHops = null) {
     if (!h.from.hasLanes) distNote = ' · No lanes';
     else if (h.jump && h.jump.offLaneKm < 900 && h.jump.offLaneKm > 6) distNote = ` · ${h.jump.offLaneKm}km off-lane`;
     const hostWarn = (state.activeReps && t === 'gate' && h.jump?.rep && getFactionRep(h.jump.rep) <= -0.60) ? ' <span class="tag tag-illegal">HOSTILE GATE</span>' : '';
+    const hint = (showHints && startPos && h.jump?.pos) ? getIntraRouteHint(h.from, startPos, h.jump.pos) : '';
+    const hintHtml = hint ? ` <span style="color:var(--gold);">· ${esc(hint)}</span>` : '';
 
-    return `<span class="hop-pill">${esc(h.from.name)} ${gridTag}<span class="tag ${cls}">${lbl}</span> → <strong>${esc(h.to.name)}</strong> (${fmtTime(segSec)}${esc(distNote)})${hostWarn}</span>`;
+    return `<span class="hop-pill">${esc(h.from.name)} ${gridTag}<span class="tag ${cls}">${lbl}</span> → <strong>${esc(h.to.name)}</strong> (${fmtTime(segSec)}${esc(distNote)})${hintHtml}${hostWarn}</span>`;
   });
 
   const lastHop = hops[hops.length - 1];
@@ -2850,24 +3810,11 @@ function renderPathHtml(baseA, baseB, customHops = null) {
   totalSec += dockSec;
 
   const destNote = !destSys?.hasLanes ? ' · No lanes' : (baseB.offLaneKm < 900 && baseB.offLaneKm > 6 ? ` · ${baseB.offLaneKm}km off-lane` : '');
-  pills.push(`<span class="hop-pill">Dock: <strong>${esc(baseB.name)}</strong> ${bBGrid}(${fmtTime(dockSec)}${esc(destNote)})</span>`);
+  const dockHint = (showHints && arrEdge?.pos && baseB.pos) ? getIntraRouteHint(destSys, arrEdge.pos, baseB.pos) : '';
+  const dockHintHtml = dockHint ? ` <span style="color:var(--gold);">· ${esc(dockHint)}</span>` : '';
+  pills.push(`<span class="hop-pill">Dock: <strong>${esc(baseB.name)}</strong> ${bBGrid}(${fmtTime(dockSec)}${esc(destNote)})${dockHintHtml}</span>`);
   pills.push(`<span class="hop-pill" style="border-color:var(--gold); color:var(--gold-bright);">Total: <strong>${fmtTime(totalSec)}</strong></span>`);
   return pills.join('');
-}
-
-function buildDiscordPathStr(baseA, baseB, customHops = null) {
-  if (baseA.sysIdx === baseB.sysIdx) return `Same system (${baseA.sysName})`;
-  const hops = customHops || getJumpPath(baseA.sysIdx, baseB.sysIdx);
-  if (!hops.length) return 'Unreachable';
-  const parts = hops.map(h => {
-    const t = h.jump ? h.jump.type : 'gate';
-    const lbl = t === 'gate' ? 'Gate' : (t === 'hole' ? 'Hole' : 'Unstable');
-    const g = (h.jump && h.jump.grid) ? ` \`${h.jump.grid}\`` : '';
-    const warn = (state.activeReps && t === 'gate' && h.jump?.rep && getFactionRep(h.jump.rep) <= -0.60) ? ' ⚠️HOSTILE' : '';
-    return `${h.from.name}${g} [${lbl}${warn}]`;
-  });
-  parts.push(hops[hops.length - 1].to.name);
-  return parts.join(' → ');
 }
 
 function copyTextToClipboard(txt, btnEl) {
@@ -2924,7 +3871,11 @@ function formatDiscordRoute(title, legs, includePaths = true, note = '') {
     const fB = l.to.factionName ? ` *(${l.to.factionName})*` : '';
     const jStr = l.t ? `${l.t.jumps}j · ${fmtTime(l.t.sec)}` : '?';
     lines.push(`**${i + 1}.** **${l.from.name}**${gA}${fA} → **${l.to.name}**${gB}${fB}`);
-    lines.push(`- **Cargo:** ${l.good.name} (\`${l.units.toLocaleString()}u\`) · \`${l.buy.toLocaleString()} → ${l.sell.toLocaleString()} cr\` · **\`+${l.total.toLocaleString()} cr\`** (\`${jStr}\`)`);
+    if (l.good.key === '__EMPTY__') {
+      lines.push(`- **Transit:** Empty Reposition · \`0 cr\` (\`${jStr}\`)`);
+    } else {
+      lines.push(`- **Cargo:** ${l.good.name} (\`${l.units.toLocaleString()}u\`) · \`${l.buy.toLocaleString()} → ${l.sell.toLocaleString()} cr\` · **\`+${l.total.toLocaleString()} cr\`** (\`${jStr}\`)`);
+    }
     if (includePaths) {
       lines.push(`- **Path:** ${buildDiscordPathStr(l.from, l.to, l.customHops || null)}`);
     }
@@ -2956,7 +3907,9 @@ function formatDiscordCompact(title, legs, note = '') {
   legs.forEach(l => {
     const gA = l.from.grid ? ` (${l.from.grid})` : '';
     const gB = l.to.grid ? ` (${l.to.grid})` : '';
-    lines.push(`- **${l.from.name}**${gA} → **${l.to.name}**${gB}: ${l.good.name} (+${l.total.toLocaleString()} cr)`);
+    lines.push(l.good.key === '__EMPTY__'
+      ? `- **${l.from.name}**${gA} → **${l.to.name}**${gB}: *Empty Reposition*`
+      : `- **${l.from.name}**${gA} → **${l.to.name}**${gB}: ${l.good.name} (+${l.total.toLocaleString()} cr)`);
   });
   return lines.join('\n');
 }
@@ -3305,8 +4258,10 @@ window.openBookmarkInspect = function(id) {
           <div style="margin-top:3px;">${renderPathHtml(l.from, l.to, l.customHops || null)}</div>
         </div>
         <div style="text-align:right; white-space:nowrap;">
-          ${starGood(l.good.key)}<strong>${esc(l.good.name)}</strong> (${l.units.toLocaleString()}u)
-          <span class="sub">${l.buy.toLocaleString()} → ${l.sell.toLocaleString()} | <span class="profit">+${l.total.toLocaleString()} cr</span> (${jStr})</span>
+          ${l.good.key === '__EMPTY__'
+            ? `<span class="tag tag-rep">EMPTY REPOSITION</span><span class="sub">0 cr (${jStr})</span>`
+            : `${starGood(l.good.key)}<strong>${esc(l.good.name)}</strong> (${l.units.toLocaleString()}u)<span class="sub">${l.buy.toLocaleString()} → ${l.sell.toLocaleString()} | <span class="profit">+${l.total.toLocaleString()} cr</span> (${jStr})</span>`
+          }
         </div>
       </div>
     </div>`;
@@ -3387,7 +4342,12 @@ function repBadgeForBase(b) {
   const col = r >= 0.6 ? '#5ce09a' : (r <= -0.6 ? '#ff8093' : '#bba672');
   return ` <span style="color:${col}; font-family:Consolas,monospace;">(${r >= 0 ? '+' : ''}${r.toFixed(2)})</span>`;
 }
-function starFac(facKey) { return (document.getElementById('pref-fac-enabled').checked && state.prefFactions.has(facKey)) ? '<span class="tag tag-star">★</span>' : ''; }
+function starFac(facKey) {
+  if (!document.getElementById('pref-fac-enabled').checked) return '';
+  if (state.coreFactions.has(facKey)) return '<span class="tag tag-star" style="background:#3d2f14; border-color:var(--gold-bright); color:#fff;">★★</span>';
+  if (state.prefFactions.has(facKey) && document.getElementById('pref-fac-scope')?.value !== 'core_only') return '<span class="tag tag-star">★</span>';
+  return '';
+}
 function starGood(gKey) {
   if (!document.getElementById('pref-good-enabled').checked) return '';
   if (state.coreGoods.has(gKey)) return '<span class="tag tag-star" style="background:#3d2f14; border-color:var(--gold-bright); color:#fff;">★★</span>';
@@ -3395,6 +4355,67 @@ function starGood(gKey) {
   return '';
 }
 function gridTag(g) { return g ? `<span class="tag tag-grid">${esc(g)}</span> ` : ''; }
+
+function addPobEmptyBridges(directEdge, outAdj, maxLegJ, dockableBases, forcePobKey = null) {
+  const pobList = dockableBases.filter(b => b.isPob);
+  if (!pobList.length) return;
+
+  const hasOut = new Set();
+  const hasIn = new Set();
+  for (const e of directEdge.values()) {
+    hasOut.add(e.from.key);
+    hasIn.add(e.to.key);
+  }
+
+  const emptyGood = { key: '__EMPTY__', nick: '__EMPTY__', name: 'Empty Reposition', price: 0, vol: 1, cat: 'standard' };
+  const makeEmptyEdge = (bFrom, bTo, t) => ({
+    from: bFrom, to: bTo,
+    r: { good: emptyGood, from: bFrom, to: bTo, buy: 0, sell: 0, profit: 0, profitPerSpace: 0 },
+    good: emptyGood,
+    units: 0, total: 0, t,
+    prefScore: 0, fFrom: false, fTo: false, gMatch: false,
+    fMask: 0, gMask: 0, rate: 0, effRate: 0,
+    score: 0, isEmpty: true, isMicro: false
+  });
+
+  for (const pob of pobList) {
+    const isForced = forcePobKey && forcePobKey === pob.key;
+
+    if (!hasOut.has(pob.key) || isForced) {
+      const cands = [];
+      for (const b of dockableBases) {
+        if (b.key === pob.key || !hasOut.has(b.key)) continue;
+        if (directEdge.has(pob.key + '|' + b.key)) continue;
+        const t = getTravelInfo(pob, b);
+        if (t && t.jumps <= maxLegJ) cands.push({ b, t });
+      }
+      cands.sort((a, b) => a.t.sec - b.t.sec || a.t.jumps - b.t.jumps);
+      for (const c of cands.slice(0, 12)) {
+        const eObj = makeEmptyEdge(pob, c.b, c.t);
+        directEdge.set(pob.key + '|' + c.b.key, eObj);
+        if (!outAdj.has(pob.key)) outAdj.set(pob.key, []);
+        outAdj.get(pob.key).push(eObj);
+      }
+    }
+
+    if (!hasIn.has(pob.key) || isForced) {
+      const cands = [];
+      for (const b of dockableBases) {
+        if (b.key === pob.key || (!hasIn.has(b.key) && !hasOut.has(b.key))) continue;
+        if (directEdge.has(b.key + '|' + pob.key)) continue;
+        const t = getTravelInfo(b, pob);
+        if (t && t.jumps <= maxLegJ) cands.push({ b, t });
+      }
+      cands.sort((a, b) => a.t.sec - b.t.sec || a.t.jumps - b.t.jumps);
+      for (const c of cands.slice(0, 12)) {
+        const eObj = makeEmptyEdge(c.b, pob, c.t);
+        directEdge.set(c.b.key + '|' + pob.key, eObj);
+        if (!outAdj.has(c.b.key)) outAdj.set(c.b.key, []);
+        outAdj.get(c.b.key).push(eObj);
+      }
+    }
+  }
+}
 
 // ---------- TAB 1: 1-WAY ROUTES ----------
 function renderRoutes() {
@@ -3495,12 +4516,16 @@ function renderLoops() {
     }
   }
 
+  const emptyGood = { key: '__EMPTY__', nick: '__EMPTY__', name: 'Empty Reposition', price: 0, vol: 1, cat: 'standard' };
   const loops = [], seen = new Set();
   for (const [key, ab] of bestDir.entries()) {
     const revKey = ab.r.to.key + '|' + ab.r.from.key;
     if (seen.has(key) || seen.has(revKey)) continue;
-    const ba = bestDir.get(revKey);
-    if (!ba) continue;
+    let ba = bestDir.get(revKey);
+    if (!ba) {
+      if (!ab.r.from.isPob && !ab.r.to.isPob) continue;
+      ba = { r: { good: emptyGood, from: ab.r.to, to: ab.r.from, buy: 0, sell: 0, profit: 0, profitPerSpace: 0 }, units: 0, total: 0, prefScore: 0, isEmpty: true };
+    }
     seen.add(key); seen.add(revKey);
 
     let legAB = ab, legBA = ba;
@@ -3537,8 +4562,8 @@ function renderLoops() {
   tbody.innerHTML = top.map((lp, idx) => `
     <tr>
       <td>${starFac(lp.ab.r.from.faction)}${gridTag(lp.ab.r.from.grid)}<strong>${esc(lp.ab.r.from.name)}</strong> [${esc(lp.ab.r.from.region)}]${repBadgeForBase(lp.ab.r.from)}<span class="sub">↔ ${starFac(lp.ab.r.to.faction)}${gridTag(lp.ab.r.to.grid)}<strong>${esc(lp.ab.r.to.name)}</strong> [${esc(lp.ab.r.to.region)}]${repBadgeForBase(lp.ab.r.to)}</span></td>
-      <td>${starGood(lp.ab.r.good.key)}${esc(lp.ab.r.good.name)} <span class="sub">+${lp.ab.total.toLocaleString()} cr (${lp.ab.r.buy}→${lp.ab.r.sell}) · ${lp.t1.jumps}j (${fmtTime(lp.t1.sec)})</span></td>
-      <td>${starGood(lp.ba.r.good.key)}${esc(lp.ba.r.good.name)} <span class="sub">+${lp.ba.total.toLocaleString()} cr (${lp.ba.r.buy}→${lp.ba.r.sell}) · ${lp.t2.jumps}j (${fmtTime(lp.t2.sec)})</span></td>
+      <td>${lp.ab.isEmpty ? `<span class="tag tag-rep">EMPTY SHIFT</span> <span class="sub">0 cr · ${lp.t1.jumps}j (${fmtTime(lp.t1.sec)})</span>` : `${starGood(lp.ab.r.good.key)}${esc(lp.ab.r.good.name)} <span class="sub">+${lp.ab.total.toLocaleString()} cr (${lp.ab.r.buy}→${lp.ab.r.sell}) · ${lp.t1.jumps}j (${fmtTime(lp.t1.sec)})</span>`}</td>
+      <td>${lp.ba.isEmpty ? `<span class="tag tag-rep">EMPTY RETURN</span> <span class="sub">0 cr · ${lp.t2.jumps}j (${fmtTime(lp.t2.sec)})</span>` : `${starGood(lp.ba.r.good.key)}${esc(lp.ba.r.good.name)} <span class="sub">+${lp.ba.total.toLocaleString()} cr (${lp.ba.r.buy}→${lp.ba.r.sell}) · ${lp.t2.jumps}j (${fmtTime(lp.t2.sec)})</span>`}</td>
       <td class="num profit">+${lp.totalProfit.toLocaleString()} cr</td>
       <td class="num">${jumpBadges({jumps:lp.totalJumps, holes:lp.t1.holes+lp.t2.holes, unstable:lp.t1.unstable+lp.t2.unstable})}<span class="sub">${fmtTime(lp.totalSec)}</span></td>
       <td class="num profit">${fmtHr(lp.crHr)}<span class="sub">${Math.round(lp.crMin).toLocaleString()}/m · ${Math.round(lp.crJump).toLocaleString()}/j</span></td>
@@ -3592,43 +4617,61 @@ function findCircularLoops() {
     if (!outAdj.has(e.from.key)) outAdj.set(e.from.key, []);
     outAdj.get(e.from.key).push(e);
   }
-  for (const list of outAdj.values()) list.sort((a, b) => b.score - a.score);
+  const dockableBases = state.baseList.filter(b => isBaseDockable(b));
+  addPobEmptyBridges(directEdge, outAdj, maxLegJ, dockableBases, startBaseSel !== '__ANY__' ? startBaseSel : null);
+  for (const list of outAdj.values()) list.sort((a, b) => b.score - a.score || a.t.sec - b.t.sec);
 
   let startBases = [];
   if (startBaseSel !== '__ANY__') { if (outAdj.has(startBaseSel)) startBases = [startBaseSel]; }
   else {
     startBases = state.baseList
       .filter(b => (startRegion === 'ALL' || b.region === startRegion) && outAdj.has(b.key))
-      .sort((a, b) => (state.prefFactions.has(b.faction) ? 1 : 0) - (state.prefFactions.has(a.faction) ? 1 : 0))
+      .sort((a, b) => {
+        const pf = (state.prefFactions.has(b.faction) ? 1 : 0) - (state.prefFactions.has(a.faction) ? 1 : 0);
+        if (pf !== 0) return pf;
+        return (outAdj.get(b.key)?.[0]?.score || 0) - (outAdj.get(a.key)?.[0]?.score || 0);
+      })
       .slice(0, 45).map(b => b.key);
   }
+  
+  const rotCanon = (keys) => {
+    let best = 0;
+    for (let i = 1; i < keys.length; i++) if (keys[i] < keys[best]) best = i;
+    return keys.slice(best).concat(keys.slice(0, best)).join('|');
+  };
 
   const circuits = [], seenCycles = new Set(), branchK = nLegs === 3 ? 35 : 20;
   for (const sKey of startBases) {
     for (const e1 of (outAdj.get(sKey) || []).slice(0, branchK)) {
       const bKey = e1.to.key;
       for (const e2 of (outAdj.get(bKey) || []).slice(0, branchK)) {
+        if (e1.isEmpty && e2.isEmpty) continue;
         const cKey = e2.to.key;
         if (cKey === sKey || cKey === bKey) continue;
         if (nLegs === 3) {
           const e3 = directEdge.get(cKey + '|' + sKey);
-          if (!e3) continue;
-          const canon = [sKey, bKey, cKey].slice().sort().join('|');
+          if (!e3 || (e2.isEmpty && e3.isEmpty) || (e3.isEmpty && e1.isEmpty)) continue;
+          const totalProfit = e1.total + e2.total + e3.total;
+          if (totalProfit <= 0) continue;
+          const canon = rotCanon([sKey, bKey, cKey]);
           if (seenCycles.has(canon)) continue;
           seenCycles.add(canon);
-          const legs = [e1, e2, e3], totalProfit = e1.total + e2.total + e3.total, totalJumps = e1.t.jumps + e2.t.jumps + e3.t.jumps, totalSec = e1.t.sec + e2.t.sec + e3.t.sec;
+          const legs = [e1, e2, e3], totalJumps = e1.t.jumps + e2.t.jumps + e3.t.jumps, totalSec = e1.t.sec + e2.t.sec + e3.t.sec;
           const crMin = (totalProfit / totalSec) * 60;
           circuits.push({ legs, totalProfit, totalJumps, totalSec, prefScore: e1.prefScore + e2.prefScore + e3.prefScore, crMin, crHr: crMin * 60, crJump: totalProfit / Math.max(1, totalJumps) });
         } else {
           for (const e3 of (outAdj.get(cKey) || []).slice(0, 16)) {
+            if (e2.isEmpty && e3.isEmpty) continue;
             const dKey = e3.to.key;
             if (dKey === sKey || dKey === bKey || dKey === cKey) continue;
             const e4 = directEdge.get(dKey + '|' + sKey);
-            if (!e4) continue;
-            const canon = [sKey, bKey, cKey, dKey].slice().sort().join('|');
+            if (!e4 || (e3.isEmpty && e4.isEmpty) || (e4.isEmpty && e1.isEmpty)) continue;
+            const totalProfit = e1.total + e2.total + e3.total + e4.total;
+            if (totalProfit <= 0) continue;
+            const canon = rotCanon([sKey, bKey, cKey, dKey]);
             if (seenCycles.has(canon)) continue;
             seenCycles.add(canon);
-            const legs = [e1, e2, e3, e4], totalProfit = e1.total + e2.total + e3.total + e4.total, totalJumps = e1.t.jumps + e2.t.jumps + e3.t.jumps + e4.t.jumps, totalSec = e1.t.sec + e2.t.sec + e3.t.sec + e4.t.sec;
+            const legs = [e1, e2, e3, e4], totalJumps = e1.t.jumps + e2.t.jumps + e3.t.jumps + e4.t.jumps, totalSec = e1.t.sec + e2.t.sec + e3.t.sec + e4.t.sec;
             const crMin = (totalProfit / totalSec) * 60;
             circuits.push({ legs, totalProfit, totalJumps, totalSec, prefScore: e1.prefScore + e2.prefScore + e3.prefScore + e4.prefScore, crMin, crHr: crMin * 60, crJump: totalProfit / Math.max(1, totalJumps) });
           }
@@ -3646,21 +4689,30 @@ function findCircularLoops() {
   if (!top.length) { outDiv.innerHTML = '<div class="chain-box empty-state">No profitable closed circuits found under these filters.</div>'; return; }
 
   state._lastCircuits = top;
+  renderCircularResults();
+}
+
+function renderCircularResults() {
+  const outDiv = document.getElementById('c-results');
+  const top = state._lastCircuits || [];
+  if (!top.length) return;
   outDiv.innerHTML = top.map((c, idx) => `
     <div class="chain-box">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-        <div><strong style="color:var(--gold);">#${idx+1} CIRCUIT:</strong> ${c.legs.map(l => starFac(l.from.faction) + esc(l.from.name)).join(' → ')} → ${esc(c.legs[0].from.name)}</div>
+        <div><strong style="color:var(--gold);">#${idx+1} CIRCUIT:</strong> ${c.legs.map(l => starFac(l.from.faction) + esc(l.from.name)).join(' → ')} → ${esc(c.legs[c.legs.length - 1].to.name)}</div>
         <div style="font-family:Consolas, monospace;">
           <span class="profit">+${c.totalProfit.toLocaleString()} cr</span> | ${c.totalJumps}j (${fmtTime(c.totalSec)}) | <span class="profit">${fmtHr(c.crHr)}</span> (${Math.round(c.crMin).toLocaleString()}/m)
           <button class="btn btn-secondary btn-sm" onclick="loadCircuitToBuilder(${idx})">Load in Builder</button>
-		  <button class="btn btn-sm" onclick="copyCircuitDiscord(${idx}, this)">Copy Discord</button>
-		  <button class="btn btn-secondary btn-sm" onclick="bookmarkCircuit(${idx}, this)">☆ Save</button>
+          <button class="btn btn-sm" onclick="copyCircuitDiscord(${idx}, this)">Copy Discord</button>
+          <button class="btn btn-secondary btn-sm" onclick="bookmarkCircuit(${idx}, this)">☆ Save</button>
         </div>
       </div>
       ${c.legs.map((l, i) => `
         <div class="chain-leg">
           <div><strong>Leg ${i+1}:</strong> ${starFac(l.from.faction)}${gridTag(l.from.grid)}${esc(l.from.name)} [${esc(l.from.factionName)}] → ${starFac(l.to.faction)}${gridTag(l.to.grid)}${esc(l.to.name)} [${esc(l.to.factionName)}]<div style="margin-top:3px;">${renderPathHtml(l.from, l.to)}</div></div>
-          <div style="text-align:right; white-space:nowrap;">${starGood(l.r.good.key)}<strong>${esc(l.r.good.name)}</strong> (${l.units.toLocaleString()}u)<span class="sub">${l.r.buy.toLocaleString()} → ${l.r.sell.toLocaleString()} | <span class="profit">+${l.total.toLocaleString()} cr</span> (${jumpBadges(l.t)})</span></div>
+          <div style="text-align:right; white-space:nowrap;">${l.isEmpty ? `<span class="tag tag-rep">EMPTY SHIFT</span><span class="sub">0 cr (${jumpBadges(l.t)} · ${fmtTime(l.t.sec)})</span>` : `${starGood(l.r.good.key)}<strong>${esc(l.r.good.name)}</strong> (${l.units.toLocaleString()}u)<span class="sub">${l.r.buy.toLocaleString()} → ${l.r.sell.toLocaleString()} | <span class="profit">+${l.total.toLocaleString()} cr</span> (${jumpBadges(l.t)})</span>`}
+            <button class="btn btn-secondary btn-sm" style="margin-top:3px;" onclick="openRedirectModal('circular', ${idx}, ${i})">Redirect</button>
+          </div>
         </div>
       `).join('')}
     </div>
@@ -3778,6 +4830,7 @@ function findEfficientCircuits() {
 
   // Build smart local micro-hop index (carries profitable local cargo if available, or 0 cr shift)
   const dockableBases = state.baseList.filter(b => isBaseDockable(b));
+  addPobEmptyBridges(directEdge, outAdj, maxLegJ, dockableBases, startBaseSel !== '__ANY__' ? startBaseSel : null);
   const nearbyByBase = new Map();
   if (microMode !== 'off') {
     const emptyGood = { key: '__EMPTY__', nick: '__EMPTY__', name: 'Empty Reposition', price: 0, vol: 1, cat: 'standard' };
@@ -3814,7 +4867,7 @@ function findEfficientCircuits() {
     let best = null;
     const fList = [];
     for (const e of list) {
-      if (!best || e.effRate > best.effRate) best = e;
+      if (!best || e.effRate > best.effRate || (e.effRate === best.effRate && e.t.sec < best.t.sec)) best = e;
       if (e.gMask > 0 || e.fMask > 0) fList.push(e);
       if (e.gMask > 0) hasFocusOutGood.add(bk);
     }
@@ -3832,7 +4885,7 @@ function findEfficientCircuits() {
         e.lookahead = e.effRate * 0.35;
       }
     }
-    list.sort((a, b) => b.lookahead - a.lookahead);
+    list.sort((a, b) => b.lookahead - a.lookahead || a.t.sec - b.t.sec);
   }
 
   let startBases = [];
@@ -3890,9 +4943,11 @@ function findEfficientCircuits() {
         const usedEdge = new Set();
         let nonEmptyCnt = 0;
 
+        const lastWasEmpty = st.legs.length > 0 && st.legs[st.legs.length - 1].isEmpty;
         for (const e of list) {
           if (nonEmptyCnt >= branchK) break;
           if (st.visited.has(e.to.key)) continue;
+          if (lastWasEmpty && e.isEmpty) continue;
           stepOptions.push({ edges: [e], toKey: e.to.key, extraVisit: null, microAdd: 0 });
           usedEdge.add(e);
           nonEmptyCnt++;
@@ -3971,7 +5026,10 @@ function findEfficientCircuits() {
             const closeCandidates = [];
             const pkClose = nb + '|' + sKey;
             const ce1 = directEdge.get(pkClose);
-            if (ce1) closeCandidates.push({ edges: [ce1], microAdd: 0 });
+            const nbWasEmpty = newLegs.length > 0 && newLegs[newLegs.length - 1].isEmpty;
+            if (ce1 && !(nbWasEmpty && ce1.isEmpty) && !(ce1.isEmpty && newLegs[0]?.isEmpty)) {
+              closeCandidates.push({ edges: [ce1], microAdd: 0 });
+            }
             const fmClose = focusGoodMap.get(pkClose);
             if (fmClose) for (const ce2 of fmClose.values()) if (ce2 !== ce1) closeCandidates.push({ edges: [ce2], microAdd: 0 });
 
@@ -4090,10 +5148,19 @@ function findEfficientCircuits() {
     return;
   }
 
+  state._lastOptMeta = { goodTerms, facTerms, focusOverride };
+  state._lastOptCircuits = top;
+  renderOptResults();
+}
+
+function renderOptResults() {
+  const outDiv = document.getElementById('o-results');
+  const top = state._lastOptCircuits || [];
+  if (!top.length) return;
+  const { goodTerms = [], facTerms = [], focusOverride = false } = state._lastOptMeta || {};
   const badgeFac = (b, hit) => (focusOverride ? (hit ? '<span class="tag tag-star">★</span>' : '') : starFac(b.faction));
   const badgeGood = (g, hit) => (focusOverride ? (hit ? '<span class="tag tag-star">★</span>' : '') : starGood(g.key));
 
-  state._lastOptCircuits = top;
   outDiv.innerHTML = top.map((c, idx) => {
     let focusBadge = '';
     if (goodTerms.length > 0 || facTerms.length > 0) {
@@ -4112,7 +5179,7 @@ function findEfficientCircuits() {
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
         <div>
           <strong style="color:var(--gold);">#${idx+1} (${c.mainLegs}-LEG${esc(shiftLabel)}):</strong>
-          ${c.legs.map(l => badgeFac(l.from, l.fFrom) + esc(l.from.name)).join(' → ')} → ${esc(c.legs[0].from.name)}
+          ${c.legs.map(l => badgeFac(l.from, l.fFrom) + esc(l.from.name)).join(' → ')} → ${esc(c.legs[c.legs.length - 1].to.name)}
           ${focusBadge}
         </div>
         <div style="font-family:Consolas, monospace;">
@@ -4122,7 +5189,7 @@ function findEfficientCircuits() {
           <button class="btn btn-secondary btn-sm" onclick="bookmarkOptCircuit(${idx}, this)">☆ Save</button>
         </div>
       </div>
-      ${c.legs.map(l => {
+      ${c.legs.map((l, i) => {
         const legTitle = l.isMicro
           ? `<span class="tag tag-vol">LOCAL SHIFT</span>`
           : `<strong>Leg ${++mainNum}:</strong>`;
@@ -4135,6 +5202,7 @@ function findEfficientCircuits() {
               ? `<span class="tag tag-rep">EMPTY SHIFT</span><span class="sub">0 cr (${jumpBadges(l.t)} · ${fmtTime(l.t.sec)})</span>`
               : `${badgeGood(l.r.good, l.gMatch)}<strong>${esc(l.r.good.name)}</strong> (${l.units.toLocaleString()}u)<span class="sub">${l.r.buy.toLocaleString()} → ${l.r.sell.toLocaleString()} | <span class="profit">+${l.total.toLocaleString()} cr</span> (${jumpBadges(l.t)} · ${fmtTime(l.t.sec)})</span>`
             }
+            <button class="btn btn-secondary btn-sm" style="margin-top:3px;" onclick="openRedirectModal('optimizer', ${idx}, ${i})">Redirect</button>
           </div>
         </div>
       `;
@@ -4285,6 +5353,9 @@ function craftABJourneys() {
       for (const fe of fm.values()) if (fe !== e) outAdj.get(e.from.key).push(fe);
     }
   }
+  
+  const forcePobKey = origKey !== '__ANY__' ? origKey : (destKey !== '__ANY__' ? destKey : null);
+  addPobEmptyBridges(directEdge, outAdj, maxLegJ, dockableBases, forcePobKey);
 
   // Smart local micro-hops (carries local cargo if profitable, or 0 cr shift)
   const nearbyByBase = new Map();
@@ -4347,7 +5418,9 @@ function craftABJourneys() {
   for (const list of outAdj.values()) {
     list.sort((a, b) => {
       const dA = sysDistToDest(a.to), dB = sysDistToDest(b.to);
-      return (b.effRate / Math.max(1, dB * 0.4 + 1)) - (a.effRate / Math.max(1, dA * 0.4 + 1));
+      const sA = a.effRate / Math.max(1, dA * 0.4 + 1);
+      const sB = b.effRate / Math.max(1, dB * 0.4 + 1);
+      return (sB - sA) || (a.t.sec - b.t.sec);
     });
   }
 
@@ -4429,9 +5502,11 @@ function craftABJourneys() {
         const usedEdge = new Set();
         let tried = 0;
 
+        const lastWasEmpty = st.legs.length > 0 && st.legs[st.legs.length - 1].isEmpty;
         for (const e of list) {
           if (tried >= branchK) break;
           if (st.visited.has(e.to.key)) continue;
+          if (lastWasEmpty && e.isEmpty) continue;
           stepOptions.push({ edges: [e], toEdge: e, extraVisit: null, microAdd: 0 });
           usedEdge.add(e);
           tried++;
@@ -4620,10 +5695,19 @@ function craftABJourneys() {
     return;
   }
 
+  state._lastJourneyMeta = { goodTerms, facTerms, focusOverride };
+  state._lastJourneys = top;
+  renderJourneyResults();
+}
+
+function renderJourneyResults() {
+  const outDiv = document.getElementById('j-results');
+  const top = state._lastJourneys || [];
+  if (!top.length) return;
+  const { goodTerms = [], facTerms = [], focusOverride = false } = state._lastJourneyMeta || {};
   const badgeFac = (b, hit) => (focusOverride ? (hit ? '<span class="tag tag-star">★</span>' : '') : starFac(b.faction));
   const badgeGood = (g, hit) => (focusOverride ? (hit ? '<span class="tag tag-star">★</span>' : '') : starGood(g.key));
 
-  state._lastJourneys = top;
   outDiv.innerHTML = top.map((j, idx) => {
     let focusBadge = '';
     if (goodTerms.length > 0 || facTerms.length > 0) {
@@ -4652,7 +5736,7 @@ function craftABJourneys() {
           <button class="btn btn-secondary btn-sm" onclick="bookmarkJourney(${idx}, this)">☆ Save</button>
         </div>
       </div>
-      ${j.legs.map(l => {
+      ${j.legs.map((l, i) => {
         const legTitle = l.isMicro
           ? `<span class="tag tag-vol">LOCAL SHIFT</span>`
           : `<strong>Leg ${++mainNum}:</strong>`;
@@ -4665,6 +5749,7 @@ function craftABJourneys() {
               ? `<span class="tag tag-rep">EMPTY SHIFT</span><span class="sub">0 cr (${jumpBadges(l.t)} · ${fmtTime(l.t.sec)})</span>`
               : `${badgeGood(l.r?.good || l.good, l.gMatch)}<strong>${esc(l.r?.good?.name || l.good?.name)}</strong> (${l.units.toLocaleString()}u)<span class="sub">${l.r.buy.toLocaleString()} → ${l.r.sell.toLocaleString()} | <span class="profit">+${l.total.toLocaleString()} cr</span> (${jumpBadges(l.t)} · ${fmtTime(l.t.sec)})</span>`
             }
+            <button class="btn btn-secondary btn-sm" style="margin-top:3px;" onclick="openRedirectModal('journey', ${idx}, ${i})">Redirect</button>
           </div>
         </div>
       `;
@@ -4702,6 +5787,18 @@ window.startChain = function(fromKey, toKey, goodKey) {
   document.querySelector('[data-tab="builder"]').click();
   renderBuilder();
 };
+window.addEmptyLeg = function(fromKey, toKey) {
+  const bFrom = state.bases.get(fromKey), bTo = state.bases.get(toKey);
+  if (!bFrom || !bTo) return;
+  if (!state.chainStartBase) state.chainStartBase = fromKey;
+  const emptyGood = { key: '__EMPTY__', nick: '__EMPTY__', name: 'Empty Reposition', price: 0, vol: 1, cat: 'standard' };
+  state.chain.push({
+    good: emptyGood, from: bFrom, to: bTo, buy: 0, sell: 0, profit: 0, profitPerSpace: 0,
+    t: getTravelInfo(bFrom, bTo)
+  });
+  state.chainCurBase = toKey;
+  renderBuilder();
+};
 window.addLeg = function(fromKey, toKey, goodKey) {
   const r = state.routes.find(x => x.from.key === fromKey && x.to.key === toKey && x.good.key === goodKey);
   if (!r) return;
@@ -4735,9 +5832,13 @@ function renderBuilder() {
             <div style="margin-top:3px;">${renderPathHtml(leg.from, leg.to, leg.customHops || null)}</div>
           </div>
           <div style="text-align:right; white-space:nowrap;">
-            ${starGood(leg.good.key)}<span class="tag">${esc(leg.good.name)}</span> (${units.toLocaleString()}u) <span class="profit">+${legTotal.toLocaleString()} cr</span>
+            ${leg.good.key === '__EMPTY__'
+              ? `<span class="tag tag-rep">EMPTY SHIFT</span> <span class="sub" style="display:inline;">0 cr</span>`
+              : `${starGood(leg.good.key)}<span class="tag">${esc(leg.good.name)}</span> (${units.toLocaleString()}u) <span class="profit">+${legTotal.toLocaleString()} cr</span>`
+            }
             <span class="sub">${t ? t.jumps + 'j · ' + fmtTime(t.sec) : 'unreachable'}</span>
             ${leg.from.sysIdx !== leg.to.sysIdx ? `<button class="btn btn-secondary btn-sm" style="margin-top:4px;" onclick="toggleAltPaths(${i})">Alt Paths</button>` : ''}
+            <button class="btn btn-secondary btn-sm" style="margin-top:4px;" onclick="openRedirectModal('builder', 0, ${i})">Redirect</button>
           </div>
         </div>
         <div id="alt-paths-${i}" class="hidden" style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border);"></div>
@@ -4755,26 +5856,65 @@ function renderBuilder() {
   document.getElementById('b-next-title').textContent = `Outgoing Legs from: ${curBase.name} (${curBase.sysName})  |  Home Base: ${homeBase.name}`;
 
   const legs = [];
+  const bestOutFromBase = new Map();
+  const hasProfitableTo = new Set();
+
   for (const r of state.routes) {
-    if (r.from.key !== state.chainCurBase || !isTradePermitted(r, cats)) continue;
+    if (!isTradePermitted(r, cats)) continue;
     const pref = evalTradePref(r);
     if (!pref.ok) continue;
-    const t = getTravelInfo(r.from, r.to);
-    if (!t || (!isNaN(maxJ) && t.jumps > maxJ)) continue;
     const units = Math.floor(cargo / r.good.vol);
     if (units <= 0) continue;
-    const total = units * r.profit, homeT = getTravelInfo(r.to, homeBase), crMin = (total / t.sec) * 60;
-    legs.push({ r, t, units, total, prefScore: pref.score, crMin, crHr: crMin * 60, crJump: total / Math.max(1, t.jumps), homeJumps: homeT ? homeT.jumps : 999 });
+    const total = units * r.profit;
+    const prevBest = bestOutFromBase.get(r.from.key) || 0;
+    if (total > prevBest) bestOutFromBase.set(r.from.key, total);
+
+    if (r.from.key !== state.chainCurBase) continue;
+    const t = getTravelInfo(r.from, r.to);
+    if (!t || (!isNaN(maxJ) && t.jumps > maxJ)) continue;
+    hasProfitableTo.add(r.to.key);
+    const homeT = getTravelInfo(r.to, homeBase), crMin = (total / t.sec) * 60;
+    legs.push({ r, t, units, total, prefScore: pref.score, crMin, crHr: crMin * 60, crJump: total / Math.max(1, t.jumps), homeJumps: homeT ? homeT.jumps : 999, isEmpty: false });
   }
 
   legs.sort((a, b) => {
     if (sort !== 'home' && b.prefScore !== a.prefScore) return b.prefScore - a.prefScore;
     return sort === 'crMin' ? b.crMin - a.crMin : (sort === 'crJump' ? b.crJump - a.crJump : (sort === 'total' ? b.total - a.total : a.homeJumps - b.homeJumps || b.total - a.total));
   });
-  const top = legs.slice(0, 80);
+
+  // POB-only empty hops: out from POB to nearest bases, or empty approach toward POBs
+  const emptyGood = { key: '__EMPTY__', nick: '__EMPTY__', name: 'Empty Reposition', price: 0, vol: 1, cat: 'standard' };
+  const pobEmptyLegs = [];
+  for (const b of state.baseList) {
+    if (b.key === curBase.key || !isBaseDockable(b) || hasProfitableTo.has(b.key)) continue;
+    if (!curBase.isPob && !b.isPob) continue;
+    const t = getTravelInfo(curBase, b);
+    if (!t || (!isNaN(maxJ) && t.jumps > maxJ)) continue;
+    const homeT = getTravelInfo(b, homeBase);
+    pobEmptyLegs.push({
+      r: { good: emptyGood, from: curBase, to: b, buy: 0, sell: 0, profit: 0 },
+      t, units: 0, total: 0, prefScore: 0, crMin: 0, crHr: 0, crJump: 0,
+      homeJumps: homeT ? homeT.jumps : 999,
+      isEmpty: true,
+      bestNext: bestOutFromBase.get(b.key) || 0
+    });
+  }
+  pobEmptyLegs.sort((a, b) => a.t.sec - b.t.sec || b.bestNext - a.bestNext);
+
+  const top = [...legs.slice(0, 80), ...pobEmptyLegs.slice(0, 15)];
   if (!top.length) { tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No reachable/dockable outgoing cargo from this base.</td></tr>'; return; }
 
-  tbody.innerHTML = top.map(m => `
+  tbody.innerHTML = top.map(m => m.isEmpty ? `
+    <tr style="opacity:0.9;">
+      <td><span class="tag tag-rep">EMPTY SHIFT</span></td>
+      <td>${starFac(m.r.to.faction)}${gridTag(m.r.to.grid)}${esc(m.r.to.name)} ${m.r.to.key === homeBase.key ? '<span class="tag tag-gate">HOME</span>' : ''}<span class="sub">${esc(m.r.to.sysName)} · ${esc(m.r.to.factionName)}${repBadgeForBase(m.r.to)}</span></td>
+      <td class="num">-</td>
+      <td class="num">0 cr${m.bestNext > 0 ? `<span class="sub">Best out: +${m.bestNext.toLocaleString()}</span>` : ''}</td>
+      <td class="num">${jumpBadges(m.t)}<span class="sub">${fmtTime(m.t.sec)}</span></td>
+      <td class="num">${m.homeJumps < 900 ? m.homeJumps + 'j' : '-'}</td>
+      <td><button class="btn btn-secondary btn-sm" onclick="addEmptyLeg('${esc(m.r.from.key)}','${esc(m.r.to.key)}')">+ Fly Empty</button></td>
+    </tr>
+  ` : `
     <tr>
       <td>${starGood(m.r.good.key)}<strong>${esc(m.r.good.name)}</strong> <span class="tag tag-vol">v${m.r.good.vol}</span></td>
       <td>${starFac(m.r.to.faction)}${gridTag(m.r.to.grid)}${esc(m.r.to.name)} ${m.r.to.key === homeBase.key ? '<span class="tag tag-gate">HOME</span>' : ''}<span class="sub">${esc(m.r.to.sysName)} · ${esc(m.r.to.factionName)}${repBadgeForBase(m.r.to)}</span></td>
@@ -4871,7 +6011,7 @@ function renderLookup() {
     if (b) {
       const dockOk = isBaseDockable(b);
       banner.innerHTML = `${starFac(b.faction)}${gridTag(b.grid)}<strong>${esc(b.name)}</strong> — Faction: <strong>${esc(b.factionName)}</strong>${repBadgeForBase(b)} · ` +
-        (isBaseExcluded(b) ? '<span class="tag tag-illegal">EXCLUDED</span>' : (dockOk ? '<span class="tag tag-gate">DOCKABLE</span>' : '<span class="tag tag-illegal">HOSTILE / CANNOT DOCK</span>'))
+        (b.invis ? '<span class="tag tag-illegal">INVISIBLE / REMOVED</span>' : (isBaseExcluded(b) ? '<span class="tag tag-illegal">EXCLUDED</span>' : (dockOk ? '<span class="tag tag-gate">DOCKABLE</span>' : '<span class="tag tag-illegal">HOSTILE / CANNOT DOCK</span>')))
     }
     document.getElementById('k-left-head').textContent = 'Sold Here'; document.getElementById('k-left-mid').textContent = 'Price'; document.getElementById('k-left-right').textContent = 'Mult';
     document.getElementById('k-right-head').textContent = 'Demanded Here (Buy-Only)'; document.getElementById('k-right-mid').textContent = 'Price'; document.getElementById('k-right-right').textContent = 'Mult';
@@ -5028,6 +6168,25 @@ document.getElementById('btn-rep-sheet').addEventListener('click', () => {
   document.getElementById('rep-drawer').classList.toggle('hidden');
   renderRepDrawer();
 });
+document.getElementById('btn-pob-drawer').addEventListener('click', () => {
+  document.getElementById('pob-drawer').classList.toggle('hidden');
+  populatePobSelects();
+  renderPobDrawer();
+});
+document.getElementById('pob-sys-filter').addEventListener('input', debounce(() => { populatePobSelects(); updatePobPosPreview(); }, 80));
+document.getElementById('pob-sys-select').addEventListener('change', updatePobPosPreview);
+document.getElementById('pob-pos-input').addEventListener('input', debounce(() => {
+  delete document.getElementById('pob-grid-input').dataset.manual;
+  updatePobPosPreview();
+}, 100));
+document.getElementById('pob-pos-unit').addEventListener('change', updatePobPosPreview);
+document.getElementById('pob-grid-input').addEventListener('input', e => {
+  if (e.target.value.trim()) e.target.dataset.manual = '1';
+  else delete e.target.dataset.manual;
+  updatePobPosPreview();
+});
+document.getElementById('pob-good-filter').addEventListener('input', debounce(populatePobSelects, 80));
+document.getElementById('pob-good-select').addEventListener('change', updatePobPriceHint);
 document.getElementById('btn-jump-rules').addEventListener('click', () => {
   document.getElementById('jmp-drawer').classList.toggle('hidden');
 });
@@ -5044,6 +6203,9 @@ document.getElementById('pref-good-search').addEventListener('input', debounce(r
 document.getElementById('pref-mode').addEventListener('change', () => { savePrefs(); renderAll(); });
 ['pref-fac-enabled', 'pref-good-enabled'].forEach(id => {
   document.getElementById(id).addEventListener('change', () => { savePrefs(); updatePrefButtonLabel(); renderAll(); });
+});
+document.getElementById('pref-fac-scope').addEventListener('change', () => {
+  savePrefs(); renderPrefDrawer(); renderAll();
 });
 document.getElementById('pref-good-scope').addEventListener('change', () => {
   savePrefs(); renderPrefDrawer(); renderAll();
@@ -5069,12 +6231,13 @@ const onCruiseChange = () => {
 document.getElementById('g-cruise-speed').addEventListener('input', debounce(onCruiseChange, 150));
 document.getElementById('g-cruise-speed').addEventListener('change', onCruiseChange);
 document.getElementById('g-cargo').addEventListener('input', () => { document.getElementById('g-ship-preset').value = ''; });
-['g-cargo', 'cat-standard', 'cat-tech', 'cat-contraband', 'cat-special', 'g-hide-nonmbase'].forEach(id => {
+['g-cargo', 'cat-standard', 'cat-tech', 'cat-contraband', 'cat-special', 'g-hide-nonmbase', 'g-include-pobs'].forEach(id => {
   document.getElementById(id).addEventListener('change', () => { savePrefs(); renderAll(); });
   document.getElementById(id).addEventListener('input', debounce(() => { savePrefs(); renderAll(); }, 160));
 });
 
 ['r-orig-q', 'r-dest-q', 'r-comm-q', 'r-max-jumps'].forEach(id => document.getElementById(id).addEventListener('input', debounce(() => { saveUIState(); renderRoutes(); })));
+document.getElementById('g-include-pobs').addEventListener('change', updatePobBtn);
 document.getElementById('r-sort').addEventListener('change', () => { saveUIState(); renderRoutes(); });
 ['l-orig-q', 'l-dest-q', 'l-max-jumps'].forEach(id => document.getElementById(id).addEventListener('input', debounce(() => { saveUIState(); renderLoops(); })));
 document.getElementById('l-sort').addEventListener('change', () => { saveUIState(); renderLoops(); });
@@ -5101,7 +6264,331 @@ document.getElementById('k-mode').addEventListener('change', () => { populateLoo
 document.getElementById('k-filter').addEventListener('input', debounce(() => { populateLookupSelect(); renderLookup(); saveUIState(); }, 100));
 document.getElementById('k-select').addEventListener('change', () => { renderLookup(); saveUIState(); });
 document.getElementById('dm-note').addEventListener('input', updateDiscordPreviews);
-window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDiscordModal(); closeBookmarkInspectModal(); } });
+window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDiscordModal(); closeBookmarkInspectModal(); closeRedirectModal(); } });
+
+// ---------- LEG REDIRECT MODAL & TAIL REPAIR ----------
+function makeStdLegObj(r, isMicro = false, customHops = null) {
+  const cargo = Math.max(1, parseInt(document.getElementById('g-cargo').value, 10) || 1);
+  const units = r.good.key === '__EMPTY__' ? 0 : Math.floor(cargo / r.good.vol);
+  const total = units * r.profit;
+  const t = customHops ? calcHopsTravelInfo(r.from, r.to, customHops) : getTravelInfo(r.from, r.to);
+  return {
+    from: r.from, to: r.to, r, good: r.good,
+    buy: r.buy, sell: r.sell, profit: r.profit, profitPerSpace: r.profitPerSpace || 0,
+    units, total, t,
+    prefScore: r.good.key === '__EMPTY__' ? 0 : (evalTradePref(r).score || 0),
+    fFrom: false, fTo: false, gMatch: false, fMask: 0, gMask: 0,
+    rate: t ? total / Math.max(20, t.sec) : 0,
+    effRate: t ? total / Math.max(20, t.sec) : 0,
+    isEmpty: r.good.key === '__EMPTY__',
+    isMicro: !!isMicro,
+    customHops: customHops || null
+  };
+}
+
+function makeEmptyShiftLeg(fromBase, toBase) {
+  const emptyGood = { key: '__EMPTY__', nick: '__EMPTY__', name: 'Empty Reposition', price: 0, vol: 1, cat: 'standard' };
+  return makeStdLegObj({ good: emptyGood, from: fromBase, to: toBase, buy: 0, sell: 0, profit: 0, profitPerSpace: 0 }, false, null);
+}
+
+function buildRedirectEdgeIndex(maxBridgeJ = 15) {
+  const cargo = Math.max(1, parseInt(document.getElementById('g-cargo').value, 10) || 1);
+  const cats = getAllowedCats();
+  const bestPair = new Map();
+  const outAdj = new Map();
+
+  for (const r of state.routes) {
+    if (!isTradePermitted(r, cats)) continue;
+    const units = Math.floor(cargo / r.good.vol);
+    if (units <= 0) continue;
+    const t = getTravelInfo(r.from, r.to);
+    if (!t || t.jumps > maxBridgeJ) continue;
+    const total = units * r.profit;
+    const rate = total / Math.max(20, t.sec);
+    const pk = r.from.key + '|' + r.to.key;
+    const prev = bestPair.get(pk);
+    if (!prev || rate > prev.rate) {
+      bestPair.set(pk, { r, t, units, total, rate });
+    }
+  }
+  for (const e of bestPair.values()) {
+    const std = makeStdLegObj(e.r, false, null);
+    bestPair.set(e.r.from.key + '|' + e.r.to.key, std);
+    if (!outAdj.has(std.from.key)) outAdj.set(std.from.key, []);
+    outAdj.get(std.from.key).push(std);
+  }
+  for (const list of outAdj.values()) list.sort((a, b) => b.rate - a.rate || a.t.sec - b.t.sec);
+  return { bestPair, outAdj };
+}
+
+function findBestBridge2Leg(fromKey, toKey, avoidSet, edgeIdx) {
+  const out = edgeIdx.outAdj.get(fromKey) || [];
+  let best = null, bestRate = -1;
+  for (const e1 of out.slice(0, 28)) {
+    if (e1.to.key === fromKey || e1.to.key === toKey) continue;
+    if (avoidSet.has(e1.to.key)) continue;
+    const e2 = edgeIdx.bestPair.get(e1.to.key + '|' + toKey);
+    if (!e2) continue;
+    const r = (e1.total + e2.total) / Math.max(20, e1.t.sec + e2.t.sec);
+    if (r > bestRate) { bestRate = r; best = [e1, e2]; }
+  }
+  return best;
+}
+
+function findBestTailPath(startBase, targetBase, targetLegs, avoidSet, edgeIdx) {
+  if (startBase.key === targetBase.key) return [];
+  const direct = edgeIdx.bestPair.get(startBase.key + '|' + targetBase.key);
+  let bestPath = direct ? [direct] : null;
+  let bestRate = direct ? direct.rate : -1;
+
+  const maxDepth = Math.min(4, Math.max(2, targetLegs));
+  let beam = [{ last: startBase.key, visited: new Set([...avoidSet, startBase.key]), legs: [], totP: 0, totS: 0 }];
+
+  for (let d = 0; d < maxDepth; d++) {
+    const next = [];
+    for (const st of beam) {
+      const list = edgeIdx.outAdj.get(st.last) || [];
+      for (const e of list.slice(0, 18)) {
+        if (e.to.key === targetBase.key) {
+          const finLegs = st.legs.concat([e]);
+          const finRate = (st.totP + e.total) / Math.max(20, st.totS + e.t.sec);
+          if (finRate > bestRate) { bestRate = finRate; bestPath = finLegs; }
+          continue;
+        }
+        if (st.visited.has(e.to.key) || d + 1 >= maxDepth) continue;
+        const nv = new Set(st.visited); nv.add(e.to.key);
+        const totP = st.totP + e.total, totS = st.totS + e.t.sec;
+        next.push({ last: e.to.key, visited: nv, legs: st.legs.concat([e]), totP, totS, score: totP / Math.max(20, totS) });
+      }
+    }
+    next.sort((a, b) => b.score - a.score);
+    beam = next.slice(0, 50);
+    if (!beam.length) break;
+  }
+  return bestPath;
+}
+
+function repairRouteTail(origLegs, legIdx, newLeg, strategy, isClosed, edgeIdx) {
+  const norm = l => makeStdLegObj(l.r ? l.r : l, !!l.isMicro, l.customHops || null);
+  const prefix = origLegs.slice(0, legIdx).map(norm);
+  const tail = origLegs.slice(legIdx + 1).map(norm);
+  const L = origLegs.length;
+  const homeBase = origLegs[0].from;
+  const finalTargetBase = isClosed ? homeBase : origLegs[L - 1].to;
+  const newDest = newLeg.to;
+
+  if (strategy === 'truncate') return prefix.concat([newLeg]);
+
+  if (legIdx === L - 1) {
+    if (!isClosed || newDest.key === homeBase.key) return prefix.concat([newLeg]);
+    const avoid = new Set(prefix.map(l => l.from.key));
+    const direct = edgeIdx.bestPair.get(newDest.key + '|' + homeBase.key);
+    if (direct) return prefix.concat([newLeg, direct]);
+    const br = findBestBridge2Leg(newDest.key, homeBase.key, avoid, edgeIdx);
+    if (br) return prefix.concat([newLeg, ...br]);
+    return prefix.concat([newLeg, makeEmptyShiftLeg(newDest, homeBase)]);
+  }
+
+  if (strategy === 'keep_tail') {
+    const anchor = tail[0].to;
+    const rest = tail.slice(1);
+    if (newDest.key === anchor.key) return prefix.concat([newLeg], rest);
+    const direct = edgeIdx.bestPair.get(newDest.key + '|' + anchor.key);
+    if (direct) return prefix.concat([newLeg, direct], rest);
+    const avoid = new Set([...prefix.map(l => l.from.key), ...rest.map(l => l.to.key)]);
+    const br = findBestBridge2Leg(newDest.key, anchor.key, avoid, edgeIdx);
+    if (br) return prefix.concat([newLeg, ...br], rest);
+    return prefix.concat([newLeg, makeEmptyShiftLeg(newDest, anchor)], rest);
+  }
+
+  // recraft_end
+  if (isClosed && newDest.key === finalTargetBase.key) return prefix.concat([newLeg]);
+  const avoid = new Set(prefix.map(l => l.from.key));
+  avoid.delete(finalTargetBase.key);
+  const crafted = findBestTailPath(newDest, finalTargetBase, tail.length, avoid, edgeIdx);
+  if (crafted && crafted.length) return prefix.concat([newLeg], crafted);
+  return repairRouteTail(origLegs, legIdx, newLeg, 'keep_tail', isClosed, edgeIdx);
+}
+
+function summarizeLegsStats(legs) {
+  let totalProfit = 0, totalJumps = 0, totalSec = 0, prefScore = 0, mainLegs = 0, microCount = 0;
+  for (const l of legs) {
+    totalProfit += l.total;
+    if (l.t) { totalJumps += l.t.jumps; totalSec += l.t.sec; }
+    prefScore += l.prefScore || 0;
+    if (l.isMicro) microCount++; else mainLegs++;
+  }
+  const crMin = totalSec > 0 ? (totalProfit / totalSec) * 60 : 0;
+  return { totalProfit, totalJumps, totalSec, prefScore, mainLegs, microCount, crMin, crHr: crMin * 60, crJump: totalProfit / Math.max(1, totalJumps) };
+}
+
+window.openRedirectModal = function(sourceType, itemIdx, legIdx) {
+  let legs = null, isClosed = false;
+  if (sourceType === 'circular') {
+    const c = state._lastCircuits?.[itemIdx]; if (!c) return;
+    legs = c.legs; isClosed = true;
+  } else if (sourceType === 'optimizer') {
+    const c = state._lastOptCircuits?.[itemIdx]; if (!c) return;
+    legs = c.legs; isClosed = true;
+  } else if (sourceType === 'journey') {
+    const j = state._lastJourneys?.[itemIdx]; if (!j) return;
+    legs = j.legs; isClosed = false;
+  } else if (sourceType === 'builder') {
+    if (!state.chain?.length) return;
+    legs = state.chain;
+    isClosed = state.chain[0].from.key === state.chain[state.chain.length - 1].to.key;
+  }
+  const curLeg = legs?.[legIdx];
+  if (!curLeg) return;
+  const curGood = curLeg.good || curLeg.r?.good;
+
+  const edgeIdx = buildRedirectEdgeIndex(Math.max(12, parseInt(document.getElementById('rm-max-j').value, 10) || 10));
+  state._redirectCtx = { sourceType, itemIdx, legIdx, legs, isClosed, curLeg, curGood, edgeIdx, offers: [] };
+
+  const truncOpt = document.getElementById('rm-opt-trunc');
+  if (truncOpt) truncOpt.disabled = (sourceType === 'circular' || sourceType === 'optimizer');
+  const stratSel = document.getElementById('rm-strategy');
+  if (truncOpt?.disabled && stratSel.value === 'truncate') stratSel.value = 'keep_tail';
+
+  const sameCb = document.getElementById('rm-same-good');
+  const isEmp = curGood?.key === '__EMPTY__';
+  sameCb.checked = !isEmp;
+  sameCb.disabled = isEmp;
+  document.getElementById('rm-same-good-lbl').textContent = isEmp ? 'Any outgoing commodity (was Empty Shift)' : `Same commodity only (${curGood.name})`;
+
+  document.getElementById('rm-cur-info').innerHTML =
+    `<strong>Leg ${legIdx + 1} of ${legs.length}:</strong> From ${gridTag(curLeg.from.grid)}<strong>${esc(curLeg.from.name)}</strong> [${esc(curLeg.from.sysName)}] ` +
+    `→ currently to <strong>${esc(curLeg.to.name)}</strong> carrying <strong>${esc(curGood?.name || 'Empty')}</strong>`;
+
+  renderRedirectOffers();
+  document.getElementById('redirect-modal').classList.remove('hidden');
+};
+
+window.closeRedirectModal = function() {
+  document.getElementById('redirect-modal').classList.add('hidden');
+};
+
+function renderRedirectOffers() {
+  const ctx = state._redirectCtx;
+  if (!ctx) return;
+  const cargo = Math.max(1, parseInt(document.getElementById('g-cargo').value, 10) || 1);
+  const cats = getAllowedCats();
+  const reg = document.getElementById('rm-region').value;
+  const facQ = document.getElementById('rm-fac-q').value.trim().toLowerCase();
+  const baseQ = document.getElementById('rm-base-q').value.trim().toLowerCase();
+  const maxJ = parseInt(document.getElementById('rm-max-j').value, 10);
+  const sameOnly = document.getElementById('rm-same-good').checked && ctx.curGood?.key !== '__EMPTY__';
+  const strategy = document.getElementById('rm-strategy').value;
+  const sort = document.getElementById('rm-sort').value;
+
+  const rawCands = [];
+  for (const r of state.routes) {
+    if (r.from.key !== ctx.curLeg.from.key) continue;
+    if (sameOnly && r.good.key !== ctx.curGood.key) continue;
+    if (!isTradePermitted(r, cats)) continue;
+    if (reg !== 'ALL') {
+      if (reg === 'Other') { if (['Br','Li','Rh','Ku','Ga','Bw','Iw','Ew'].includes(r.to.region)) continue; }
+      else if (r.to.region !== reg) continue;
+    }
+    if (facQ) {
+      const fHay = (state.factionSearch.get(r.to.faction) || r.to.factionName || '').toLowerCase();
+      if (!fHay.includes(facQ)) continue;
+    }
+    if (baseQ && !matchText(r.to, baseQ)) continue;
+    const t = getTravelInfo(r.from, r.to);
+    if (!t || (!isNaN(maxJ) && t.jumps > maxJ)) continue;
+    const units = Math.floor(cargo / r.good.vol);
+    if (units <= 0) continue;
+    const total = units * r.profit;
+    rawCands.push({ r, t, units, total, rate: total / Math.max(20, t.sec) });
+  }
+
+  rawCands.sort((a, b) => b.rate - a.rate || b.total - a.total);
+  const subset = rawCands.slice(0, 45);
+  const offers = subset.map(c => {
+    const newLeg = makeStdLegObj(c.r, !!ctx.curLeg.isMicro, null);
+    const newLegs = repairRouteTail(ctx.legs, ctx.legIdx, newLeg, strategy, ctx.isClosed, ctx.edgeIdx);
+    const stats = summarizeLegsStats(newLegs);
+    return { c, newLegs, stats };
+  });
+
+  offers.sort((a, b) => {
+    if (sort === 'combo') return b.stats.crMin - a.stats.crMin;
+    if (sort === 'leg_rate') return b.c.rate - a.c.rate;
+    if (sort === 'leg_profit') return b.c.total - a.c.total;
+    return a.c.t.jumps - b.c.t.jumps || b.stats.crMin - a.stats.crMin;
+  });
+
+  ctx.offers = offers;
+  document.getElementById('rm-count').textContent = `${rawCands.length} matching destinations (showing top ${offers.length})`;
+  const listDiv = document.getElementById('rm-list');
+  if (!offers.length) {
+    listDiv.innerHTML = '<div class="empty-state">No reachable/dockable buyers match your filters. Try raising Max Jumps or clearing Region/Faction filters.</div>';
+    return;
+  }
+
+  listDiv.innerHTML = offers.map((o, oi) => {
+    const { c, newLegs, stats } = o;
+    const isSameCur = c.r.to.key === ctx.curLeg.to.key && c.r.good.key === ctx.curGood?.key;
+    const tailLegs = newLegs.slice(ctx.legIdx + 1);
+    const tailDesc = tailLegs.length
+      ? tailLegs.map(tl => tl.isEmpty
+          ? `→ ${esc(tl.to.name)} <span class="tag tag-rep">EMPTY</span>`
+          : `→ ${esc(tl.to.name)} (${esc(tl.good?.name || tl.r?.good?.name)}: +${tl.total.toLocaleString()})`
+        ).join(' ')
+      : '<span class="sub" style="display:inline;">(Ends here)</span>';
+
+    return `<div class="chain-leg" style="margin-bottom:0; ${isSameCur ? 'border-color:var(--gold);' : ''}">
+      <div style="flex:1; min-width:280px;">
+        <div>
+          ${starFac(c.r.to.faction)}${gridTag(c.r.to.grid)}<strong>${esc(c.r.to.name)}</strong>
+          <span class="sub" style="display:inline;">${esc(c.r.to.sysName)} [${esc(c.r.to.region)}] · ${esc(c.r.to.factionName)}${repBadgeForBase(c.r.to)}</span>
+        </div>
+        <div style="font-size:11.5px; margin-top:2px;">
+          ${starGood(c.r.good.key)}<strong>${esc(c.r.good.name)}</strong> · ${c.r.buy.toLocaleString()} → ${c.r.sell.toLocaleString()} cr ·
+          <span class="profit">+${c.total.toLocaleString()} cr</span> (${jumpBadges(c.t)} · ${fmtTime(c.t.sec)} · ${fmtHr(c.rate * 3600)})
+        </div>
+        <div style="font-size:11px; color:var(--muted); margin-top:2px;"><strong>After:</strong> ${tailDesc}</div>
+      </div>
+      <div style="text-align:right; font-family:Consolas, monospace; white-space:nowrap;">
+        <div>New Route: <span class="profit">+${stats.totalProfit.toLocaleString()} cr</span></div>
+        <div class="sub">${stats.totalJumps}j (${fmtTime(stats.totalSec)}) · <span class="profit">${fmtHr(stats.crHr)}</span></div>
+        <button class="btn btn-sm" style="margin-top:4px;" onclick="applyRedirectOffer(${oi})">${isSameCur ? 'Current' : 'Use Destination'}</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+window.applyRedirectOffer = function(oi) {
+  const ctx = state._redirectCtx;
+  const offer = ctx?.offers?.[oi];
+  if (!ctx || !offer) return;
+  const { newLegs, stats } = offer;
+
+  if (ctx.sourceType === 'circular') {
+    state._lastCircuits[ctx.itemIdx] = { ...state._lastCircuits[ctx.itemIdx], legs: newLegs, ...stats };
+    renderCircularResults();
+  } else if (ctx.sourceType === 'optimizer') {
+    state._lastOptCircuits[ctx.itemIdx] = { ...state._lastOptCircuits[ctx.itemIdx], legs: newLegs, ...stats };
+    renderOptResults();
+  } else if (ctx.sourceType === 'journey') {
+    state._lastJourneys[ctx.itemIdx] = { ...state._lastJourneys[ctx.itemIdx], legs: newLegs, ...stats };
+    renderJourneyResults();
+  } else if (ctx.sourceType === 'builder') {
+    state.chain = newLegs;
+    state.chainStartBase = newLegs[0].from.key;
+    state.chainCurBase = newLegs[newLegs.length - 1].to.key;
+    renderBuilder();
+  }
+  closeRedirectModal();
+};
+
+['rm-region', 'rm-strategy', 'rm-sort', 'rm-same-good'].forEach(id => {
+  document.getElementById(id)?.addEventListener('change', renderRedirectOffers);
+});
+['rm-fac-q', 'rm-base-q', 'rm-max-j'].forEach(id => {
+  document.getElementById(id)?.addEventListener('input', debounce(renderRedirectOffers, 120));
+});
 document.getElementById('j-orig-search').addEventListener('input', debounce(() => { saveUIState(); populateJourneyBaseDropdown('j-orig-base', 'j-orig-search', state.journeyOrigRegions); }, 100));
 document.getElementById('j-dest-search').addEventListener('input', debounce(() => { saveUIState(); populateJourneyBaseDropdown('j-dest-base', 'j-dest-search', state.journeyDestRegions); }, 100));
 document.getElementById('j-run').addEventListener('click', craftABJourneys);
@@ -5160,8 +6647,18 @@ async function bootLoadData() {
   await loadSavedBundle();
 }
 
+const laneHintsEl = document.getElementById('g-lane-hints');
+if (laneHintsEl) {
+  try { laneHintsEl.checked = localStorage.getItem('GatewayLaneHints_v1') === '1'; } catch (e) {}
+  laneHintsEl.addEventListener('change', () => {
+    try { localStorage.setItem('GatewayLaneHints_v1', laneHintsEl.checked ? '1' : '0'); } catch (e) {}
+    renderRoutes(); renderLoops(); renderBuilder(); renderCircularResults(); renderOptResults(); renderJourneyResults();
+  });
+}
+
 window.addEventListener('DOMContentLoaded', () => {
   loadProfilesFromStorage();
+  loadPOBsFromStorage();
   loadPrefs();
   loadBookmarks();
   loadJumpRules();
@@ -5172,6 +6669,7 @@ window.addEventListener('DOMContentLoaded', () => {
   renderRepDrawer();
   renderJumpRulesList();
   renderBookmarks();
+  renderPobDrawer();
   updateStarterBookmarkBtn();
   bootLoadData();
 });
