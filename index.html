@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gateway Shipping // Sirius Dispatch Terminal v2</title>
+<title>Gateway Shipping</title>
 <style>
 .modal-backdrop { position: fixed; inset: 0; background: rgba(5, 7, 10, 0.78); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
   .modal-backdrop.hidden { display: none; }
@@ -11,111 +11,133 @@
   .modal-pre { background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 9px 11px; font-family: Consolas, monospace; font-size: 11.5px; color: var(--text); white-space: pre-wrap; max-height: 170px; overflow-y: auto; margin: 6px 0 10px; }
   .bm-row { background: var(--panel2); border: 1px solid var(--border); border-radius: 5px; padding: 7px 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; transition: all 0.15s; }
   .bm-row:hover { background: #1c222e; border-color: var(--gold); }
-  :root {
-    --bg: #0b0d11; --panel: #13171f; --panel2: #191e29; --border: #262e3d;
-    --text: #ced5e0; --muted: #7f8798; --gold: #bba672; --gold-bright: #ebd292;
-    --crimson: #8b2332; --crimson-bright: #b83346;
-    --green: #43996c; --green-bright: #5ce09a; --amber: #d49b42;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; font-size: 13px; line-height: 1.4; }
-  header { background: var(--panel); border-bottom: 2px solid var(--crimson); padding: 9px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
-  .brand { display: flex; flex-direction: column; min-width: 0; }
-  .brand h1 { margin: 0; font-size: 16px; letter-spacing: 1.5px; color: #edf1f7; text-transform: uppercase; line-height: 1.2; }
-  .brand span { font-size: 11px; color: var(--gold); }
-  .hdr-meta { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 560px; }
-  .hdr-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
-  .top-nav { display: inline-flex; align-items: center; gap: 3px; background: var(--bg); border: 1px solid var(--border); padding: 3px; border-radius: 6px; }
-  .top-nav a { color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 4px; transition: all 0.15s; white-space: nowrap; }
-  .top-nav a:hover { color: #fff; background: var(--panel2); }
-  .top-nav a.active { background: var(--crimson); color: #fff; border: 1px solid var(--crimson-bright); }
-  .hdr-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-  .container { max-width: 1560px; margin: 0 auto; padding: 14px 18px; }
-  .dropzone { border: 2px dashed var(--border); background: var(--panel); border-radius: 6px; padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-  .dropzone.dragover { border-color: var(--gold); background: #1a1f2b; }
-  .btn { background: var(--crimson); color: #fff; border: 1px solid var(--crimson-bright); padding: 6px 13px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 12px; }
-  .btn:hover { background: var(--crimson-bright); }
-  .btn-secondary { background: var(--panel2); border: 1px solid var(--border); color: var(--text); }
-  .btn-secondary:hover { border-color: var(--gold); color: #fff; }
-  .btn-sm { padding: 3px 8px; font-size: 11px; }
   
-  .profile-bar { background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--crimson-bright); border-radius: 6px; padding: 8px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  :root {
+    --bg: #07090d; --panel: #0f131a; --panel2: #141a24; --border: #212a3b;
+    --text: #cbd5e1; --muted: #64748b; --gold: #c5b358; --gold-bright: #fef08a;
+    --crimson: #991b2b; --crimson-bright: #c81e33;
+    --green: #10b981; --green-bright: #34d399; --amber: #f59e0b;
+  }
+  
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; font-size: 13px; line-height: 1.45; }
+  
+  header { background: var(--panel); border-bottom: 2px solid var(--crimson); padding: 10px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
+  .brand { display: flex; flex-direction: column; min-width: 0; }
+  .brand h1 { margin: 0; font-size: 16px; letter-spacing: 2px; color: #f8fafc; text-transform: uppercase; font-weight: 700; }
+  .brand span { font-size: 11px; color: var(--gold); letter-spacing: 0.5px; }
+  .hdr-meta { font-size: 11px; color: var(--muted); margin-top: 2px; font-family: Consolas, monospace; }
+  
+  .hdr-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-left: auto; }
+  .top-nav { display: inline-flex; align-items: center; gap: 3px; background: var(--bg); border: 1px solid var(--border); padding: 3px; border-radius: 6px; }
+  .top-nav a { color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 4px; transition: all 0.15s; white-space: nowrap; }
+  .top-nav a:hover { color: #fff; background: var(--panel2); }
+  .top-nav a.active { background: var(--crimson); color: #fff; border: 1px solid var(--crimson-bright); box-shadow: 0 0 10px rgba(153,27,43,0.4); }
+  
+  .container { max-width: 1580px; margin: 0 auto; padding: 16px 20px; }
+  .dropzone { border: 2px dashed var(--border); background: var(--panel); border-radius: 8px; padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; box-shadow: inset 0 2px 8px rgba(0,0,0,0.3); }
+  .dropzone.dragover { border-color: var(--gold); background: #151c28; }
+  
+  .btn { background: var(--crimson); color: #fff; border: 1px solid var(--crimson-bright); padding: 7px 14px; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 12px; transition: all 0.15s; box-shadow: 0 2px 6px rgba(0,0,0,0.3); }
+  .btn:hover { background: var(--crimson-bright); box-shadow: 0 0 12px rgba(200,30,51,0.5); }
+  .btn-secondary { background: var(--panel2); border: 1px solid var(--border); color: var(--text); }
+  .btn-secondary:hover { border-color: var(--gold); color: #fff; background: #1e2634; }
+  .btn-sm { padding: 4px 10px; font-size: 11px; }
   .btn:disabled { opacity: 0.42; cursor: not-allowed; }
 
-  .nav-bar { background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--gold); border-radius: 6px; padding: 10px 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 10px; margin-bottom: 12px; align-items: end; }
-  .drawer { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 12px 14px; margin-bottom: 12px; }
+  /* Upgraded Dashboard Card Styling */
+  .profile-bar { background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--crimson-bright); border-radius: 8px; padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+  
+  .nav-bar { background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--gold); border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.35); display: flex; flex-direction: column; gap: 12px; }
+  .nav-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 14px; }
+  
+  .drawer { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 6px 20px rgba(0,0,0,0.4); }
   .rep-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; max-height: 260px; overflow-y: auto; margin-top: 8px; }
-  .rep-item { display: flex; justify-content: space-between; align-items: center; background: var(--panel2); border: 1px solid var(--border); padding: 4px 8px; border-radius: 4px; font-size: 11.5px; gap: 6px; }
-  .rep-item input { width: 62px; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 2px 5px; border-radius: 3px; font-family: Consolas, monospace; text-align: right; }
+  .rep-item { display: flex; justify-content: space-between; align-items: center; background: var(--panel2); border: 1px solid var(--border); padding: 5px 10px; border-radius: 4px; font-size: 11.5px; gap: 6px; }
+  .rep-item input { width: 62px; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 2px 6px; border-radius: 3px; font-family: Consolas, monospace; text-align: right; }
   .rep-hostile { border-left: 3px solid #d94c5c; }
-  .rep-friendly { border-left: 3px solid #43996c; }
+  .rep-friendly { border-left: 3px solid #10b981; }
 
   .pref-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-top: 10px; }
-  .pref-box { background: var(--panel2); border: 1px solid var(--border); border-radius: 5px; padding: 10px; }
+  .pref-box { background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; padding: 12px; }
   .pref-results { max-height: 120px; overflow-y: auto; margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
-  .pref-cand { background: #10141c; border: 1px solid var(--border); color: var(--muted); padding: 2px 7px; border-radius: 3px; font-size: 11px; cursor: pointer; }
-  .pref-cand:hover { color: #fff; border-color: var(--gold); }
-  .pref-pinned { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; min-height: 24px; }
-  .pin-pill { display: inline-flex; align-items: center; gap: 5px; background: #2c2413; border: 1px solid var(--gold); color: var(--gold-bright); padding: 2px 7px; border-radius: 3px; font-size: 11px; font-weight: 600; }
+  .pref-cand { background: #0b0d11; border: 1px solid var(--border); color: var(--muted); padding: 3px 8px; border-radius: 4px; font-size: 11px; cursor: pointer; }
+  .pref-cand:hover { color: #fff; border-color: var(--gold); background: #172030; }
+  .pref-pinned { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; min-height: 26px; }
+  .pin-pill { display: inline-flex; align-items: center; gap: 5px; background: #262010; border: 1px solid var(--gold); color: var(--gold-bright); padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
   .pin-pill button { background: none; border: none; color: #ff94a4; cursor: pointer; font-weight: 700; padding: 0 2px; font-size: 12px; }
 
-  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
-  .tab { background: var(--panel); border: 1px solid var(--border); color: var(--muted); padding: 7px 14px; border-radius: 4px; cursor: pointer; font-weight: 600; }
-  .tab.active { background: var(--panel2); border-color: var(--gold); color: var(--gold); }
-  .tab-desc { color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px; align-items: center; }
+  .tab { background: var(--panel); border: 1px solid var(--border); color: var(--muted); padding: 8px 16px; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 12.5px; transition: all 0.15s; }
+  .tab:hover { color: #fff; border-color: #3b4861; background: #161e2b; }
+  .tab.active { background: var(--panel2); border-color: var(--gold); color: var(--gold-bright); box-shadow: 0 0 12px rgba(197,179,88,0.15); }
+  .tab-desc { color: var(--muted); font-size: 12px; margin-bottom: 12px; background: var(--panel); padding: 8px 12px; border-radius: 5px; border: 1px solid var(--border); }
 
-  .filters { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 11px 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 12px; align-items: end; }
-  .field label { display: block; font-size: 10.5px; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; font-weight: 700; letter-spacing: 0.4px; }
-  .field input, .field select { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 6px 8px; border-radius: 4px; font-size: 12.5px; }
-  .field input:focus, .field select:focus { outline: none; border-color: var(--gold); }
+  .filters { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px 14px; margin-bottom: 14px; align-items: end; box-shadow: 0 4px 16px rgba(0,0,0,0.35); }
+  .field label { display: block; font-size: 10.5px; text-transform: uppercase; color: var(--gold); margin-bottom: 5px; font-weight: 700; letter-spacing: 0.5px; }
+  .field input, .field select { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 7px 10px; border-radius: 5px; font-size: 13px; transition: border-color 0.15s; }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 6px rgba(197,179,88,0.25); }
 
-  .pill-bar { grid-column: 1 / -1; background: var(--panel2); border: 1px solid var(--border); padding: 6px 10px; border-radius: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+  .pill-bar { grid-column: 1 / -1; background: var(--panel2); border: 1px solid var(--border); padding: 8px 12px; border-radius: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .pill-bar span.title { font-size: 10.5px; text-transform: uppercase; color: var(--gold); font-weight: 700; min-width: 105px; }
-  .rpill { background: #10131a; border: 1px solid var(--border); color: var(--muted); padding: 2px 8px; border-radius: 3px; font-size: 11px; font-weight: 600; cursor: pointer; user-select: none; }
-  .rpill:hover { color: #fff; border-color: #444f63; }
+  .rpill { background: #0b0d11; border: 1px solid var(--border); color: var(--muted); padding: 3px 9px; border-radius: 4px; font-size: 11px; font-weight: 600; cursor: pointer; user-select: none; transition: all 0.15s; }
+  .rpill:hover { color: #fff; border-color: #444f63; background: #161e2b; }
   .rpill.active { background: var(--crimson); border-color: var(--crimson-bright); color: #fff; }
-  .rpill.all-pill { background: #232836; color: var(--gold); }
-  .rpill.all-pill.active { background: var(--gold); color: #111; border-color: #e0cfa4; }
+  .rpill.all-pill { background: #1a2332; color: var(--gold); }
+  .rpill.all-pill.active { background: var(--gold); color: #0b0d11; border-color: #fef08a; font-weight: 700; }
 
+  .hdr-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .check-inline { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; grid-column: 1 / -1; padding-top: 2px; }
-  .check-field { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px; color: var(--text); }
-  .check-field input { width: auto; margin: 0; }
+  .check-bar { display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: center; border-top: 1px solid var(--border); padding-top: 10px; margin-top: 2px; }
+  .check-field { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px; color: var(--text); user-select: none; }
+  .check-field input { width: auto; margin: 0; accent-color: var(--crimson); cursor: pointer; }
 
-  .stats-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px; color: var(--muted); }
-  .table-wrap { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; overflow-x: auto; }
+  .stats-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; color: var(--muted); }
+  .table-wrap { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
   table { width: 100%; border-collapse: collapse; text-align: left; }
-  th { background: var(--panel2); color: var(--gold); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.5px; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
-  td { padding: 8px 10px; border-bottom: 1px solid #1a1f29; vertical-align: middle; }
-  tr:hover td { background: #171c26; }
+  th { background: var(--panel2); color: var(--gold); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.6px; padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td { padding: 9px 12px; border-bottom: 1px solid #161e2b; vertical-align: middle; }
+  tr:hover td { background: #141b26; }
   .num { font-family: Consolas, monospace; text-align: right; white-space: nowrap; }
   .profit { color: var(--green-bright); font-weight: 700; }
   .sub { display: block; font-size: 11px; color: var(--muted); }
 
-  .tag { display: inline-block; padding: 1px 5px; font-size: 10px; border-radius: 3px; background: #232834; color: var(--text); margin-right: 3px; font-weight: 600; }
-  .tag-vol { background: #1a2738; color: #8ec3f8; border: 1px solid #2d4566; }
-  .tag-grid { background: #172433; color: #9ecbff; border: 1px solid #2e4866; font-family: Consolas, monospace; }
-  .tag-illegal { background: #361319; color: #ff8093; border: 1px solid #6b222e; }
-  .tag-tech { background: #1f2338; color: #b1b8ff; border: 1px solid #3c4270; }
-  .tag-rep { background: #2e2412; color: var(--amber); border: 1px solid #59431d; }
-  .tag-gate { background: #12291e; color: #7be0ab; border: 1px solid #24573e; }
-  .tag-hole { background: #2b2112; color: #f0b85b; border: 1px solid #63481a; }
-  .tag-unstable { background: #361319; color: #ff8093; border: 1px solid #6b222e; }
-  .tag-star { background: #2e2411; color: var(--gold-bright); border: 1px solid var(--gold); }
+  .tag { display: inline-block; padding: 2px 6px; font-size: 10px; border-radius: 4px; background: #1e2634; color: var(--text); margin-right: 3px; font-weight: 600; letter-spacing: 0.3px; }
+  .tag-vol { background: #142842; color: #7dd3fc; border: 1px solid #1e3a60; }
+  .tag-grid { background: #112233; color: #93c5fd; border: 1px solid #1e3a60; font-family: Consolas, monospace; }
+  .tag-illegal { background: #451a24; color: #fca5a5; border: 1px solid #7f1d2d; }
+  .tag-tech { background: #1e1b4b; color: #a5b4fc; border: 1px solid #312e81; }
+  .tag-rep { background: #422006; color: #fcd34d; border: 1px solid #78350f; }
+  .tag-gate { background: #064e3b; color: #6ee7b7; border: 1px solid #065f46; }
+  .tag-hole { background: #451a03; color: #fde047; border: 1px solid #78350f; }
+  .tag-unstable { background: #451a24; color: #fca5a5; border: 1px solid #7f1d2d; }
+  .tag-star { background: #422006; color: #fef08a; border: 1px solid var(--gold); }
 
-  .path-row td { background: #0f131a !important; padding: 8px 14px; border-bottom: 1px solid var(--border); font-size: 12px; }
-  .hop-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 3px; background: var(--panel2); border: 1px solid var(--border); margin: 2px 3px 2px 0; font-size: 11px; }
-  .chain-box { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 12px 14px; margin-bottom: 12px; }
-  .chain-leg { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; background: var(--panel2); border: 1px solid var(--border); padding: 8px 12px; border-radius: 4px; margin-bottom: 6px; gap: 8px; }
+  .path-row td { background: #0a0d14 !important; padding: 0 !important; border-bottom: 1px solid var(--border); font-size: 12px; }
+  .path-anim { display: grid; grid-template-rows: 0fr; width: 0; min-width: 100%; opacity: 0; transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease; }
+  .path-anim.open { grid-template-rows: 1fr; opacity: 1; }
+  .path-inner { overflow: hidden; padding: 0 16px; transition: padding 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+  .path-anim.open .path-inner { padding: 10px 16px; }
+  .path-anim .hop-pill { transform: translateY(-4px); opacity: 0; transition: transform 0.26s ease, opacity 0.26s ease; }
+  .path-anim.open .hop-pill { transform: translateY(0); opacity: 1; }
+  .hop-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 4px; background: var(--panel2); border: 1px solid var(--border); margin: 2px 4px 2px 0; font-size: 11.5px; }
+  .chain-box { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
+  .chain-leg { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; background: var(--panel2); border: 1px solid var(--border); padding: 10px 14px; border-radius: 6px; margin-bottom: 8px; gap: 10px; }
   .hidden { display: none; }
-  .empty-state { text-align: center; padding: 32px 20px; color: var(--muted); }
-</style>
+  .empty-state { text-align: center; padding: 36px 20px; color: var(--muted); }
+  
+  /* Badge styling for top drawer action buttons */
+  .badge-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; align-items: center; }
+  .badge-btns .btn { background: var(--panel2); border: 1px solid var(--border); color: var(--text); padding: 5px 11px; font-weight: 600; font-size: 11.5px; }
+  .badge-btns .btn:hover { border-color: var(--gold); color: #fff; background: #1b2432; }
+  </style>
 </head>
 <body>
 
 <header>
   <div class="brand">
-    <h1>Gateway Shipping // Sirius Dispatch Terminal</h1>
-    <span>Discovery Jump-Graph, Trade Lane Chain, Nav Grid &amp; Loop Analyzer</span>
+    <h1>GSC| - GateStat</h1>
+    <span>Discovery Trading Tool, /givecash GSC|Bank for donations.</span>
     <div id="summaryText" class="hdr-meta">Checking data...</div>
   </div>
   <div class="hdr-right">
@@ -172,77 +194,82 @@
   </div>
 
   <!-- GLOBAL NAVIGATION / SHIP / REP SETTINGS -->
+  <!-- GLOBAL NAVIGATION / SHIP / REP SETTINGS -->
   <div class="nav-bar">
-    <div class="field">
-      <label>Ship Jump Capability</label>
-      <select id="g-jump-mode">
-        <option value="transport">Jump Gates Only</option>
-        <option value="freighter" selected>Jump Gates + Jump Holes</option>
-        <option value="all">All Connections (incl. Unstable / Small Holes)</option>
-      </select>
+    <div class="nav-grid">
+      <div class="field">
+        <label>Ship Jump Capability</label>
+        <select id="g-jump-mode">
+          <option value="transport">Jump Gates Only</option>
+          <option value="freighter" selected>Jump Gates + Jump Holes</option>
+          <option value="all">All Connections (incl. Unstable / Small Holes)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Routing Priority</label>
+        <select id="g-route-pref">
+          <option value="fastest" selected>Fastest Time (Smart Trade Lanes)</option>
+          <option value="fewest">Fewest Jumps</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Ship Preset (Optional)</label>
+        <select id="g-ship-preset"><option value="">-- Custom Hold Size --</option></select>
+      </div>
+      <div class="field">
+        <label>Cargo Hold Size</label>
+        <input type="number" id="g-cargo" value="4000" min="1">
+      </div>
+      <div class="field">
+        <label>Cruise Speed (m/s)</label>
+        <input type="number" id="g-cruise-speed" value="350" min="100" max="2000" step="10">
+      </div>
+      <div class="field">
+        <label>My ID / Faction Rep Sheet</label>
+        <select id="g-rep-profile">
+          <option value="__ALL__">-- Ignore Rep (Show All Bases) --</option>
+          <option value="__NEUTRAL__">-- Neutral Freelancer (0.00 All) --</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Min Docking Rep</label>
+        <select id="g-min-dock-rep">
+          <option value="-0.54" selected>Dockable (&gt; -0.55)</option>
+          <option value="-0.59">Non-Hostile (&gt; -0.60)</option>
+          <option value="0.00">Neutral+ (&ge; 0.00)</option>
+          <option value="0.60">Friendly Only (&ge; +0.60)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Exclude Regions / Systems</label>
+        <input type="text" id="g-block-regions" placeholder="e.g. Ga, Omega-5">
+      </div>
+      <div class="field">
+        <label>Exclude Commodities</label>
+        <input type="text" id="g-block-goods" placeholder="e.g. Water, Basic Alloy">
+      </div>
+      <div class="field">
+        <label>Exclude Bases</label>
+        <input type="text" id="g-block-bases" placeholder="e.g. Landing Site, Drydock">
+      </div>
     </div>
-	<div class="field">
-      <label>Routing Priority</label>
-      <select id="g-route-pref">
-        <option value="fastest" selected>Fastest Time (Smart Trade Lanes)</option>
-        <option value="fewest">Fewest Jumps</option>
-      </select>
-    </div>
-    <div class="field">
-      <label>Ship Preset (Optional)</label>
-      <select id="g-ship-preset"><option value="">-- Custom Hold Size --</option></select>
-    </div>
-    <div class="field">
-      <label>Cargo Hold Size</label>
-      <input type="number" id="g-cargo" value="4000" min="1">
-    </div>
-	<div class="field">
-      <label>Cruise Speed (m/s)</label>
-      <input type="number" id="g-cruise-speed" value="350" min="100" max="2000" step="10">
-    </div>
-    <div class="field">
-      <label>My ID / Faction Rep Sheet</label>
-      <select id="g-rep-profile">
-        <option value="__ALL__">-- Ignore Rep (Show All Bases) --</option>
-        <option value="__NEUTRAL__">-- Neutral Freelancer (0.00 All) --</option>
-      </select>
-    </div>
-    <div class="field">
-      <label>Min Docking Rep</label>
-      <select id="g-min-dock-rep">
-        <option value="-0.54" selected>Dockable (&gt; -0.55)</option>
-        <option value="-0.59">Non-Hostile (&gt; -0.60)</option>
-        <option value="0.00">Neutral+ (&ge; 0.00)</option>
-        <option value="0.60">Friendly Only (&ge; +0.60)</option>
-      </select>
-    </div>
-    <div class="field">
-      <label>Exclude Regions / Systems (e.g. Ga, Omega-5)</label>
-      <input type="text" id="g-block-regions" placeholder="e.g. Ga">
-    </div>
-	<div class="field">
-      <label>Exclude Commodities (e.g. Water, Basic Alloy)</label>
-      <input type="text" id="g-block-goods" placeholder="e.g. Water, Basic Alloy">
-    </div>
-	<div class="field">
-      <label>Exclude Bases (e.g. Landing Site, Drydock)</label>
-      <input type="text" id="g-block-bases" placeholder="e.g. Landing Site, Drydock">
-    </div>
-    <div class="check-inline">
+
+    <div class="check-bar">
       <label class="check-field"><input type="checkbox" id="cat-standard" checked> Standard Freight</label>
-      <label class="check-field"><input type="checkbox" id="cat-tech"> PoB / Shipyard Tech</label>
-      <label class="check-field"><input type="checkbox" id="cat-contraband"> Contraband / Hot</label>
-      <label class="check-field"><input type="checkbox" id="cat-special"> Passengers / Pods / Special</label>
+      <label class="check-field"><input type="checkbox" id="cat-tech"> PoB / Tech</label>
+      <label class="check-field"><input type="checkbox" id="cat-contraband"> Contraband</label>
+      <label class="check-field"><input type="checkbox" id="cat-special"> Special / Passengers</label>
       <label class="check-field" style="color:var(--amber);"><input type="checkbox" id="g-avoid-hostile-gates"> Avoid Hostile Gates</label>
       <label class="check-field" style="color:var(--amber);"><input type="checkbox" id="g-hide-nonmbase" checked> Verified Bases Only</label>
-	  <label class="check-field" style="color:var(--green-bright);"><input type="checkbox" id="g-fast-dock"> Fast Dock / Skip Cutscenes</label>
-	  <label class="check-field" style="color:var(--gold-bright);"><input type="checkbox" id="g-include-pobs" checked> Include POBs</label>
-      <div style="margin-left:auto; display:flex; gap:6px;">
-	  <button class="btn btn-secondary btn-sm" id="btn-pob-drawer">POBs (0)</button>
-	  <button class="btn btn-secondary btn-sm" id="btn-jump-rules">Blocked Jumps (0)</button>
-	  <button class="btn btn-secondary btn-sm" id="btn-bookmarks">★ Bookmarks (0)</button>
-        <button class="btn btn-secondary btn-sm" id="btn-pref-drawer">★ Lore &amp; Trade Priorities</button>
-        <button class="btn btn-secondary btn-sm" id="btn-rep-sheet">Inspect / Edit Rep Sheet</button>
+      <label class="check-field" style="color:var(--green-bright);"><input type="checkbox" id="g-fast-dock"> Fast Dock</label>
+      <label class="check-field" style="color:var(--gold-bright);"><input type="checkbox" id="g-include-pobs" checked> Include POBs</label>
+      
+      <div class="badge-btns">
+        <button class="btn btn-secondary btn-sm" id="btn-pob-drawer">POBs (0)</button>
+        <button class="btn btn-secondary btn-sm" id="btn-jump-rules">Blocked Jumps (0)</button>
+        <button class="btn btn-secondary btn-sm" id="btn-bookmarks">★ Bookmarks (0)</button>
+        <button class="btn btn-secondary btn-sm" id="btn-pref-drawer">★ Lore &amp; Priorities</button>
+        <button class="btn btn-secondary btn-sm" id="btn-rep-sheet">Rep Sheet</button>
       </div>
     </div>
   </div>
@@ -4616,12 +4643,25 @@ function renderRoutes() {
   }).join('');
 }
 
+function animatePathRow(row, html) {
+  clearTimeout(row._closeTimer);
+  const existing = row.firstElementChild.firstElementChild;
+  if (!row.classList.contains('hidden') && existing && existing.classList.contains('open')) {
+    existing.classList.remove('open');
+    row._closeTimer = setTimeout(() => row.classList.add('hidden'), 280);
+    return;
+  }
+  row.firstElementChild.innerHTML = `<div class="path-anim"><div class="path-inner">${html}</div></div>`;
+  row.classList.remove('hidden');
+  const anim = row.firstElementChild.firstElementChild;
+  void anim.offsetHeight;
+  anim.classList.add('open');
+}
+
 window.togglePathRow = function(rowId, fromKey, toKey) {
   const row = document.getElementById(rowId);
   if (!row) return;
-  if (!row.classList.contains('hidden')) { row.classList.add('hidden'); return; }
-  row.firstElementChild.innerHTML = `<strong>Flight Plan:</strong> ${renderPathHtml(state.bases.get(fromKey), state.bases.get(toKey))}`;
-  row.classList.remove('hidden');
+  animatePathRow(row, `<strong>Flight Plan:</strong> ${renderPathHtml(state.bases.get(fromKey), state.bases.get(toKey))}`);
 };
 
 // ---------- TAB 2: 2-WAY LOOPS ----------
@@ -4712,10 +4752,8 @@ function renderLoops() {
 window.toggleLoopPath = function(rowId, keyA, keyB) {
   const row = document.getElementById(rowId);
   if (!row) return;
-  if (!row.classList.contains('hidden')) { row.classList.add('hidden'); return; }
   const bA = state.bases.get(keyA), bB = state.bases.get(keyB);
-  row.firstElementChild.innerHTML = `<div><strong>Outbound:</strong> ${renderPathHtml(bA, bB)}</div><div style="margin-top:4px;"><strong>Return:</strong> ${renderPathHtml(bB, bA)}</div>`;
-  row.classList.remove('hidden');
+  animatePathRow(row, `<div><strong>Outbound:</strong> ${renderPathHtml(bA, bB)}</div><div style="margin-top:4px;"><strong>Return:</strong> ${renderPathHtml(bB, bA)}</div>`);
 };
 
 // ---------- TAB 3: CIRCULAR LOOP FINDER ----------

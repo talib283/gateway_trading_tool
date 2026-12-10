@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gateway Shipping // POB Engineering &amp; Supply</title>
+<style>
+  :root {
+    --bg: #07090d; --panel: #0f131a; --panel2: #141a24; --border: #212a3b;
+    --text: #cbd5e1; --muted: #64748b; --gold: #c5b358; --gold-bright: #fef08a;
+    --crimson: #991b2b; --crimson-bright: #c81e33;
+    --green: #10b981; --green-bright: #34d399; --amber: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; font-size: 13px; line-height: 1.45; }
+
+  header { background: var(--panel); border-bottom: 2px solid var(--crimson); padding: 10px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
+  .brand { display: flex; flex-direction: column; min-width: 0; }
+  .brand h1 { margin: 0; font-size: 16px; letter-spacing: 2px; color: #f8fafc; text-transform: uppercase; font-weight: 700; line-height: 1.2; }
+  .brand span { font-size: 11px; color: var(--gold); letter-spacing: 0.5px; }
+  .hdr-meta { font-size: 11px; color: var(--muted); margin-top: 2px; font-family: Consolas, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 560px; }
+  .hdr-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-left: auto; }
+  .top-nav { display: inline-flex; align-items: center; gap: 3px; background: var(--bg); border: 1px solid var(--border); padding: 3px; border-radius: 6px; }
+  .top-nav a { color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 4px; transition: all 0.15s; white-space: nowrap; }
+  .top-nav a:hover { color: #fff; background: var(--panel2); }
+  .top-nav a.active { background: var(--crimson); color: #fff; border: 1px solid var(--crimson-bright); box-shadow: 0 0 10px rgba(153,27,43,0.4); }
+  .hdr-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+  .container { max-width: 1600px; margin: 0 auto; padding: 14px 20px; }
+  .btn { background: var(--crimson); color: #fff; border: 1px solid var(--crimson-bright); padding: 6px 13px; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 12px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s; box-shadow: 0 2px 6px rgba(0,0,0,0.3); }
+  .btn:hover { background: var(--crimson-bright); box-shadow: 0 0 12px rgba(200,30,51,0.5); }
+  .btn-secondary { background: var(--panel2); border: 1px solid var(--border); color: var(--text); }
+  .btn-secondary:hover { border-color: var(--gold); color: #fff; background: #1e2634; }
+  .btn-sm { padding: 3px 9px; font-size: 11px; }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+  .dropzone { border: 2px dashed var(--border); background: var(--panel); border-radius: 8px; padding: 12px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; box-shadow: inset 0 2px 8px rgba(0,0,0,0.3); }
+
+  .ctx-bar { background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--gold); border-radius: 8px; padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.35); }
+  .ctx-bar .field { flex: 1; min-width: 155px; }
+  .drawer { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; box-shadow: 0 6px 20px rgba(0,0,0,0.4); }
+
+  .field label { display: block; font-size: 10px; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; font-weight: 700; letter-spacing: 0.5px; }
+  .field input, .field select { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 6px 9px; border-radius: 5px; font-size: 12.5px; transition: border-color 0.15s; }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 6px rgba(197,179,88,0.25); }
+  .check-field { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px; color: var(--text); user-select: none; }
+  .check-field input { width: auto; margin: 0; accent-color: var(--crimson); cursor: pointer; }
+
+  .tabs { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px; }
+  .tab-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tab { background: var(--panel); border: 1px solid var(--border); color: var(--muted); padding: 7px 15px; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 12.5px; transition: all 0.15s; }
+  .tab:hover { color: #fff; border-color: #3b4861; background: #161e2b; }
+  .tab.active { background: var(--panel2); border-color: var(--gold); color: var(--gold-bright); box-shadow: 0 0 12px rgba(197,179,88,0.15); }
+
+  .workspace { display: grid; grid-template-columns: 345px 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 1040px) { .workspace { grid-template-columns: 1fr; } }
+
+  .sidebar { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 11px; display: flex; flex-direction: column; gap: 8px; position: sticky; top: 10px; max-height: calc(100vh - 24px); box-shadow: 0 4px 16px rgba(0,0,0,0.35); }
+  .sidebar-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .recipe-list { overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 5px; padding-right: 2px; min-height: 260px; }
+  .rcard { background: var(--panel2); border: 1px solid var(--border); border-radius: 5px; padding: 8px 10px; cursor: pointer; transition: border-color 0.12s, background 0.12s; }
+  .rcard:hover { border-color: var(--gold); background: #1a2230; }
+  .rcard.active { border-color: var(--gold-bright); background: #1f2838; border-left: 3px solid var(--gold-bright); box-shadow: 0 0 10px rgba(197,179,88,0.12); }
+  .rcard.locked { opacity: 0.5; }
+
+  .workbench { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.32); }
+  .wb-header { border-top: 2px solid var(--gold); }
+  .wb-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+  .kpi { background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; padding: 8px 11px; }
+  .kpi span.lbl { display: block; font-size: 10px; text-transform: uppercase; color: var(--gold); font-weight: 700; letter-spacing: 0.4px; }
+  .kpi strong { font-family: Consolas, monospace; font-size: 14px; color: #f8fafc; }
+
+  .sec-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .sec-title strong { color: var(--gold); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.6px; }
+
+  .table-wrap { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
+  table { width: 100%; border-collapse: collapse; text-align: left; }
+  th { background: var(--panel2); color: var(--gold); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.6px; padding: 9px 11px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td { padding: 8px 11px; border-bottom: 1px solid #161e2b; vertical-align: middle; }
+  tr:hover td { background: #141b26; }
+  .num { font-family: Consolas, monospace; text-align: right; white-space: nowrap; }
+  .profit { color: var(--green-bright); font-weight: 700; }
+  .loss { color: #fca5a5; font-weight: 700; }
+  .sub { display: block; font-size: 11px; color: var(--muted); }
+
+  .tag { display: inline-block; padding: 2px 6px; font-size: 10px; border-radius: 4px; background: #1e2634; color: var(--text); margin-right: 3px; font-weight: 600; letter-spacing: 0.3px; }
+  .tag-vol { background: #142842; color: #7dd3fc; border: 1px solid #1e3a60; }
+  .tag-grid { background: #112233; color: #93c5fd; border: 1px solid #1e3a60; font-family: Consolas, monospace; }
+  .tag-illegal { background: #451a24; color: #fca5a5; border: 1px solid #7f1d2d; }
+  .tag-tech { background: #1e1b4b; color: #a5b4fc; border: 1px solid #312e81; }
+  .tag-rep { background: #422006; color: #fcd34d; border: 1px solid #78350f; }
+  .tag-gate { background: #064e3b; color: #6ee7b7; border: 1px solid #065f46; }
+  .tag-hole { background: #451a03; color: #fde047; border: 1px solid #78350f; }
+  .tag-unstable { background: #451a24; color: #fca5a5; border: 1px solid #7f1d2d; }
+  .tag-star { background: #422006; color: #fef08a; border: 1px solid var(--gold); }
+
+  .trip-card { background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; padding: 10px 13px; margin-bottom: 8px; }
+  .trip-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .trip-legs { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 11.5px; }
+  .hop-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 4px; background: var(--bg); border: 1px solid var(--border); margin: 2px 3px 2px 0; font-size: 11px; }
+
+  .core-pills { display: inline-flex; gap: 4px; }
+  .core-pill { background: var(--bg); border: 1px solid var(--border); color: var(--muted); padding: 5px 11px; border-radius: 5px; cursor: pointer; font-weight: 700; font-size: 12px; transition: all 0.15s; }
+  .core-pill:hover { border-color: var(--gold); color: #fff; }
+  .core-pill.active { background: var(--crimson); border-color: var(--crimson-bright); color: #fff; box-shadow: 0 0 8px rgba(153,27,43,0.45); }
+
+  .filters { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px 14px; margin-bottom: 12px; align-items: end; box-shadow: 0 4px 16px rgba(0,0,0,0.35); }
+  .hidden { display: none !important; }
+  .empty-state { text-align: center; padding: 30px 18px; color: var(--muted); }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(5, 7, 10, 0.82); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
+  .modal-card { background: var(--panel); border: 1px solid var(--gold); border-radius: 8px; max-width: 720px; width: 100%; padding: 18px; box-shadow: 0 16px 48px rgba(0,0,0,0.75); }
+  .modal-pre { background: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 10px 12px; font-family: Consolas, monospace; font-size: 11.5px; color: var(--text); white-space: pre-wrap; max-height: 260px; overflow-y: auto; margin: 6px 0 10px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>GSC - POB Engineering &amp; Supply</h1>
+    <span>Base Modules, Crafting BOM, NPC Sourcing &amp; Procurement Router</span>
+    <div id="summaryText" class="hdr-meta">Checking data...</div>
+  </div>
+  <div class="hdr-right">
+    <nav class="top-nav">
+      <a href="index.html">Trade Terminal</a>
+      <a href="pob.html" class="active">POB</a>
+      <a href="dossiers.html">Dossiers</a>
+    </nav>
+    <div class="hdr-tools">
+      <button class="btn btn-secondary btn-sm" id="btnShowLoader" style="display:none;" onclick="document.getElementById('dropzone').classList.toggle('hidden')">Data Source</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="dropzone" id="dropzone">
+    <div>
+      <strong style="color:#edf1f7;">Load Discovery Bundle (<code>discovery_data.json</code>)</strong>
+      <span style="color:var(--muted); font-size:11.5px; margin-left:8px;">Shared via browser cache with <code>index.html</code>.</span>
+    </div>
+    <div>
+      <input type="file" id="fileInput" accept=".json" style="display:none;">
+      <button class="btn btn-sm" onclick="document.getElementById('fileInput').click()">Select discovery_data.json</button>
+    </div>
+  </div>
+
+  <!-- SLIM CONTEXT BAR -->
+  <div class="ctx-bar">
+    <div class="field" style="flex:1.5; min-width:210px;">
+      <label>Target POB / System Location</label>
+      <select id="p-target"></select>
+    </div>
+    <div class="field" style="flex:1.4; min-width:200px;">
+      <label>Base Affiliation (Discounts &amp; Access)</label>
+      <select id="p-affiliation"><option value="__ALL__">-- Neutral / No Bonus --</option></select>
+    </div>
+    <div class="field" style="flex:1.1; min-width:175px;">
+      <label>Ship Jump Mode</label>
+      <select id="g-jump-mode">
+        <option value="transport">Transport / Train (Gates Only)</option>
+        <option value="freighter" selected>Freighter (Gates + Holes)</option>
+        <option value="all">All Connections</option>
+      </select>
+    </div>
+    <div class="field" style="max-width:110px; min-width:95px;">
+      <label>Hold (m³)</label>
+      <input type="number" id="g-cargo" value="4000" min="1">
+    </div>
+    <div class="field" style="max-width:105px; min-width:90px;">
+      <label>Cruise (m/s)</label>
+      <input type="number" id="g-cruise-speed" value="350" min="100" max="2000" step="10">
+    </div>
+    <button class="btn btn-secondary btn-sm" style="height:30px;" onclick="document.getElementById('rep-opts-drawer').classList.toggle('hidden')">⚙ Rep &amp; Flight</button>
+  </div>
+
+  <!-- COLLAPSIBLE REP & FLIGHT OPTIONS -->
+  <div id="rep-opts-drawer" class="drawer hidden">
+    <div class="field" style="min-width:210px;">
+      <label>My Rep Sheet (Synced)</label>
+      <select id="g-rep-profile"></select>
+    </div>
+    <div class="field" style="min-width:140px;">
+      <label>Min Docking Rep</label>
+      <select id="g-min-dock-rep">
+        <option value="-0.54" selected>Dockable (&gt; -0.55)</option>
+        <option value="-0.59">Non-Hostile (&ge; -0.59)</option>
+        <option value="0.00">Neutral+ (&ge; 0.00)</option>
+        <option value="0.60">Friendly (&ge; +0.60)</option>
+      </select>
+    </div>
+    <label class="check-field" style="color:var(--amber);"><input type="checkbox" id="g-avoid-hostile-gates"> Avoid Hostile Gates</label>
+    <label class="check-field" style="color:var(--amber);"><input type="checkbox" id="g-hide-nonmbase" checked> Verified Bases Only</label>
+    <label class="check-field" style="color:var(--green-bright);"><input type="checkbox" id="g-fast-dock"> Fast Dock</label>
+  </div>
+
+  <div class="tabs">
+    <div class="tab-group">
+      <button class="tab active" data-tab="crafter">1. Crafting &amp; Supply Planner</button>
+      <button class="tab" data-tab="builder">2. Base Planner &amp; Trade Sync</button>
+      <button class="tab" data-tab="profit">3. Production Profit</button>
+      <button class="tab" data-tab="reference">4. Modules &amp; Rules</button>
+    </div>
+    <span id="p-target-info" style="color:var(--muted); font-size:11.5px;"></span>
+  </div>
+
+  <!-- TAB 1: WORKSPACE -->
+  <div id="tab-crafter" class="tab-panel">
+    <div class="workspace">
+
+      <!-- LEFT SIDEBAR: SELF-CONTAINED BROWSER -->
+      <aside class="sidebar">
+        <div class="field">
+          <input type="text" id="c-search" placeholder="Search recipe, module, ship, or material...">
+        </div>
+        <div class="sidebar-filters">
+          <div class="field">
+            <select id="c-kind">
+              <option value="ALL">All Kinds</option>
+              <option value="recipe">Crafting Recipes</option>
+              <option value="module">Base Modules</option>
+            </select>
+          </div>
+          <div class="field">
+            <select id="c-access">
+              <option value="ALL">All Access</option>
+              <option value="usable">Usable Only</option>
+              <option value="bonus">With Bonus</option>
+              <option value="unrestricted">Unrestricted</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <select id="c-cat"><option value="ALL">All Categories</option></select>
+        </div>
+        <div style="display:flex; justify-content:space-between; color:var(--muted); font-size:11px; padding:0 2px;">
+          <span id="c-list-count">0 entries</span>
+          <span>Click to plan</span>
+        </div>
+        <div id="c-list" class="recipe-list"></div>
+      </aside>
+
+      <!-- RIGHT WORKBENCH -->
+      <section id="c-workbench" class="workbench">
+        <div class="panel empty-state">Select a Module or Recipe on the left to calculate its Bill of Materials, NPC sellers, and hauling plan.</div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- TAB 2: BASE PLANNER & SYNC -->
+  <div id="tab-builder" class="tab-panel hidden">
+    <div class="panel">
+      <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:end; justify-content:space-between;">
+        <div>
+          <label style="display:block; font-size:10px; text-transform:uppercase; color:var(--gold); margin-bottom:4px; font-weight:700;">Target Core Level</label>
+          <div class="core-pills" id="bp-core-pills">
+            <button class="core-pill" data-core="1">1</button>
+            <button class="core-pill" data-core="2">2</button>
+            <button class="core-pill" data-core="3">3</button>
+            <button class="core-pill" data-core="4">4</button>
+            <button class="core-pill active" data-core="5">5</button>
+          </div>
+        </div>
+        <div class="field" style="min-width:210px; flex:1; max-width:260px;">
+          <label>Starting State (for Build BOM)</label>
+          <select id="bp-start-core">
+            <option value="0" selected>New Deployment (Core 0 → Target)</option>
+            <option value="1">Already Core 1</option>
+            <option value="2">Already Core 2</option>
+            <option value="3">Already Core 3</option>
+            <option value="4">Already Core 4</option>
+            <option value="5">Already Core 5 (Modules Only)</option>
+          </select>
+        </div>
+        <div class="field" style="min-width:250px; flex:2;">
+          <label>Add Module to Station</label>
+          <select id="bp-add-mod"></select>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn" onclick="addModuleToDesign()">+ Add Module</button>
+          <button class="btn btn-secondary" onclick="clearModuleDesign()">Clear</button>
+        </div>
+      </div>
+      <div id="bp-summary"></div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(430px, 1fr)); gap:14px;">
+      <div class="panel">
+        <div class="sec-title">
+          <strong>Installed Modules</strong>
+          <button class="btn btn-sm" onclick="sourceFullBaseConstruction()">Source Build BOM →</button>
+        </div>
+        <div id="bp-mod-list"></div>
+      </div>
+
+      <div class="panel">
+        <div class="sec-title">
+          <strong>Active Production → Sync to Trade Terminal</strong>
+          <button class="btn btn-sm" id="bp-sync-btn" onclick="syncDesignToPobMarket()">Sync to Selected POB</button>
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <input type="text" id="bp-recipe-filter" placeholder="Filter unlocked recipes..." oninput="renderBuilderTab()">
+        </div>
+        <div id="bp-active-recipes" style="max-height:360px; overflow-y:auto; display:flex; flex-direction:column; gap:5px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: PRODUCTION PROFIT ANALYZER -->
+  <div id="tab-profit" class="tab-panel hidden">
+    <div class="filters">
+      <div class="field">
+        <label>Craft Type</label>
+        <select id="pr-cat"><option value="ALL">All Production Loops</option></select>
+      </div>
+      <div class="field">
+        <label>Sourcing Basis</label>
+        <select id="pr-basis">
+          <option value="cheapest" selected>Cheapest NPC Sellers</option>
+          <option value="nearest">Nearest NPC Sellers</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Sort By</label>
+        <select id="pr-sort">
+          <option value="net">Net Profit / Cycle</option>
+          <option value="margin">ROI %</option>
+          <option value="rate">Est. Net / Hour</option>
+        </select>
+      </div>
+      <label class="check-field"><input type="checkbox" id="pr-allow-mined"> Include Mined/Non-NPC Inputs (0 cr)</label>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Recipe</th>
+            <th>Inputs Cost</th>
+            <th>Outputs + Byproducts (Best NPC)</th>
+            <th class="num">Net / Cycle</th>
+            <th class="num">ROI</th>
+            <th class="num">Cycle / Rate</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="pr-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 4: REFERENCE -->
+  <div id="tab-reference" class="tab-panel hidden">
+    <div id="ref-content"></div>
+  </div>
+
+</div>
+
+<div id="discord-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeDiscordModal()">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong style="color:var(--gold-bright); font-size:14px;">COPY POB SUPPLY PLAN TO DISCORD</strong>
+      <button class="btn btn-secondary btn-sm" onclick="closeDiscordModal()">Close (Esc)</button>
+    </div>
+    <pre id="dm-prev" class="modal-pre"></pre>
+    <button class="btn" onclick="copyModalText()">Copy to Clipboard</button>
+  </div>
+</div>
+
+<script>
+const DB_NAME = 'GatewayTradeDB_v2';
+const DB_VER = 1;
+const PREFS_KEY = 'GatewayPrefs_v1';
+const CUSTOM_REPS_KEY = 'GatewayCustomReps_v1';
+const JMP_RULES_KEY = 'GatewayJumpRules_v1';
+const POBS_KEY = 'GatewayPOBs_v1';
+const POB_DESIGNS_KEY = 'GatewayPobDesigns_v1';
+const USE_CUSTOM_BUNDLE_KEY = 'GatewayUseCustomBundle_v1';
+
+const state = {
+  raw: null, pob: null, pobs: [], designs: {},
+  cruiseKmS: 0.35, intraCache: new Map(), sysPathCache: new Map(),
+  sysList: [], sysIdx: new Map(), bases: new Map(), baseList: [],
+  goods: new Map(), factions: new Map(), factionReps: new Map(), idProfiles: new Map(),
+  activeReps: null, marketsByGood: new Map(), jumpRules: new Map(), apsp: null,
+  allCatalog: [], modulesByNick: new Map(), modulesByCraft: new Map(),
+  recipesByNick: new Map(), recipesByOutput: new Map(),
+  selectedItem: null, wbQty: 1, wbExpandSub: false, wbSortMode: 'balanced',
+  wbAltChoice: {}, wbDynChoice: {}, wbSellerOverride: {}, wbEditingSeller: null,
+  wbExpandedTrips: new Set(), wbExpandAllPaths: false, wbCustomBom: null
+};
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const arr = x => Array.isArray(x) ? x : (x ? [x] : []);
+const fmtTime = sec => { const m = Math.floor(sec / 60), s = Math.round(sec % 60); return m > 0 ? `${m}m ${s}s` : `${s}s`; };
+const gridTag = g => g ? `<span class="tag tag-grid">${esc(g)}</span>` : '';
+
+function openDB() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(DB_NAME, DB_VER);
+    r.onupgradeneeded = e => { if (!e.target.result.objectStoreNames.contains('data')) e.target.result.createObjectStore('data'); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function saveBundle(jsonStr) {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction('data', 'readwrite');
+    tx.objectStore('data').put(jsonStr, 'bundle');
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+async function getSavedBundleStr() {
+  try {
+    const db = await openDB();
+    return await new Promise(res => {
+      const r = db.transaction('data', 'readonly').objectStore('data').get('bundle');
+      r.onsuccess = () => res(r.result || null);
+      r.onerror = () => res(null);
+    });
+  } catch (e) { return null; }
+}
+
+function loadSharedPrefs() {
+  try {
+    const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+    if (p.jumpMode) document.getElementById('g-jump-mode').value = p.jumpMode;
+    if (p.cargo) document.getElementById('g-cargo').value = p.cargo;
+    if (p.cruiseSpeed) document.getElementById('g-cruise-speed').value = p.cruiseSpeed;
+    if (p.minDockRep) document.getElementById('g-min-dock-rep').value = p.minDockRep;
+    if (p.avoidHostileGates !== undefined) document.getElementById('g-avoid-hostile-gates').checked = !!p.avoidHostileGates;
+    if (p.hideNonMbase !== undefined) document.getElementById('g-hide-nonmbase').checked = !!p.hideNonMbase;
+    if (p.fastDock !== undefined) document.getElementById('g-fast-dock').checked = !!p.fastDock;
+    if (p.repProfile) {
+      const sel = document.getElementById('g-rep-profile');
+      if ([...sel.options].some(o => o.value === p.repProfile)) sel.value = p.repProfile;
+    }
+  } catch (e) {}
+  state.cruiseKmS = Math.max(50, Number(document.getElementById('g-cruise-speed').value) || 350) / 1000;
+}
+
+function saveSharedPrefs() {
+  try {
+    const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+    p.jumpMode = document.getElementById('g-jump-mode').value;
+    p.cargo = document.getElementById('g-cargo').value;
+    p.cruiseSpeed = document.getElementById('g-cruise-speed').value;
+    p.repProfile = document.getElementById('g-rep-profile').value;
+    p.minDockRep = document.getElementById('g-min-dock-rep').value;
+    p.avoidHostileGates = document.getElementById('g-avoid-hostile-gates').checked;
+    p.hideNonMbase = document.getElementById('g-hide-nonmbase').checked;
+    p.fastDock = document.getElementById('g-fast-dock').checked;
+    localStorage.setItem(PREFS_KEY, JSON.stringify(p));
+  } catch (e) {}
+}
+
+function loadPOBs() {
+  try { state.pobs = JSON.parse(localStorage.getItem(POBS_KEY) || '[]') || []; } catch (e) { state.pobs = []; }
+  try { state.designs = JSON.parse(localStorage.getItem(POB_DESIGNS_KEY) || '{}') || {}; } catch (e) { state.designs = {}; }
+}
+function savePOBs() { try { localStorage.setItem(POBS_KEY, JSON.stringify(state.pobs)); } catch (e) {} }
+function saveDesigns() { try { localStorage.setItem(POB_DESIGNS_KEY, JSON.stringify(state.designs)); } catch (e) {} }
+
+function loadJumpRules() {
+  state.jumpRules = new Map();
+  try {
+    const raw = JSON.parse(localStorage.getItem(JMP_RULES_KEY) || '{}');
+    for (const [k, v] of Object.entries(raw)) state.jumpRules.set(k, v);
+  } catch (e) {}
+}
+
+function applyRepPreset() {
+  const val = document.getElementById('g-rep-profile').value;
+  try {
+    const saved = JSON.parse(localStorage.getItem(CUSTOM_REPS_KEY) || 'null');
+    if (val !== '__ALL__' && saved && saved.profile === val && saved.reps) {
+      state.activeReps = new Map(Object.entries(saved.reps));
+      return;
+    }
+  } catch (e) {}
+  if (val === '__ALL__') state.activeReps = null;
+  else if (val === '__NEUTRAL__') { const m = new Map(); for (const k of state.factions.keys()) m.set(k, 0); state.activeReps = m; }
+  else { const src = state.idProfiles.get(val)?.reps || state.factionReps.get(val); state.activeReps = src ? new Map(src) : new Map(); }
+}
+
+function getFactionRep(facKey) {
+  if (!state.activeReps || !facKey) return 0;
+  return state.activeReps.has(facKey.toLowerCase()) ? state.activeReps.get(facKey.toLowerCase()) : 0;
+}
+
+function isBaseDockable(base) {
+  if (!base) return false;
+  if (document.getElementById('g-hide-nonmbase').checked && (!base.inMbases || base.invis)) return false;
+  const mode = document.getElementById('g-jump-mode').value;
+  if (mode === 'transport' && (base.sysName.toLowerCase().includes('atmosphere') || base.name.toLowerCase().includes('landing site'))) return false;
+  if (base.alwaysDock) return true;
+  if (!state.activeReps) return true;
+  return getFactionRep(base.faction) >= parseFloat(document.getElementById('g-min-dock-rep').value);
+}
+
+// ---------- JUMP GRAPH & FLIGHT ENGINE ----------
+const getJumpSec = () => document.getElementById('g-fast-dock').checked ? 12 : 20;
+const getDockSec = () => document.getElementById('g-fast-dock').checked ? 8 : 25;
+
+function getEffectiveJumpType(sysUKey, j) {
+  if (!j) return 'gate';
+  const rule = state.jumpRules.get(sysUKey + '>' + j.to);
+  return rule === 'unstable' ? 'unstable' : (j.type || 'gate');
+}
+
+function isJumpAllowed(sysU, j, mode, avoidHG) {
+  const rule = state.jumpRules.get(sysU.key + '>' + j.to);
+  if (rule === 'block') return false;
+  const effType = rule === 'unstable' ? 'unstable' : (j.type || 'gate');
+  if (mode === 'transport' && effType !== 'gate') return false;
+  if (mode === 'freighter' && effType === 'unstable') return false;
+  if (avoidHG && effType === 'gate' && j.rep && getFactionRep(j.rep) <= -0.60) return false;
+  return true;
+}
+
+function getMatchingArrivalEdge(destSys, fromSysKey, usedJump) {
+  if (!destSys) return null;
+  const wantType = usedJump ? usedJump.type : null;
+  if (wantType) for (const j of destSys.jumps) if (j.to === fromSysKey && j.type === wantType) return j;
+  for (const j of destSys.jumps) if (j.to === fromSysKey) return j;
+  return null;
+}
+
+function flightSecBetween(sysObj, p1, off1, p2, off2) {
+  const cruiseKmS = state.cruiseKmS || 0.35;
+  if (!p1 || !p2) {
+    if (sysObj && !sysObj.hasLanes) return Math.round((sysObj.avgHopKm || 80) / cruiseKmS + 8);
+    return 90;
+  }
+  const cKey = (sysObj ? sysObj.key : '') + '|' + p1.join(',') + '|' + p2.join(',');
+  if (state.intraCache.has(cKey)) return state.intraCache.get(cKey);
+  const dist3 = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]);
+  const directCruise = dist3(p1, p2) / cruiseKmS + 8;
+  const lanes = sysObj && Array.isArray(sysObj.lanes) ? sysObj.lanes : [];
+  if (!sysObj || !sysObj.hasLanes || !lanes.length) {
+    const res = Math.round(directCruise);
+    state.intraCache.set(cKey, res);
+    return res;
+  }
+  const nodes = [{ pos: p1, lane: -1, ring: -1 }, { pos: p2, lane: -1, ring: -1 }];
+  const laneNodeIdx = [];
+  for (let li = 0; li < lanes.length; li++) {
+    const L = lanes[li];
+    if (!Array.isArray(L) || L.length < 2) continue;
+    let b1 = 0, d1 = 1e9, b2 = 0, d2 = 1e9;
+    for (let k = 0; k < L.length; k++) {
+      const x1 = dist3(p1, L[k]), x2 = dist3(p2, L[k]);
+      if (x1 < d1) { d1 = x1; b1 = k; }
+      if (x2 < d2) { d2 = x2; b2 = k; }
+    }
+    const ringIndices = [...new Set([0, b1, b2, L.length - 1])].sort((a, b) => a - b);
+    const idxs = [];
+    for (const rIdx of ringIndices) { idxs.push(nodes.length); nodes.push({ pos: L[rIdx], lane: li, ring: rIdx }); }
+    laneNodeIdx.push({ li, L, idxs });
+  }
+  const m = nodes.length, adj = Array.from({ length: m }, () => []);
+  for (const ln of laneNodeIdx) {
+    for (let j = 0; j < ln.idxs.length - 1; j++) {
+      const u = ln.idxs[j], v = ln.idxs[j + 1];
+      let laneKm = 0;
+      for (let r = nodes[u].ring; r < nodes[v].ring; r++) laneKm += dist3(ln.L[r], ln.L[r + 1]);
+      const tLane = laneKm / 2.25;
+      adj[u].push({ to: v, w: tLane }); adj[v].push({ to: u, w: tLane });
+    }
+  }
+  for (let u = 0; u < m; u++) {
+    for (let v = u + 1; v < m; v++) {
+      if (nodes[u].lane !== -1 && nodes[u].lane === nodes[v].lane) continue;
+      const dKm = dist3(nodes[u].pos, nodes[v].pos);
+      const cSec = dKm < 4.5 ? (dKm / 0.20) : (dKm / cruiseKmS + 8);
+      adj[u].push({ to: v, w: cSec + (nodes[v].lane !== -1 ? 10 : 0) + (nodes[u].lane !== -1 ? 4 : 0) });
+      adj[v].push({ to: u, w: cSec + (nodes[u].lane !== -1 ? 10 : 0) + (nodes[v].lane !== -1 ? 4 : 0) });
+    }
+  }
+  const dist = new Float64Array(m).fill(1e9), vis = new Uint8Array(m);
+  dist[0] = 0;
+  for (let it = 0; it < m; it++) {
+    let u = -1, best = 1e9;
+    for (let i = 0; i < m; i++) if (!vis[i] && dist[i] < best) { best = dist[i]; u = i; }
+    if (u === -1 || u === 1) break;
+    vis[u] = 1;
+    for (const e of adj[u]) if (dist[u] + e.w < dist[e.to]) dist[e.to] = dist[u] + e.w;
+  }
+  const res = Math.round(Math.min(directCruise, dist[1]));
+  state.intraCache.set(cKey, res);
+  return res;
+}
+
+function rebuildGraph() {
+  if (!state.sysList.length) return;
+  const mode = document.getElementById('g-jump-mode').value;
+  const avoidHG = document.getElementById('g-avoid-hostile-gates').checked && !!state.activeReps;
+  const cruiseKmS = state.cruiseKmS || 0.35;
+  const jumpSec = getJumpSec();
+  const n = state.sysList.length;
+
+  let blockedSys = new Set();
+  try {
+    const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+    if (p.blockRegions) blockedSys = new Set(p.blockRegions.toLowerCase().split(',').map(x => x.trim()).filter(Boolean));
+  } catch (e) {}
+  const isBlockedSys = s => blockedSys.has(s.region.toLowerCase()) || blockedSys.has(s.name.toLowerCase()) || blockedSys.has(s.key);
+
+  const edges = [], outEdges = Array.from({ length: n }, () => []);
+  for (let u = 0; u < n; u++) {
+    const sysU = state.sysList[u];
+    if (isBlockedSys(sysU)) continue;
+    const seenEdge = new Set();
+    for (const j of sysU.jumps) {
+      if (!isJumpAllowed(sysU, j, mode, avoidHG)) continue;
+      const v = state.sysIdx.get(j.to);
+      if (v === undefined) continue;
+      const sysV = state.sysList[v];
+      if (isBlockedSys(sysV)) continue;
+      const effType = getEffectiveJumpType(sysU.key, j);
+      const prio = effType === 'gate' ? 0 : (effType === 'hole' ? 1 : 2);
+      const ek = v + '|' + effType;
+      if (seenEdge.has(ek)) continue;
+      seenEdge.add(ek);
+      const eid = edges.length;
+      edges.push({ id: eid, u, v, jump: j, effType, prio, arrEdge: getMatchingArrivalEdge(sysV, sysU.key, j) });
+      outEdges[u].push(eid);
+    }
+  }
+
+  const E = edges.length, transCache = new Map();
+  const getEdgeToEdgeSec = (e1, e2) => {
+    const k = e1.id * E + e2.id;
+    let res = transCache.get(k);
+    if (res !== undefined) return res;
+    const sysU = state.sysList[e1.v];
+    res = (e1.arrEdge && e2.jump)
+      ? flightSecBetween(sysU, e1.arrEdge.pos, e1.arrEdge.offLaneKm, e2.jump.pos, e2.jump.offLaneKm)
+      : (sysU.hasLanes ? 55 : Math.round((sysU.avgHopKm || 80) / cruiseKmS + 8));
+    transCache.set(k, res);
+    return res;
+  };
+
+  const jumps = new Int16Array(n * n).fill(-1), holes = new Uint8Array(n * n), unstable = new Uint8Array(n * n);
+  const bestEndEdge = new Int16Array(n * n).fill(-1), parentEdge = new Int32Array(n * Math.max(1, E)).fill(-1);
+  const distE = new Float64Array(E), visE = new Uint8Array(E), eJumps = new Int16Array(E), eHoles = new Uint8Array(E), eUnstable = new Uint8Array(E);
+  const bestSysScore = new Float64Array(n);
+
+  for (let src = 0; src < n; src++) {
+    const sysSrc = state.sysList[src];
+    if (isBlockedSys(sysSrc)) continue;
+    distE.fill(1e12); visE.fill(0); bestSysScore.fill(1e12);
+    const row = src * n, pOff = src * Math.max(1, E);
+    jumps[row + src] = 0; bestSysScore[src] = 0;
+
+    const heap = [];
+    const hPush = (sc, eid) => {
+      heap.push([sc, eid]); let i = heap.length - 1;
+      while (i > 0) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; const tmp = heap[p]; heap[p] = heap[i]; heap[i] = tmp; i = p; }
+    };
+    const hPop = () => {
+      const top = heap[0], last = heap.pop();
+      if (heap.length > 0) {
+        heap[0] = last; let i = 0;
+        while (true) {
+          let l = i * 2 + 1, r = l + 1, sm = i;
+          if (l < heap.length && heap[l][0] < heap[sm][0]) sm = l;
+          if (r < heap.length && heap[r][0] < heap[sm][0]) sm = r;
+          if (sm === i) break; const tmp = heap[i]; heap[i] = heap[sm]; heap[sm] = tmp; i = sm;
+        }
+      }
+      return top;
+    };
+
+    for (const eid of outEdges[src]) {
+      const e = edges[eid];
+      const exitSec = jumpSec + (sysSrc.hasLanes ? 45 + (e.jump.offLaneKm < 900 ? e.jump.offLaneKm / cruiseKmS : 45) : Math.round((sysSrc.avgHopKm || 80) / cruiseKmS + 6));
+      const sc = 3 + (e.prio === 0 ? 0 : (e.prio === 1 ? 8 : 25)) + exitSec;
+      distE[eid] = sc; parentEdge[pOff + eid] = -1; eJumps[eid] = 1; eHoles[eid] = e.prio === 1 ? 1 : 0; eUnstable[eid] = e.prio === 2 ? 1 : 0;
+      hPush(sc, eid);
+    }
+
+    while (heap.length > 0) {
+      const [curSc, eid1] = hPop();
+      if (visE[eid1]) continue;
+      visE[eid1] = 1;
+      const e1 = edges[eid1], v1 = e1.v, sysV1 = state.sysList[v1];
+      const arrEst = sysV1.hasLanes ? (e1.arrEdge && e1.arrEdge.offLaneKm < 900 ? e1.arrEdge.offLaneKm / cruiseKmS : 25) : Math.round((sysV1.avgHopKm || 80) / cruiseKmS + 6);
+      const endScore = curSc + arrEst;
+      if (endScore < bestSysScore[v1]) {
+        bestSysScore[v1] = endScore; bestEndEdge[row + v1] = eid1;
+        jumps[row + v1] = eJumps[eid1]; holes[row + v1] = eHoles[eid1]; unstable[row + v1] = eUnstable[eid1];
+      }
+      for (const eid2 of outEdges[v1]) {
+        if (visE[eid2]) continue;
+        const e2 = edges[eid2];
+        if (e2.v === e1.u || e2.v === src) continue;
+        const nextSc = curSc + 3 + (e2.prio === 0 ? 0 : (e2.prio === 1 ? 8 : 25)) + jumpSec + getEdgeToEdgeSec(e1, e2);
+        if (nextSc < distE[eid2]) {
+          distE[eid2] = nextSc; parentEdge[pOff + eid2] = eid1;
+          eJumps[eid2] = eJumps[eid1] + 1; eHoles[eid2] = eHoles[eid1] + (e2.prio === 1 ? 1 : 0); eUnstable[eid2] = eUnstable[eid1] + (e2.prio === 2 ? 1 : 0);
+          hPush(nextSc, eid2);
+        }
+      }
+    }
+  }
+  state.apsp = { n, E, edges, jumps, holes, unstable, bestEndEdge, parentEdge };
+  state.sysPathCache = new Map();
+}
+
+function getJumpPath(sysIdxA, sysIdxB) {
+  if (!state.apsp || sysIdxA < 0 || sysIdxB < 0) return [];
+  const { n, E, edges, bestEndEdge, parentEdge } = state.apsp;
+  let eid = bestEndEdge[sysIdxA * n + sysIdxB];
+  if (eid < 0) return [];
+  const pOff = sysIdxA * Math.max(1, E), path = [];
+  let guard = 0;
+  while (eid >= 0 && guard++ < 60) {
+    const e = edges[eid];
+    path.push({ from: state.sysList[e.u], to: state.sysList[e.v], jump: e.jump, arrEdge: e.arrEdge });
+    eid = parentEdge[pOff + eid];
+  }
+  return path.reverse();
+}
+
+function getSysPairSummary(sysIdxA, sysIdxB) {
+  const n = state.apsp.n, key = sysIdxA * n + sysIdxB;
+  if (state.sysPathCache.has(key)) return state.sysPathCache.get(key);
+  const cruiseKmS = state.cruiseKmS || 0.35, hops = getJumpPath(sysIdxA, sysIdxB);
+  let midSec = 0;
+  for (let i = 1; i < hops.length; i++) {
+    const h = hops[i], prevSys = hops[i - 1].from;
+    const arrInFrom = hops[i - 1].arrEdge || getMatchingArrivalEdge(h.from, prevSys.key, hops[i - 1].jump);
+    midSec += getJumpSec() + ((arrInFrom && h.jump)
+      ? flightSecBetween(h.from, arrInFrom.pos, arrInFrom.offLaneKm, h.jump.pos, h.jump.offLaneKm)
+      : (h.from.hasLanes ? 55 : Math.round((h.from.avgHopKm || 80) / cruiseKmS + 6)));
+  }
+  const res = {
+    e0: hops.length ? hops[0].jump : null, midSec,
+    lastArrEdge: hops.length ? (hops[hops.length - 1].arrEdge || getMatchingArrivalEdge(state.sysList[sysIdxB], hops[hops.length - 1].from.key, hops[hops.length - 1].jump)) : null
+  };
+  state.sysPathCache.set(key, res);
+  return res;
+}
+
+function getTravelInfo(baseA, baseB) {
+  if (!state.apsp || !baseA || !baseB || baseA.sysIdx < 0 || baseB.sysIdx < 0) return null;
+  const n = state.apsp.n, idx = baseA.sysIdx * n + baseB.sysIdx, j = state.apsp.jumps[idx];
+  if (j < 0) return null;
+  const cruiseKmS = state.cruiseKmS || 0.35;
+  const sysA = state.sysList[baseA.sysIdx], sysB = state.sysList[baseB.sysIdx];
+  let totalSec = 0;
+  if (j === 0) {
+    totalSec = Math.max(20, getDockSec() + flightSecBetween(sysA, baseA.pos, baseA.offLaneKm, baseB.pos, baseB.offLaneKm));
+  } else {
+    const sum = getSysPairSummary(baseA.sysIdx, baseB.sysIdx);
+    const seg0 = getJumpSec() + (sum.e0 ? flightSecBetween(sysA, baseA.pos, baseA.offLaneKm, sum.e0.pos, sum.e0.offLaneKm) : (sysA.hasLanes ? 55 : Math.round((sysA.avgHopKm || 80) / cruiseKmS + 6)));
+    const dockSec = getDockSec() + (sum.lastArrEdge ? flightSecBetween(sysB, sum.lastArrEdge.pos, sum.lastArrEdge.offLaneKm, baseB.pos, baseB.offLaneKm) : (sysB.hasLanes ? 55 : Math.round((sysB.avgHopKm || 80) / cruiseKmS + 6)));
+    totalSec = seg0 + sum.midSec + dockSec;
+  }
+  return { jumps: j, holes: state.apsp.holes[idx], unstable: state.apsp.unstable[idx], sec: Math.max(20, Math.round(totalSec)) };
+}
+
+function renderPathHtml(baseA, baseB) {
+  const cruiseKmS = state.cruiseKmS || 0.35;
+  if (baseA.sysIdx === baseB.sysIdx) {
+    const sys = state.sysList[baseA.sysIdx];
+    const legSec = Math.max(20, getDockSec() + flightSecBetween(sys, baseA.pos, baseA.offLaneKm, baseB.pos, baseB.offLaneKm));
+    return `<span class="hop-pill">Same system: <strong>${esc(baseA.sysName)}</strong> ${gridTag(baseA.grid)} → ${gridTag(baseB.grid)} · <strong>${fmtTime(legSec)}</strong></span>`;
+  }
+  const hops = getJumpPath(baseA.sysIdx, baseB.sysIdx);
+  if (!hops.length) return 'Unreachable';
+  const pills = hops.map(h => {
+    const t = getEffectiveJumpType(h.from.key, h.jump);
+    const cls = t === 'gate' ? 'tag-gate' : (t === 'hole' ? 'tag-hole' : 'tag-unstable');
+    return `<span class="hop-pill">${esc(h.from.name)} ${gridTag(h.jump?.grid)}<span class="tag ${cls}">${t.toUpperCase()}</span> → <strong>${esc(h.to.name)}</strong></span>`;
+  });
+  pills.push(`<span class="hop-pill">Dock: <strong>${esc(baseB.name)}</strong> ${gridTag(baseB.grid)}</span>`);
+  return pills.join('');
+}
+
+// ---------- DATA INITIALIZATION ----------
+function initFromData(data) {
+  state.raw = data;
+  state.pob = data.pob || null;
+  state.sysList = []; state.sysIdx.clear();
+  state.bases.clear(); state.goods.clear();
+  state.factions.clear(); state.factionReps.clear();
+  state.marketsByGood.clear();
+  state.modulesByNick.clear(); state.modulesByCraft.clear();
+  state.recipesByNick.clear(); state.recipesByOutput.clear();
+
+  for (const [k, v] of Object.entries(data.factions || {})) state.factions.set(k.toLowerCase(), v || k);
+  for (const [k, repObj] of Object.entries(data.factionReps || {})) {
+    const m = new Map();
+    for (const [tk, tv] of Object.entries(repObj || {})) m.set(tk.toLowerCase(), Number(tv) || 0);
+    state.factionReps.set(k.toLowerCase(), m);
+  }
+  for (const [k, s] of Object.entries(data.systems || {})) {
+    const key = k.toLowerCase();
+    state.sysIdx.set(key, state.sysList.length);
+    state.sysList.push({
+      key, nick: s.nick || k, name: s.name || s.nick || k, region: s.region || 'Other',
+      pos: s.pos || [0, 0], hasLanes: !!s.hasLanes, avgHopKm: Number(s.avgHopKm) || 80, lanes: arr(s.lanes),
+      jumps: arr(s.jumps).map(j => ({ to: (j.to || '').toLowerCase(), type: j.type || 'gate', name: j.name || j.to || '', pos: j.pos || null, rep: (j.rep || '').toLowerCase(), offLaneKm: j.offLaneKm ?? 999, grid: j.grid || '' }))
+    });
+  }
+  for (const [k, g] of Object.entries(data.goods || {})) {
+    const key = k.toLowerCase();
+    state.goods.set(key, { key, nick: g.nick || k, name: g.name || g.nick || k, price: Number(g.price) || 0, vol: Number(g.vol) > 0 ? Number(g.vol) : 1, cat: g.cat || 'standard' });
+  }
+  for (const [k, b] of Object.entries(data.bases || {})) {
+    const key = k.toLowerCase(), sys = state.sysList[state.sysIdx.get((b.sys || '').toLowerCase())], facKey = (b.faction || '').toLowerCase();
+    state.bases.set(key, {
+      key, nick: b.nick || k, name: b.name || b.nick || k,
+      sysKey: sys ? sys.key : (b.sys || '').toLowerCase(), sysIdx: sys ? state.sysIdx.get(sys.key) : -1,
+      sysName: sys ? sys.name : (b.sys || 'Unknown'), region: sys ? sys.region : 'Other',
+      faction: facKey, factionName: state.factions.get(facKey) || b.faction || 'Independent',
+      inMbases: !!b.inMbases, invis: !!b.invis, pos: b.pos || null, offLaneKm: b.offLaneKm ?? 999, grid: b.grid || '', isPob: false, alwaysDock: false
+    });
+  }
+  const schemaVer = Number(data.schemaVersion) || 1;
+  for (const m of (data.markets || [])) {
+    const bKey = (m.b || '').toLowerCase(), gKey = (m.g || '').toLowerCase();
+    const base = state.bases.get(bKey), good = state.goods.get(gKey);
+    if (!base || !good) continue;
+    const mult = Number(m.m) || 0, sells = (schemaVer === 2) ? !m.s : !!m.s;
+    const buyFromBase = Math.round(good.price * mult), bp = Number(m.bp) || 0;
+    const sellToBase = sells ? (bp > 0 ? Math.min(bp, buyFromBase) : Math.round(good.price * Math.min(1, mult))) : (bp > 0 ? bp : buyFromBase);
+    const entry = { base, good, buyFromBase, sellToBase, mult, minRep: m.r ?? -1, sells };
+    if (!state.marketsByGood.has(gKey)) state.marketsByGood.set(gKey, { sellers: [], buyers: [] });
+    const bucket = state.marketsByGood.get(gKey);
+    if (sells) bucket.sellers.push(entry);
+    bucket.buyers.push(entry);
+  }
+  state.baseList = [...state.bases.values()].sort((a, b) => a.name.localeCompare(b.name));
+
+  const namedFactions = [...state.factions.keys()]
+    .filter(k => { const nm = state.factions.get(k) || ''; return !(/^pf_\d+_grp$/i.test(k) && nm.toLowerCase() === k) && nm && nm !== k; })
+    .sort((a, b) => (state.factions.get(a) || a).localeCompare(state.factions.get(b) || b));
+
+  state.idProfiles.clear();
+  for (const [k, obj] of Object.entries(data.idReps || {})) {
+    const key = k.toLowerCase(), m = new Map();
+    for (const [tk, tv] of Object.entries(obj.reps || {})) m.set(tk.toLowerCase(), Number(tv) || 0);
+    state.idProfiles.set(key, { name: obj.name || k, reps: m });
+  }
+  const idKeys = [...state.idProfiles.keys()].sort((a, b) => state.idProfiles.get(a).name.localeCompare(state.idProfiles.get(b).name));
+
+  document.getElementById('g-rep-profile').innerHTML =
+    '<option value="__ALL__">-- Ignore Rep --</option><option value="__NEUTRAL__">-- Neutral (0.00) --</option>' +
+    (idKeys.length ? '<optgroup label="Discovery IDs (Server-Side)">' + idKeys.map(k => `<option value="${esc(k)}">${esc(state.idProfiles.get(k).name)}</option>`).join('') + '</optgroup>' : '') +
+    '<optgroup label="Client Factions">' + namedFactions.filter(k => state.factionReps.has(k)).map(k => `<option value="${esc(k)}">${esc(state.factions.get(k))}</option>`).join('') + '</optgroup>';
+
+  document.getElementById('p-affiliation').innerHTML =
+    '<option value="__ALL__">-- Neutral / No Bonus --</option>' +
+    namedFactions.map(k => `<option value="${esc(k)}">${esc(state.factions.get(k))} [${esc(k)}]</option>`).join('');
+
+  loadSharedPrefs();
+  applyRepPreset();
+  rebuildGraph();
+  buildPobCatalog();
+  populateTargetSelect();
+  renderAll();
+}
+
+function buildPobCatalog() {
+  state.allCatalog = [];
+  if (!state.pob) {
+    document.getElementById('summaryText').textContent = '⚠ No POB section in discovery_data.json — run updated extract_discovery_data.ps1!';
+    return;
+  }
+
+  for (const m of arr(state.pob.modules)) {
+    const obj = {
+      kind: 'module', nick: m.nick, name: m.name || m.nick, cat: m.buildType || 'Other',
+      reqLevel: Number(m.reqLevel) || 0, cookRate: Number(m.cookingRate) || 0,
+      creditCost: Number(m.creditCost) || 0, cargoStorage: Number(m.cargoStorage) || 0,
+      restricted: !!m.restricted, craftLists: arr(m.craftLists),
+      outputs: [{ id: m.nick, name: m.name || m.nick, qty: 1 }],
+      consumed: arr(m.consumed), alts: arr(m.alts).map(a => ({ qty: a.qty, items: arr(a.items) })),
+      dynamicInputs: [], catalysts: arr(m.crew), affiliations: arr(m.affiliations)
+    };
+    state.modulesByNick.set(obj.nick, obj);
+    for (const cl of obj.craftLists) {
+      if (!state.modulesByCraft.has(cl)) state.modulesByCraft.set(cl, []);
+      state.modulesByCraft.get(cl).push(obj);
+    }
+    state.allCatalog.push(obj);
+  }
+
+  for (const r of arr(state.pob.recipes)) {
+    const outputs = arr(r.outputs);
+    if (!outputs.length && r.producedAffiliation?.default) outputs.push(r.producedAffiliation.default);
+    const obj = {
+      kind: 'recipe', nick: r.nick, name: r.name || r.nick, section: r.section || '',
+      cat: r.craftType || 'Misc', reqLevel: Number(r.reqLevel) || 0, cookRate: Number(r.cookingRate) || 0,
+      loop: r.loop, restricted: !!r.restricted, outputs,
+      producedAffiliation: r.producedAffiliation || null,
+      consumed: arr(r.consumed), alts: arr(r.alts).map(a => ({ qty: a.qty, items: arr(a.items) })),
+      dynamicInputs: arr(r.dynamicInputs).map(d => arr(d)), catalysts: arr(r.catalysts), affiliations: arr(r.affiliations)
+    };
+    state.recipesByNick.set(obj.nick, obj);
+    for (const o of outputs) if (o.id && !state.recipesByOutput.has(o.id)) state.recipesByOutput.set(o.id, obj);
+    state.allCatalog.push(obj);
+  }
+
+  const cats = [...new Set(state.allCatalog.map(x => x.cat).filter(Boolean))].sort();
+  document.getElementById('c-cat').innerHTML = '<option value="ALL">All Categories</option>' + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+
+  const loopCats = [...new Set(state.allCatalog.filter(x => x.kind === 'recipe' && x.loop).map(x => x.cat).filter(Boolean))].sort();
+  document.getElementById('pr-cat').innerHTML = '<option value="ALL">All Production Loops</option>' + loopCats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+
+  const modOpts = arr(state.pob.modules).filter(m => m.nick !== 'module_coreupgrade' && m.nick !== 'module_coreupgrade_adv')
+    .sort((a, b) => (a.buildType + a.name).localeCompare(b.buildType + b.name));
+  document.getElementById('bp-add-mod').innerHTML = modOpts.map(m =>
+    `<option value="${esc(m.nick)}">[${esc(m.buildType || 'Mod')}] ${esc(m.name)}${m.reqLevel ? ' (Core ' + m.reqLevel + '+)' : ''}</option>`
+  ).join('');
+
+  document.getElementById('summaryText').textContent =
+    `${state.pob.modules.length} Modules · ${state.pob.recipes.length} Recipes · ${state.pobs.length} Saved POBs`;
+}
+
+function populateTargetSelect() {
+  const sel = document.getElementById('p-target');
+  const prev = sel.value;
+  let html = '';
+  if (state.pobs.length) {
+    html += '<optgroup label="My Saved POBs (from index.html)">';
+    html += state.pobs.map(p => {
+      const sName = state.sysList[state.sysIdx.get(p.sysKey)]?.name || p.sysKey;
+      return `<option value="pob:${esc(p.id)}">★ ${esc(p.name)} — ${esc(sName)} ${p.grid ? '[' + esc(p.grid) + ']' : ''}</option>`;
+    }).join('');
+    html += '</optgroup>';
+  }
+  html += '<optgroup label="Any System (Planning Location)">';
+  html += state.sysList.slice().sort((a, b) => a.name.localeCompare(b.name)).map(s =>
+    `<option value="sys:${esc(s.key)}">${esc(s.name)} [${esc(s.nick)}]</option>`
+  ).join('');
+  html += '</optgroup>';
+  sel.innerHTML = html;
+  if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+  else if (state.pobs.length) sel.value = 'pob:' + state.pobs[0].id;
+  else if (state.sysIdx.has('br01')) sel.value = 'sys:br01';
+  onTargetChanged();
+}
+
+function getTargetContext() {
+  const val = document.getElementById('p-target').value;
+  if (val.startsWith('pob:')) {
+    const id = val.slice(4), p = state.pobs.find(x => x.id === id);
+    if (p) {
+      const si = state.sysIdx.get(p.sysKey), sys = si !== undefined ? state.sysList[si] : null;
+      return {
+        isPob: true, pob: p,
+        base: { key: 'pob_' + p.id, name: p.name, sysKey: p.sysKey, sysIdx: si ?? -1, sysName: sys ? sys.name : p.sysKey, region: sys ? sys.region : 'Other', pos: p.pos || null, offLaneKm: 5, grid: p.grid || '' }
+      };
+    }
+  }
+  const sysKey = val.startsWith('sys:') ? val.slice(4) : (state.sysList[0]?.key || '');
+  const si = state.sysIdx.get(sysKey), sys = si !== undefined ? state.sysList[si] : null;
+  return {
+    isPob: false, pob: null,
+    base: { key: 'sys_' + sysKey, name: (sys?.name || sysKey) + ' (Target System)', sysKey, sysIdx: si ?? -1, sysName: sys?.name || sysKey, region: sys?.region || 'Other', pos: null, offLaneKm: 999, grid: '' }
+  };
+}
+
+function onTargetChanged() {
+  const ctx = getTargetContext();
+  const affSel = document.getElementById('p-affiliation');
+  if (ctx.isPob && ctx.pob.faction && [...affSel.options].some(o => o.value === ctx.pob.faction)) affSel.value = ctx.pob.faction;
+  const info = document.getElementById('p-target-info');
+  if (ctx.isPob) {
+    const facNm = ctx.pob.faction ? (state.factions.get(ctx.pob.faction) || ctx.pob.faction) : 'Public';
+    info.textContent = `POB in ${ctx.base.sysName} (${facNm}) · ${ctx.pob.markets?.length || 0} synced goods`;
+  } else {
+    info.textContent = `Planning in ${ctx.base.sysName}`;
+  }
+  renderBuilderTab();
+}
+
+// ---------- RECIPE EVALUATION & SOURCING ----------
+function getAffiliationStatus(item, facKey) {
+  const affs = item.affiliations || [];
+  const hit = facKey && facKey !== '__ALL__' ? affs.find(a => a.faction === facKey) : null;
+  if (item.restricted) {
+    if (!hit) return { usable: false, mult: 1.0, note: 'Restricted (' + affs.map(a => a.name).slice(0, 3).join(', ') + (affs.length > 3 ? '...' : '') + ')' };
+    return { usable: true, mult: Number(hit.mult) || 1.0, note: hit.mult !== 1 ? `Restricted + ×${hit.mult}` : 'Restricted Access OK' };
+  }
+  if (hit) return { usable: true, mult: Number(hit.mult) || 1.0, note: `Faction Bonus ×${hit.mult}` };
+  return { usable: true, mult: 1.0, note: '' };
+}
+
+function getEffectiveOutputs(item, facKey) {
+  let outs = item.outputs ? item.outputs.map(o => ({ ...o })) : [];
+  if (item.producedAffiliation) {
+    const pa = item.producedAffiliation;
+    const ov = facKey ? arr(pa.overrides).find(x => x.faction === facKey) : null;
+    outs = [ov ? { id: ov.id, name: ov.name, qty: ov.qty } : { ...pa.default }, ...outs];
+  }
+  return outs;
+}
+
+function findBestSeller(goodKey, targetBase, sortMode = 'balanced') {
+  const bucket = state.marketsByGood.get(goodKey);
+  if (!bucket || !bucket.sellers.length) return { sellers: [], best: null };
+  const cands = [];
+  for (const s of bucket.sellers) {
+    if (!isBaseDockable(s.base)) continue;
+    const tOut = getTravelInfo(targetBase, s.base);
+    const tBack = getTravelInfo(s.base, targetBase);
+    if (!tOut || !tBack) continue;
+    cands.push({ base: s.base, price: s.buyFromBase, mult: s.mult, tOut, tBack, rtSec: tOut.sec + tBack.sec, rtJumps: tOut.jumps + tBack.jumps });
+  }
+  if (!cands.length) return { sellers: [], best: null };
+  const minPrice = Math.min(...cands.map(c => c.price));
+  cands.sort((a, b) => {
+    if (sortMode === 'nearest') return a.rtSec - b.rtSec || a.price - b.price;
+    if (sortMode === 'cheapest') return a.price - b.price || a.rtSec - b.rtSec;
+    const sA = (a.price / Math.max(1, minPrice)) * 100 + a.rtSec * 0.14;
+    const sB = (b.price / Math.max(1, minPrice)) * 100 + b.rtSec * 0.14;
+    return sA - sB;
+  });
+  return { sellers: cands, best: cands[0] };
+}
+
+function findBestBuyer(goodKey, targetBase) {
+  const bucket = state.marketsByGood.get(goodKey);
+  if (!bucket || !bucket.buyers.length) return null;
+  let best = null;
+  for (const b of bucket.buyers) {
+    if (!isBaseDockable(b.base)) continue;
+    if (!best || b.sellToBase > best.price) {
+      best = { base: b.base, price: b.sellToBase, t: targetBase ? getTravelInfo(targetBase, b.base) : null };
+    }
+  }
+  return best;
+}
+
+function resolveRecipeInputs(item, qty, facKey, expandSub, altChoices, dynChoices, visited = new Set()) {
+  const st = getAffiliationStatus(item, facKey);
+  const mult = st.mult;
+  const flat = new Map(), catalysts = new Map();
+  let totalCredits = (item.creditCost || 0) * qty;
+
+  const addMat = (id, name, q) => { const p = flat.get(id); if (p) p.qty += q; else flat.set(id, { id, name, qty: q }); };
+  for (const c of (item.catalysts || [])) { const p = catalysts.get(c.id); if (!p || c.qty > p.qty) catalysts.set(c.id, { ...c }); }
+
+  const rawInputs = [];
+  for (const ing of (item.consumed || [])) rawInputs.push({ id: ing.id, name: ing.name, qty: Math.ceil(ing.qty * mult) * qty });
+  (item.alts || []).forEach((alt, idx) => {
+    const chosenId = altChoices[item.nick + ':' + idx] || alt.items[0]?.id;
+    const chosen = alt.items.find(x => x.id === chosenId) || alt.items[0];
+    if (chosen) rawInputs.push({ id: chosen.id, name: chosen.name, qty: Math.ceil(alt.qty * mult) * qty });
+  });
+  (item.dynamicInputs || []).forEach((opts, idx) => {
+    const chosenId = dynChoices[item.nick + ':' + idx] || opts[0]?.id;
+    const chosen = opts.find(x => x.id === chosenId) || opts[0];
+    if (chosen) rawInputs.push({ id: chosen.id, name: chosen.name, qty: Math.ceil(chosen.qty * mult) * qty });
+  });
+
+  for (const inp of rawInputs) {
+    const subRec = expandSub && !visited.has(inp.id) ? state.recipesByOutput.get(inp.id) : null;
+    if (subRec) {
+      const outObj = getEffectiveOutputs(subRec, facKey).find(o => o.id === inp.id) || { qty: 1 };
+      const batches = Math.ceil(inp.qty / Math.max(1, outObj.qty));
+      const nextVis = new Set(visited); nextVis.add(inp.id);
+      const subRes = resolveRecipeInputs(subRec, batches, facKey, true, altChoices, dynChoices, nextVis);
+      totalCredits += subRes.totalCredits;
+      for (const m of subRes.materials) addMat(m.id, m.name, m.qty);
+      for (const ct of subRes.catalysts) { const p = catalysts.get(ct.id); if (!p || ct.qty > p.qty) catalysts.set(ct.id, { ...ct }); }
+    } else addMat(inp.id, inp.name, inp.qty);
+  }
+  return { materials: [...flat.values()], catalysts: [...catalysts.values()], totalCredits, mult, status: st };
+}
+
+function buildProcurementTrips(materialRows, targetBase, holdCap) {
+  const buyable = materialRows.filter(m => m.chosenSeller);
+  if (!buyable.length) return [];
+  const byBase = new Map();
+  for (const m of buyable) {
+    const bk = m.chosenSeller.base.key;
+    if (!byBase.has(bk)) byBase.set(bk, { base: m.chosenSeller.base, items: [], totalVol: 0, totalCost: 0 });
+    const grp = byBase.get(bk);
+    grp.items.push({ name: m.name, qty: m.qty, vol: m.totalVol, cost: m.totalCost });
+    grp.totalVol += m.totalVol; grp.totalCost += m.totalCost;
+  }
+
+  const trips = [], multiStopPool = [];
+  for (const grp of byBase.values()) {
+    if (grp.totalVol > holdCap) {
+      const runs = Math.ceil(grp.totalVol / holdCap);
+      const tOut = getTravelInfo(targetBase, grp.base), tBack = getTravelInfo(grp.base, targetBase);
+      trips.push({
+        type: 'shuttle', runs, stops: [grp], totalVol: grp.totalVol, totalCost: grp.totalCost,
+        totalJumps: ((tOut?.jumps || 0) + (tBack?.jumps || 0)) * runs,
+        totalSec: ((tOut?.sec || 0) + (tBack?.sec || 0)) * runs,
+        legs: [
+          { from: targetBase, to: grp.base, t: tOut, label: 'Empty Outbound' },
+          { from: grp.base, to: targetBase, t: tBack, label: `Haul (${Math.min(holdCap, grp.totalVol).toLocaleString()}u/trip)` }
+        ]
+      });
+    } else multiStopPool.push(grp);
+  }
+
+  const remaining = new Set(multiStopPool);
+  while (remaining.size > 0) {
+    let cur = targetBase, usedVol = 0, usedCost = 0, tripJumps = 0, tripSec = 0;
+    const stops = [], legs = [];
+    while (remaining.size > 0) {
+      let bestGrp = null, bestT = null;
+      for (const grp of remaining) {
+        if (usedVol + grp.totalVol > holdCap) continue;
+        const t = getTravelInfo(cur, grp.base);
+        if (t && (!bestT || t.sec < bestT.sec)) { bestT = t; bestGrp = grp; }
+      }
+      if (!bestGrp) break;
+      remaining.delete(bestGrp);
+      legs.push({ from: cur, to: bestGrp.base, t: bestT, label: `Buy ${bestGrp.items.map(i => i.qty.toLocaleString() + '× ' + i.name).join(', ')}` });
+      stops.push(bestGrp); usedVol += bestGrp.totalVol; usedCost += bestGrp.totalCost;
+      tripJumps += bestT.jumps; tripSec += bestT.sec; cur = bestGrp.base;
+    }
+    if (stops.length > 0) {
+      const tHome = getTravelInfo(cur, targetBase);
+      legs.push({ from: cur, to: targetBase, t: tHome, label: 'Deliver to Base' });
+      tripJumps += tHome?.jumps || 0; tripSec += tHome?.sec || 0;
+      trips.push({ type: 'multistop', runs: 1, stops, totalVol: usedVol, totalCost: usedCost, totalJumps: tripJumps, totalSec: tripSec, legs });
+    } else break;
+  }
+  return trips;
+}
+
+// ---------- TAB 1 RENDERING ----------
+function renderCatalogList() {
+  const listDiv = document.getElementById('c-list');
+  if (!state.allCatalog.length) { listDiv.innerHTML = '<div class="empty-state">Waiting for POB data...</div>'; return; }
+  const kind = document.getElementById('c-kind').value;
+  const cat = document.getElementById('c-cat').value;
+  const q = document.getElementById('c-search').value.trim().toLowerCase();
+  const acc = document.getElementById('c-access').value;
+  const facKey = document.getElementById('p-affiliation').value;
+
+  const filtered = state.allCatalog.filter(item => {
+    if (kind !== 'ALL' && item.kind !== kind) return false;
+    if (cat !== 'ALL' && item.cat !== cat) return false;
+    const st = getAffiliationStatus(item, facKey);
+    if (acc === 'usable' && !st.usable) return false;
+    if (acc === 'bonus' && st.mult >= 1) return false;
+    if (acc === 'unrestricted' && item.restricted) return false;
+    if (q) {
+      const altNames = (item.alts || []).flatMap(a => a.items.map(i => i.name + ' ' + i.id)).join(' ');
+      const dynNames = (item.dynamicInputs || []).flatMap(d => d.map(i => i.name + ' ' + i.id)).join(' ');
+      const catNames = (item.catalysts || []).map(c => c.name).join(' ');
+      const hay = (item.name + ' ' + item.nick + ' ' + item.cat + ' ' + item.outputs.map(o => o.name).join(' ') + ' ' + item.consumed.map(c => c.name).join(' ') + ' ' + altNames + ' ' + dynNames + ' ' + catNames).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById('c-list-count').textContent = `${filtered.length} entries`;
+  listDiv.innerHTML = filtered.slice(0, 150).map(item => {
+    const st = getAffiliationStatus(item, facKey);
+    const activeCls = (state.selectedItem && state.selectedItem.nick === item.nick && !state.wbCustomBom) ? 'active' : '';
+    const kTag = item.kind === 'module' ? '<span class="tag tag-tech">MOD</span>' : (item.loop ? '<span class="tag tag-gate">LOOP</span>' : '<span class="tag tag-vol">CRAFT</span>');
+    const bTag = st.mult < 1 ? `<span class="tag tag-star">×${st.mult}</span>` : '';
+    const rTag = item.restricted ? `<span class="tag ${st.usable ? 'tag-gate' : 'tag-illegal'}">${st.usable ? 'OK' : 'LOCKED'}</span>` : '';
+    return `<div class="rcard ${activeCls} ${st.usable ? '' : 'locked'}" onclick="selectCatalogItem('${esc(item.nick)}')">
+      <div style="display:flex; justify-content:space-between; align-items:start; gap:6px;">
+        <strong style="font-size:12.5px;">${esc(item.name)}</strong>
+        <span class="tag" style="margin:0;">${esc(item.cat)}</span>
+      </div>
+      <div style="margin-top:3px;">${kTag}${bTag}${rTag}<span class="sub" style="display:inline;">Core ${item.reqLevel}+ · ${item.consumed.length + item.alts.length + item.dynamicInputs.length} inputs</span></div>
+    </div>`;
+  }).join('') || '<div class="empty-state">No recipes or modules match.</div>';
+}
+
+window.selectCatalogItem = function(nick) {
+  state.wbCustomBom = null;
+  state.selectedItem = state.modulesByNick.get(nick) || state.recipesByNick.get(nick) || null;
+  state.wbQty = 1;
+  state.wbSellerOverride = {};
+  state.wbEditingSeller = null;
+  state.wbExpandedTrips.clear();
+  renderCatalogList();
+  renderWorkbench();
+};
+
+window.toggleTripPath = function(ti) {
+  if (state.wbExpandedTrips.has(ti)) state.wbExpandedTrips.delete(ti);
+  else state.wbExpandedTrips.add(ti);
+  renderWorkbench();
+};
+
+function renderWorkbench() {
+  const wb = document.getElementById('c-workbench');
+  if (!state.raw) return;
+
+  const ctx = getTargetContext();
+  const facKey = document.getElementById('p-affiliation').value;
+  const holdCap = Math.max(1, parseInt(document.getElementById('g-cargo').value, 10) || 4000);
+  const item = state.selectedItem;
+
+  let titleHtml = '', subHtml = '', bom = null, outs = [], altControlsHtml = '';
+  if (state.wbCustomBom) {
+    titleHtml = `<h2 style="margin:0; font-size:16px; color:var(--gold-bright);">${esc(state.wbCustomBom.title)}</h2>`;
+    subHtml = `<div style="color:var(--muted); font-size:11.5px; margin-top:2px;">${esc(state.wbCustomBom.subtitle)}</div>`;
+    bom = { materials: state.wbCustomBom.materials.map(m => ({ ...m })), catalysts: [], totalCredits: state.wbCustomBom.totalCredits || 0, mult: 1, status: { usable: true, note: '' } };
+  } else {
+    if (!item) {
+      wb.innerHTML = '<div class="panel empty-state">Select a Module or Recipe on the left to calculate its Bill of Materials, NPC sellers, and hauling plan.</div>';
+      return;
+    }
+    const st = getAffiliationStatus(item, facKey);
+    const qty = Math.max(1, state.wbQty);
+    outs = getEffectiveOutputs(item, facKey).map(o => ({ ...o, totalQty: o.qty * qty }));
+    bom = resolveRecipeInputs(item, qty, facKey, state.wbExpandSub, state.wbAltChoice, state.wbDynChoice);
+
+    let reqHtml = '';
+    if (item.kind === 'recipe') {
+      const mods = state.modulesByCraft.get(item.cat) || [];
+      reqHtml = mods.length
+        ? ' · Built in: ' + mods.map(m => `<button class="btn btn-secondary btn-sm" onclick="selectCatalogItem('${esc(m.nick)}')">${esc(m.name)}</button>`).join(' ')
+        : ` · <span class="tag tag-rep">${esc(item.cat)}</span>`;
+    } else if (item.craftLists.length) {
+      reqHtml = ` · Unlocks: ` + item.craftLists.slice(0, 5).map(c => `<span class="tag">${esc(c)}</span>`).join('') + (item.craftLists.length > 5 ? ` +${item.craftLists.length - 5}` : '');
+    }
+
+    const altBoxes = [];
+    (item.alts || []).forEach((alt, idx) => {
+      const key = item.nick + ':' + idx, cur = state.wbAltChoice[key] || alt.items[0]?.id;
+      altBoxes.push(`<div class="field"><label>Alt Input (${Math.ceil(alt.qty * st.mult * qty).toLocaleString()}u)</label>
+        <select onchange="state.wbAltChoice['${esc(key)}']=this.value; renderWorkbench();">
+          ${alt.items.map(o => {
+            const bs = findBestSeller(o.id, ctx.base, state.wbSortMode).best;
+            return `<option value="${esc(o.id)}" ${o.id===cur?'selected':''}>${esc(o.name)} (${bs ? bs.price.toLocaleString() + ' cr/u' : 'No NPC'})</option>`;
+          }).join('')}
+        </select></div>`);
+    });
+    (item.dynamicInputs || []).forEach((opts, idx) => {
+      const key = item.nick + ':' + idx, cur = state.wbDynChoice[key] || opts[0]?.id;
+      altBoxes.push(`<div class="field"><label>Dynamic Input</label>
+        <select onchange="state.wbDynChoice['${esc(key)}']=this.value; renderWorkbench();">
+          ${opts.map(o => {
+            const bs = findBestSeller(o.id, ctx.base, state.wbSortMode).best;
+            return `<option value="${esc(o.id)}" ${o.id===cur?'selected':''}>${Math.ceil(o.qty * st.mult * qty).toLocaleString()}× ${esc(o.name)} (${bs ? bs.price + ' cr/u' : 'Mined'})</option>`;
+          }).join('')}
+        </select></div>`);
+    });
+    if (altBoxes.length) altControlsHtml = `<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:8px; margin-top:8px;">${altBoxes.join('')}</div>`;
+
+    const oneBatch = resolveRecipeInputs(item, 1, facKey, false, state.wbAltChoice, state.wbDynChoice);
+    const oneCycleVol = oneBatch.materials.reduce((sum, m) => sum + m.qty * (state.goods.get(m.id)?.vol || 1), 0);
+    const effRate = item.cookRate > 0 ? Math.max(0.1, Number((item.cookRate * st.mult).toFixed(2))) : 0;
+    const cycleMin = (effRate > 0 && oneCycleVol > 0) ? (oneCycleVol / effRate) : 0;
+    const timeStr = cycleMin > 0 ? ` · ~${fmtTime(cycleMin * 60)}/cycle` + (qty > 1 ? ` (~${fmtTime(cycleMin * 60 * qty)} total)` : '') : '';
+
+    titleHtml = `<h2 style="margin:0; font-size:16px; color:var(--gold-bright);">${esc(item.name)}</h2>`;
+    subHtml = `<div style="margin-top:3px; color:var(--muted); font-size:11.5px;">
+      Core ${item.reqLevel}+ · Cook Rate: <strong>${effRate} m³/min</strong>${timeStr}
+      ${st.note ? ` · <span class="tag ${st.usable ? 'tag-star' : 'tag-illegal'}">${esc(st.note)}</span>` : ''}${reqHtml}
+    </div>`;
+  }
+
+  let totalVol = 0, totalMatCost = 0, missingNpcCount = 0;
+  const rows = bom.materials.map(m => {
+    const g = state.goods.get(m.id);
+    const volPer = g ? g.vol : 1, matVol = Math.round(m.qty * volPer);
+    totalVol += matVol;
+    const search = findBestSeller(m.id, ctx.base, state.wbSortMode);
+    const ovKey = state.wbSellerOverride[m.id];
+    const chosen = (ovKey && search.sellers.find(s => s.base.key === ovKey)) || search.best;
+    const cost = chosen ? chosen.price * m.qty : 0;
+    if (chosen) totalMatCost += cost; else missingNpcCount++;
+    return { ...m, volPer, totalVol: matVol, sellers: search.sellers, chosenSeller: chosen, totalCost: cost };
+  });
+
+  const trips = buildProcurementTrips(rows, ctx.base, holdCap);
+  const totalTripSec = trips.reduce((s, t) => s + t.totalSec, 0);
+  const totalTripJumps = trips.reduce((s, t) => s + t.totalJumps, 0);
+  const grandTotalCredits = totalMatCost + (bom.totalCredits || 0);
+
+  let outputSellValue = 0, hasSellableOut = false;
+  const outBadges = outs.map(o => {
+    const buyer = findBestBuyer(o.id, ctx.base);
+    if (buyer) { outputSellValue += buyer.price * o.totalQty; hasSellableOut = true; }
+    return `<span class="tag tag-gate" style="font-size:11px; padding:2px 7px;">+${o.totalQty.toLocaleString()}× ${esc(o.name)}${buyer ? ` (~${(buyer.price * o.totalQty).toLocaleString()} cr)` : ''}</span>`;
+  }).join(' ');
+
+  state._lastWbPlan = {
+    title: state.wbCustomBom ? state.wbCustomBom.title : `${state.wbQty}× ${item.name}`,
+    target: ctx.base.name, rows, trips, totalVol, grandTotalCredits, totalTripJumps, totalTripSec
+  };
+
+  wb.innerHTML = `
+    <div class="panel wb-header">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:start; gap:10px;">
+        <div>${titleHtml}${subHtml}</div>
+        <button class="btn btn-sm" onclick="openWorkbenchDiscord()">Copy Supply Plan</button>
+      </div>
+
+      ${outs.length || bom.catalysts.length ? `<div style="margin-top:7px;">
+        ${outBadges}
+        ${bom.catalysts.map(c => `<span class="tag tag-rep" style="font-size:11px; padding:2px 6px;">Catalyst: ${c.qty.toLocaleString()}× ${esc(c.name)}</span>`).join('')}
+      </div>` : ''}
+
+      <div class="wb-controls">
+        ${!state.wbCustomBom ? `
+          <label style="font-size:11px; color:var(--gold); font-weight:700;">QTY:
+            <input type="number" min="1" value="${state.wbQty}" style="width:66px; background:var(--bg); border:1px solid var(--border); color:var(--text); padding:3px 6px; border-radius:4px;" onchange="state.wbQty=Math.max(1,parseInt(this.value,10)||1); renderWorkbench();">
+          </label>
+          <label class="check-field"><input type="checkbox" ${state.wbExpandSub?'checked':''} onchange="state.wbExpandSub=this.checked; renderWorkbench();"> Expand Sub-Recipes</label>
+        ` : ''}
+        <div style="margin-left:auto; display:flex; gap:6px; align-items:center;">
+          <span style="font-size:11px; color:var(--muted);">Sourcing:</span>
+          <select style="background:var(--bg); border:1px solid var(--border); color:var(--text); padding:3px 7px; border-radius:4px; font-size:11.5px;" onchange="state.wbSortMode=this.value; state.wbSellerOverride={}; renderWorkbench();">
+            <option value="balanced" ${state.wbSortMode==='balanced'?'selected':''}>Balanced (Cost + Time)</option>
+            <option value="nearest" ${state.wbSortMode==='nearest'?'selected':''}>Fastest / Nearest</option>
+            <option value="cheapest" ${state.wbSortMode==='cheapest'?'selected':''}>Cheapest Credits</option>
+          </select>
+        </div>
+      </div>
+      ${altControlsHtml}
+
+      <div class="kpi-row">
+        <div class="kpi"><span class="lbl">Total Volume</span><strong>${totalVol.toLocaleString()} m³</strong><span class="sub">${Math.ceil(totalVol / holdCap)} ship hold(s)</span></div>
+        <div class="kpi"><span class="lbl">Est. NPC Cost</span><strong>${totalMatCost.toLocaleString()} cr</strong>${bom.totalCredits ? `<span class="sub">+ ${bom.totalCredits.toLocaleString()} cr fee</span>` : ''}</div>
+        <div class="kpi"><span class="lbl">Hauling Plan</span><strong>${trips.length} Trip${trips.length===1?'':'s'} · ${totalTripJumps}j</strong><span class="sub">${fmtTime(totalTripSec)} total flight</span></div>
+        ${hasSellableOut ? `<div class="kpi"><span class="lbl">Best NPC Value</span><strong class="${outputSellValue - grandTotalCredits >= 0 ? 'profit' : 'loss'}">${outputSellValue.toLocaleString()} cr</strong><span class="sub">Net: ${(outputSellValue - grandTotalCredits >= 0 ? '+' : '') + (outputSellValue - grandTotalCredits).toLocaleString()} cr</span></div>` : ''}
+      </div>
+    </div>
+
+    <!-- CLEAN BOM TABLE -->
+    <div class="panel">
+      <div class="sec-title">
+        <strong>Bill of Materials (${rows.length} Items)</strong>
+        ${missingNpcCount > 0 ? `<span class="tag tag-rep">${missingNpcCount} Mined / Non-NPC</span>` : ''}
+      </div>
+      <div class="table-wrap" style="margin-top:0;">
+        <table>
+          <thead>
+            <tr>
+              <th>Material</th>
+              <th class="num">Qty / Vol</th>
+              <th>Chosen NPC Seller</th>
+              <th class="num">Unit / Total</th>
+              <th class="num">Round Trip</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(m => {
+              if (!m.sellers.length) {
+                return `<tr>
+                  <td><strong>${esc(m.name)}</strong></td>
+                  <td class="num">${m.qty.toLocaleString()}<span class="sub">${m.totalVol.toLocaleString()} m³</span></td>
+                  <td><span class="tag tag-rep">MINED / SALVAGE / CRAFTED</span></td>
+                  <td class="num">-</td><td class="num">-</td>
+                </tr>`;
+              }
+              const c = m.chosenSeller;
+              const isEditing = state.wbEditingSeller === m.id;
+              return `<tr>
+                <td><strong>${esc(m.name)}</strong> <span class="tag tag-vol">v${m.volPer}</span></td>
+                <td class="num">${m.qty.toLocaleString()}<span class="sub">${m.totalVol.toLocaleString()} m³</span></td>
+                <td>
+                  ${isEditing
+                    ? `<select style="width:100%; background:var(--bg); border:1px solid var(--gold); color:var(--text); padding:3px 6px; border-radius:3px; font-size:11.5px;" onchange="state.wbSellerOverride['${esc(m.id)}']=this.value; state.wbEditingSeller=null; renderWorkbench();" onblur="state.wbEditingSeller=null; renderWorkbench();">
+                        ${m.sellers.slice(0, 15).map(s => `<option value="${esc(s.base.key)}" ${s.base.key===c.base.key?'selected':''}>${esc(s.base.name)} (${esc(s.base.sysName)}) — ${s.price.toLocaleString()} cr · ${s.rtJumps}j RT (${fmtTime(s.rtSec)})</option>`).join('')}
+                      </select>`
+                    : `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                        <div>${gridTag(c.base.grid)}<strong>${esc(c.base.name)}</strong> <span class="sub" style="display:inline;">(${esc(c.base.sysName)})</span></div>
+                        ${m.sellers.length > 1 ? `<button class="btn btn-secondary btn-sm" onclick="state.wbEditingSeller='${esc(m.id)}'; renderWorkbench();">Switch (${m.sellers.length})</button>` : ''}
+                      </div>`
+                  }
+                </td>
+                <td class="num">${c.price.toLocaleString()} cr<span class="sub profit">${m.totalCost.toLocaleString()} cr</span></td>
+                <td class="num">${c.rtJumps}j<span class="sub">${fmtTime(c.rtSec)}</span></td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- COLLAPSIBLE PROCUREMENT TRIPS -->
+    <div class="panel">
+      <div class="sec-title">
+        <strong>Gathering Trips (${holdCap.toLocaleString()}u Hold → ${esc(ctx.base.name)})</strong>
+        ${trips.length ? `<button class="btn btn-secondary btn-sm" onclick="state.wbExpandAllPaths=!state.wbExpandAllPaths; renderWorkbench();">${state.wbExpandAllPaths ? 'Collapse Paths' : 'Expand All Paths'}</button>` : ''}
+      </div>
+      ${trips.length ? trips.map((tr, ti) => {
+        const showPath = state.wbExpandAllPaths || state.wbExpandedTrips.has(ti);
+        return `<div class="trip-card">
+          <div class="trip-head">
+            <div>
+              <span class="tag ${tr.type==='shuttle'?'tag-hole':'tag-gate'}">${tr.type==='shuttle' ? tr.runs + '× SHUTTLE' : 'MULTI-STOP'}</span>
+              <strong>Trip #${ti + 1}:</strong> ${tr.stops.map(s => esc(s.base.name) + ' ' + gridTag(s.base.grid)).join(' → ')} → <strong>${esc(ctx.base.name)}</strong>
+              <div class="sub" style="margin-top:2px;">Pickup: ${tr.stops.flatMap(s => s.items.map(i => i.qty.toLocaleString() + '× ' + i.name)).join(' · ')}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; font-family:Consolas, monospace;">
+              <div style="text-align:right;">
+                <strong>${tr.totalVol.toLocaleString()} m³</strong> · <span class="profit">${tr.totalCost.toLocaleString()} cr</span>
+                <span class="sub">${tr.totalJumps}j (${fmtTime(tr.totalSec)})</span>
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="toggleTripPath(${ti})">${showPath ? '▾ Hide Path' : '▸ Path'}</button>
+            </div>
+          </div>
+          ${showPath ? `<div class="trip-legs">
+            ${tr.legs.map((lg, li) => `<div style="margin-top:4px; padding-left:8px; border-left:2px solid var(--border);">
+              <strong>Leg ${li + 1}:</strong> ${esc(lg.label)} (${lg.t ? lg.t.jumps + 'j · ' + fmtTime(lg.t.sec) : 'unreachable'})
+              <div style="margin-top:2px;">${renderPathHtml(lg.from, lg.to)}</div>
+            </div>`).join('')}
+          </div>` : ''}
+        </div>`;
+      }).join('') : '<div class="empty-state">No NPC-buyable materials to route.</div>'}
+    </div>
+  `;
+}
+
+// ---------- TAB 2: BASE PLANNER & SYNC ----------
+function getActiveDesign() {
+  const key = document.getElementById('p-target').value || 'default';
+  if (!state.designs[key]) state.designs[key] = { core: 5, startCore: 0, modules: [], activeRecipes: [] };
+  return state.designs[key];
+}
+window.addModuleToDesign = function() {
+  const nick = document.getElementById('bp-add-mod').value;
+  if (!nick) return;
+  getActiveDesign().modules.push(nick); saveDesigns(); renderBuilderTab();
+};
+window.removeModuleFromDesign = function(idx) {
+  getActiveDesign().modules.splice(idx, 1); saveDesigns(); renderBuilderTab();
+};
+window.clearModuleDesign = function() {
+  const d = getActiveDesign(); d.modules = []; d.activeRecipes = []; saveDesigns(); renderBuilderTab();
+};
+window.toggleDesignRecipe = function(rNick, checked) {
+  const d = getActiveDesign(), s = new Set(d.activeRecipes || []);
+  if (checked) s.add(rNick); else s.delete(rNick);
+  d.activeRecipes = [...s]; saveDesigns(); renderBuilderTab();
+};
+
+function renderBuilderTab() {
+  if (!state.pob) return;
+  const d = getActiveDesign();
+  document.querySelectorAll('#bp-core-pills .core-pill').forEach(b => b.classList.toggle('active', Number(b.dataset.core) === (d.core || 5)));
+  document.getElementById('bp-start-core').value = String(d.startCore ?? 0);
+
+  const g = state.pob.general || {};
+  const coreStorage = Number(g.coreStorage?.[String(d.core)]) || (20000 + d.core * 10000);
+  let modStorage = 0, modCrew = 0;
+  const modObjs = (d.modules || []).map(nk => state.modulesByNick.get(nk)).filter(Boolean);
+  for (const m of modObjs) { modStorage += m.cargoStorage || 0; for (const c of (m.crew || [])) modCrew += c.qty || 0; }
+  const baseCrew = d.core * 200 + modCrew;
+
+  const unlockedCrafts = new Set();
+  for (const m of modObjs) for (const cl of m.craftLists) unlockedCrafts.add(cl);
+
+  const activeSet = new Set(d.activeRecipes || []);
+  const rf = (document.getElementById('bp-recipe-filter')?.value || '').trim().toLowerCase();
+  const availableRecipes = state.allCatalog.filter(x => x.kind === 'recipe' && (unlockedCrafts.has(x.cat) || activeSet.has(x.nick)) && (!rf || x.name.toLowerCase().includes(rf) || x.cat.toLowerCase().includes(rf)));
+
+  let maxSci = 0, maxMar = 0, maxCatCrew = 0;
+  for (const rNick of activeSet) {
+    const r = state.recipesByNick.get(rNick);
+    if (!r) continue;
+    for (const c of r.catalysts) {
+      if (c.id === 'commodity_scientists') maxSci = Math.max(maxSci, c.qty);
+      else if (c.id === 'commodity_marines') maxMar = Math.max(maxMar, c.qty);
+      else if (c.id === 'commodity_crew') maxCatCrew = Math.max(maxCatCrew, c.qty);
+    }
+  }
+
+  document.getElementById('bp-summary').innerHTML = `
+    <div class="kpi-row">
+      <div class="kpi"><span class="lbl">Total Base Storage</span><strong>${(coreStorage + modStorage).toLocaleString()} u</strong><span class="sub">Core ${d.core}: ${coreStorage.toLocaleString()} + Mods: ${modStorage.toLocaleString()}</span></div>
+      <div class="kpi"><span class="lbl">Base Crew Upkeep</span><strong>${baseCrew.toLocaleString()} Crew</strong><span class="sub">Core (${d.core * 200}) + Mods (${modCrew})</span></div>
+      <div class="kpi"><span class="lbl">Peak Catalysts</span><strong>${Math.max(baseCrew, maxCatCrew).toLocaleString()} Crew · ${maxSci} Sci · ${maxMar} Mar</strong><span class="sub">Across checked recipes</span></div>
+      <div class="kpi"><span class="lbl">Installed Modules</span><strong>${modObjs.length} Modules</strong><span class="sub">${unlockedCrafts.size} unlocked craft lists</span></div>
+    </div>
+  `;
+
+  const facKey = document.getElementById('p-affiliation').value;
+  document.getElementById('bp-mod-list').innerHTML = modObjs.length ? modObjs.map((m, idx) => {
+    const lvlWarn = m.reqLevel > d.core ? `<span class="tag tag-illegal">NEEDS CORE ${m.reqLevel}+</span>` : '';
+    const st = getAffiliationStatus(m, facKey);
+    const lockWarn = !st.usable ? `<span class="tag tag-illegal">RESTRICTED</span>` : '';
+    return `<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 8px; background:var(--panel2); border:1px solid var(--border); border-radius:4px; margin-bottom:5px;">
+      <div><strong>${esc(m.name)}</strong> ${lvlWarn}${lockWarn}<span class="sub">${esc(m.cat)} · +${(m.cargoStorage||0).toLocaleString()} storage</span></div>
+      <button class="btn btn-secondary btn-sm" style="color:#ff94a4;" onclick="removeModuleFromDesign(${idx})">×</button>
+    </div>`;
+  }).join('') : '<div class="empty-state">Add modules above to plan your station.</div>';
+
+  document.getElementById('bp-active-recipes').innerHTML = availableRecipes.length ? availableRecipes.map(r => `
+    <label style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 8px; background:var(--panel2); border:1px solid var(--border); border-radius:4px; cursor:pointer;">
+      <span><input type="checkbox" ${activeSet.has(r.nick)?'checked':''} onchange="toggleDesignRecipe('${esc(r.nick)}', this.checked)"> <strong>${esc(r.name)}</strong> <span class="tag">${esc(r.cat)}</span></span>
+      <span class="sub">${r.outputs.map(o => o.qty + '× ' + o.name).join(', ')}</span>
+    </label>
+  `).join('') : '<div class="empty-state">Add Factory / Refinery / Utility modules to unlock recipes here.</div>';
+
+  const ctx = getTargetContext();
+  const syncBtn = document.getElementById('bp-sync-btn');
+  syncBtn.disabled = !ctx.isPob;
+  syncBtn.textContent = ctx.isPob ? `Sync to "${ctx.pob.name}"` : 'Select a Saved POB Above';
+}
+
+window.sourceFullBaseConstruction = function() {
+  if (!state.pob) return;
+  const d = getActiveDesign(), g = state.pob.general || {}, facKey = document.getElementById('p-affiliation').value;
+  const matMap = new Map(); let totalCreds = 0;
+  const addM = (id, name, qty) => { const p = matMap.get(id); if (p) p.qty += qty; else matMap.set(id, { id, name, qty }); };
+
+  if (d.startCore === 0 && d.core >= 1) {
+    totalCreds += g.constructionCost || 0;
+    for (const ci of arr(g.constructionItems)) addM(ci.id, ci.name, ci.qty);
+  }
+  for (let lv = Math.max(1, d.startCore); lv < d.core; lv++) {
+    const upgMod = state.modulesByNick.get(g.coreRecipe?.[String(lv)] || (lv >= 3 ? 'module_coreupgrade_adv' : 'module_coreupgrade'));
+    if (upgMod) {
+      const bom = resolveRecipeInputs(upgMod, 1, facKey, false, state.wbAltChoice, state.wbDynChoice);
+      totalCreds += bom.totalCredits; for (const m of bom.materials) addM(m.id, m.name, m.qty);
+    }
+  }
+  for (const mNick of (d.modules || [])) {
+    const mod = state.modulesByNick.get(mNick);
+    if (!mod) continue;
+    const bom = resolveRecipeInputs(mod, 1, facKey, false, state.wbAltChoice, state.wbDynChoice);
+    totalCreds += bom.totalCredits; for (const m of bom.materials) addM(m.id, m.name, m.qty);
+  }
+
+  state.wbCustomBom = {
+    title: `Full Base Build (Core ${d.startCore}→${d.core} + ${d.modules.length} Modules)`,
+    subtitle: 'Combined deployment, core upgrades, and module construction Bill of Materials',
+    materials: [...matMap.values()], catalysts: [], totalCredits: totalCreds
+  };
+  document.querySelector('[data-tab="crafter"]').click();
+  renderCatalogList(); renderWorkbench();
+};
+
+window.syncDesignToPobMarket = function() {
+  const ctx = getTargetContext();
+  if (!ctx.isPob) return;
+  const activeSet = new Set(getActiveDesign().activeRecipes || []);
+  if (!activeSet.size) { alert('Check at least one active recipe to sync.'); return; }
+
+  const facKey = document.getElementById('p-affiliation').value;
+  const buys = new Set(), sells = new Set();
+  for (const rNick of activeSet) {
+    const r = state.recipesByNick.get(rNick);
+    if (!r) continue;
+    for (const o of getEffectiveOutputs(r, facKey)) if (state.goods.has(o.id)) sells.add(o.id);
+    for (const c of r.consumed) if (state.goods.has(c.id)) buys.add(c.id);
+    for (const a of r.alts) if (a.items[0] && state.goods.has(a.items[0].id)) buys.add(a.items[0].id);
+  }
+
+  const newMarkets = [];
+  for (const gId of sells) {
+    const g = state.goods.get(gId), bestBuyer = findBestBuyer(gId, ctx.base);
+    newMarkets.push({ g: gId, mode: 'sell', price: bestBuyer ? Math.max(1, Math.round(bestBuyer.price * 0.75)) : Math.max(1, g.price) });
+  }
+  for (const gId of buys) {
+    if (sells.has(gId)) continue;
+    const g = state.goods.get(gId), bestSeller = findBestSeller(gId, ctx.base, 'cheapest').best;
+    newMarkets.push({ g: gId, mode: 'buy', price: bestSeller ? Math.round(bestSeller.price * 1.15) : Math.max(1, g.price) });
+  }
+
+  ctx.pob.markets = newMarkets; ctx.pob.fromCorp = false;
+  savePOBs();
+  alert(`Synced ${newMarkets.length} commodities (${sells.size} SELLS, ${newMarkets.length - sells.size} BUYS) into "${ctx.pob.name}" for index.html!`);
+};
+
+// ---------- TAB 3: PRODUCTION PROFIT ----------
+function renderProfitTab() {
+  const tbody = document.getElementById('pr-tbody');
+  if (!state.pob) { tbody.innerHTML = '<tr><td colspan="7" class="empty-state">Waiting for data...</td></tr>'; return; }
+  const ctx = getTargetContext(), facKey = document.getElementById('p-affiliation').value;
+  const catFilter = document.getElementById('pr-cat').value, basis = document.getElementById('pr-basis').value;
+  const sort = document.getElementById('pr-sort').value, allowMined = document.getElementById('pr-allow-mined').checked;
+
+  const rows = [];
+  for (const r of state.allCatalog) {
+    if (r.kind !== 'recipe' || !r.loop) continue;
+    if (catFilter !== 'ALL' && r.cat !== catFilter) continue;
+    const st = getAffiliationStatus(r, facKey);
+    if (!st.usable) continue;
+
+    let inCost = 0, inVol = 0, hasMined = false, inDetails = [];
+    for (const c of r.consumed) {
+      const q = Math.ceil(c.qty * st.mult), bs = findBestSeller(c.id, ctx.base, basis).best;
+      inVol += q * (state.goods.get(c.id)?.vol || 1);
+      if (!bs) hasMined = true; else inCost += bs.price * q;
+      inDetails.push(`${q}× ${c.name}`);
+    }
+    for (const a of r.alts) {
+      const q = Math.ceil(a.qty * st.mult); let bestAlt = null, bestId = a.items[0]?.id;
+      for (const opt of a.items) { const bs = findBestSeller(opt.id, ctx.base, basis).best; if (bs && (!bestAlt || bs.price < bestAlt.price)) { bestAlt = { ...bs, name: opt.name }; bestId = opt.id; } }
+      inVol += q * (state.goods.get(bestId)?.vol || 1);
+      if (!bestAlt) hasMined = true; else inCost += bestAlt.price * q;
+      inDetails.push(`${q}× ${bestAlt ? bestAlt.name : a.items[0]?.name}`);
+    }
+    for (const dOpts of r.dynamicInputs) {
+      let bestD = null, bestId = dOpts[0]?.id, bestQ = Math.ceil((dOpts[0]?.qty || 0) * st.mult);
+      for (const opt of dOpts) { const q = Math.ceil(opt.qty * st.mult), bs = findBestSeller(opt.id, ctx.base, basis).best; if (bs && (!bestD || bs.price * q < bestD.cost)) { bestD = { cost: bs.price * q, name: opt.name, q }; bestId = opt.id; bestQ = q; } }
+      inVol += (bestD ? bestD.q : bestQ) * (state.goods.get(bestId)?.vol || 1);
+      if (!bestD) hasMined = true; else inCost += bestD.cost;
+      inDetails.push(bestD ? `${bestD.q}× ${bestD.name}` : `${bestQ}× ${dOpts[0].name}`);
+    }
+    if (hasMined && !allowMined) continue;
+
+    let outVal = 0, outDetails = [];
+    for (const o of getEffectiveOutputs(r, facKey)) {
+      const bb = findBestBuyer(o.id, ctx.base);
+      if (bb) outVal += bb.price * o.qty;
+      outDetails.push(`${o.qty}× ${o.name}`);
+    }
+    if (outVal <= 0) continue;
+    const net = outVal - inCost, roi = inCost > 0 ? (net / inCost) * 100 : 999;
+    const effRate = Math.max(0.1, (r.cookRate || 60) * st.mult);
+    const cycleMin = inVol > 0 ? (inVol / effRate) : 1;
+    const perHr = (net / cycleMin) * 60;
+    rows.push({ r, st, hasMined, inCost, outVal, net, roi, effRate, cycleMin, perHr, inDetails, outDetails });
+  }
+
+  rows.sort((a, b) => sort === 'margin' ? b.roi - a.roi : (sort === 'rate' ? b.perHr - a.perHr : b.net - a.net));
+  tbody.innerHTML = rows.slice(0, 80).map(x => `
+    <tr>
+      <td><strong>${esc(x.r.name)}</strong> ${x.st.mult < 1 ? `<span class="tag tag-star">×${x.st.mult}</span>` : ''} ${x.hasMined ? '<span class="tag tag-rep">MINED</span>' : ''}<span class="sub">${esc(x.r.cat)}</span></td>
+      <td>${x.inCost.toLocaleString()} cr<span class="sub">${esc(x.inDetails.slice(0, 3).join(', '))}${x.inDetails.length > 3 ? '...' : ''}</span></td>
+      <td>${x.outVal.toLocaleString()} cr<span class="sub">${esc(x.outDetails.join(', '))}</span></td>
+      <td class="num ${x.net >= 0 ? 'profit' : 'loss'}">${(x.net >= 0 ? '+' : '') + x.net.toLocaleString()} cr<span class="sub">${Math.round(x.perHr).toLocaleString()} cr/hr</span></td>
+      <td class="num">${x.roi >= 999 ? '∞' : Math.round(x.roi) + '%'}</td>
+      <td class="num">${fmtTime(x.cycleMin * 60)}<span class="sub">${Number(x.effRate.toFixed(1))} m³/min</span></td>
+      <td><button class="btn btn-sm" onclick="openInCrafter('${esc(x.r.nick)}')">Plan &amp; Source</button></td>
+    </tr>
+  `).join('') || '<tr><td colspan="7" class="empty-state">No profitable loops match (check "Include Mined/Non-NPC Inputs" to include ore refining).</td></tr>';
+}
+
+window.openInCrafter = function(nick) {
+  document.querySelector('[data-tab="crafter"]').click();
+  selectCatalogItem(nick);
+};
+
+// ---------- TAB 4: REFERENCE ----------
+function renderReferenceTab() {
+  const div = document.getElementById('ref-content');
+  if (!state.pob) { div.innerHTML = '<div class="empty-state">Waiting for POB data...</div>'; return; }
+  const g = state.pob.general || {};
+  div.innerHTML = `
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(380px,1fr)); gap:14px; margin-bottom:14px;">
+      <div class="panel">
+        <strong style="color:var(--gold);">DEPLOYMENT, CORE STORAGE &amp; UPKEEP (base.cfg)</strong>
+        <ul style="padding-left:18px; margin-top:8px;">
+          <li>Deploy Ship: <strong>Heavy Lifter</strong> + <strong>${(g.constructionCost || 2500000).toLocaleString()} cr</strong></li>
+          <li>Deploy Mats: ${arr(g.constructionItems).map(x => `${x.qty}× ${esc(x.name)}`).join(', ')}</li>
+          <li>Core Storage: ${Object.entries(g.coreStorage || {}).map(([k, v]) => `Core ${k}: <strong>${Number(v).toLocaleString()}u</strong>`).join(' · ')}</li>
+          <li>Crew Upkeep: <strong>Core × 200 Crew</strong> + Consumer Goods + Food (${arr(g.crewFoodItems).map(id => esc(state.goods.get(id)?.name || id)).join(', ')})</li>
+          <li>Repair Mats: ${arr(g.repairItems).map(x => `${x.qty}× ${esc(x.name)}`).join(', ')}</li>
+          <li>Banned Systems: ${arr(g.bannedSystems).map(sk => esc(state.sysList[state.sysIdx.get(sk)]?.name || sk)).join(', ')}</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <strong style="color:var(--gold);">BASE ARCHETYPES (base_archtypes.cfg)</strong>
+        <div class="table-wrap" style="margin-top:8px;"><table><thead><tr><th>Archetype</th><th>Shield</th><th>Vuln Window</th><th>Notes</th></tr></thead><tbody>
+          ${arr(state.pob.archetypes).map(a => `<tr><td><strong>${esc(a.nick.toUpperCase())}</strong></td><td>${a.shield ? 'Yes' : 'No'}</td><td>${a.vuln ? 'Yes' : 'No'}</td><td>${a.lockModules ? 'Locked Modules' : (a.defaultModule ? 'Default: ' + esc(a.defaultModule) : 'Full Modular')}</td></tr>`).join('')}
+        </tbody></table></div>
+      </div>
+    </div>
+    <div class="panel">
+      <strong style="color:var(--gold);">ALL BASE MODULES &amp; UNLOCKED CRAFT TYPES</strong>
+      <div class="table-wrap" style="margin-top:8px;"><table><thead><tr><th>Module</th><th>Type</th><th class="num">Core</th><th class="num">Storage</th><th>Unlocks Craft Lists</th><th></th></tr></thead><tbody>
+        ${arr(state.pob.modules).map(m => `<tr>
+          <td><strong>${esc(m.name)}</strong> ${m.restricted ? '<span class="tag tag-illegal">RESTRICTED</span>' : ''}</td>
+          <td>${esc(m.buildType || '-')}</td>
+          <td class="num">${m.reqLevel || 0}+</td>
+          <td class="num">${m.cargoStorage ? '+' + Number(m.cargoStorage).toLocaleString() : '-'}</td>
+          <td>${arr(m.craftLists).map(c => `<span class="tag">${esc(c)}</span>`).join(' ')}</td>
+          <td><button class="btn btn-secondary btn-sm" onclick="openInCrafter('${esc(m.nick)}')">Materials</button></td>
+        </tr>`).join('')}
+      </tbody></table></div>
+    </div>
+  `;
+}
+
+// ---------- DISCORD EXPORT ----------
+window.openWorkbenchDiscord = function() {
+  const p = state._lastWbPlan; if (!p) return;
+  const lines = [
+    `### 🏗️ POB Supply Plan: ${p.title}`,
+    `> **Target:** \`${p.target}\` · **Volume:** \`${p.totalVol.toLocaleString()} m³\` · **Est. Cost:** \`${p.grandTotalCredits.toLocaleString()} cr\``,
+    `> **Hauling:** \`${p.trips.length} trip(s)\` · \`${p.totalJumps} jumps\` (${fmtTime(p.totalTripSec)})`,
+    ``, `**Materials:**`,
+    ...p.rows.map(m => m.chosenSeller
+      ? `- **${m.qty.toLocaleString()}× ${m.name}** — ${m.chosenSeller.base.name} (\`${m.chosenSeller.price.toLocaleString()} cr/u\`, \`${m.totalCost.toLocaleString()} cr\`)`
+      : `- **${m.qty.toLocaleString()}× ${m.name}** — *Mined / Non-NPC*`)
+  ];
+  document.getElementById('dm-prev').textContent = lines.join('\n');
+  document.getElementById('discord-modal').classList.remove('hidden');
+};
+window.closeDiscordModal = () => document.getElementById('discord-modal').classList.add('hidden');
+window.copyModalText = () => { navigator.clipboard?.writeText(document.getElementById('dm-prev').textContent); closeDiscordModal(); };
+
+function renderAll() { renderCatalogList(); renderWorkbench(); renderBuilderTab(); renderProfitTab(); renderReferenceTab(); }
+
+// ---------- EVENTS & BOOT ----------
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
+  });
+});
+
+document.querySelectorAll('#bp-core-pills .core-pill').forEach(btn => {
+  btn.addEventListener('click', () => {
+    getActiveDesign().core = parseInt(btn.dataset.core, 10);
+    saveDesigns(); renderBuilderTab();
+  });
+});
+
+function debounce(fn, ms = 120) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+
+['c-kind', 'c-cat', 'c-access'].forEach(id => document.getElementById(id).addEventListener('change', renderCatalogList));
+document.getElementById('c-search').addEventListener('input', debounce(renderCatalogList, 100));
+document.getElementById('p-target').addEventListener('change', () => { onTargetChanged(); renderWorkbench(); renderProfitTab(); });
+document.getElementById('p-affiliation').addEventListener('change', renderAll);
+
+['g-jump-mode', 'g-avoid-hostile-gates', 'g-hide-nonmbase', 'g-fast-dock'].forEach(id => {
+  document.getElementById(id).addEventListener('change', () => { saveSharedPrefs(); rebuildGraph(); renderAll(); });
+});
+document.getElementById('g-rep-profile').addEventListener('change', () => { saveSharedPrefs(); applyRepPreset(); rebuildGraph(); renderAll(); });
+document.getElementById('g-min-dock-rep').addEventListener('change', () => { saveSharedPrefs(); renderAll(); });
+document.getElementById('g-cargo').addEventListener('input', debounce(() => { saveSharedPrefs(); renderWorkbench(); }, 140));
+document.getElementById('g-cruise-speed').addEventListener('input', debounce(() => {
+  state.cruiseKmS = Math.max(50, Number(document.getElementById('g-cruise-speed').value) || 350) / 1000;
+  state.intraCache = new Map(); state.sysPathCache = new Map();
+  saveSharedPrefs(); rebuildGraph(); renderAll();
+}, 160));
+
+document.getElementById('bp-start-core').addEventListener('change', e => { getActiveDesign().startCore = parseInt(e.target.value, 10); saveDesigns(); renderBuilderTab(); });
+['pr-cat', 'pr-basis', 'pr-sort', 'pr-allow-mined'].forEach(id => document.getElementById(id).addEventListener('change', renderProfitTab));
+
+function loadFile(file) {
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = async ev => {
+    try {
+      const txt = ev.target.result, data = JSON.parse(txt);
+      localStorage.setItem(USE_CUSTOM_BUNDLE_KEY, '1');
+      await saveBundle(txt);
+      document.getElementById('dropzone').classList.add('hidden');
+      document.getElementById('btnShowLoader').style.display = 'inline-block';
+      initFromData(data);
+    } catch (e) { alert('Invalid JSON: ' + e.message); }
+  };
+  r.readAsText(file);
+}
+document.getElementById('fileInput').addEventListener('change', e => loadFile(e.target.files[0]));
+window.addEventListener('keydown', e => { if (e.key === 'Escape') closeDiscordModal(); });
+
+async function boot() {
+  loadPOBs(); loadJumpRules();
+  const isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+  const cachedTxt = await getSavedBundleStr();
+
+  if (isHttp && localStorage.getItem(USE_CUSTOM_BUNDLE_KEY) !== '1') {
+    try {
+      const res = await fetch('./discovery_data.json', { cache: 'no-cache' });
+      if (res.ok) {
+        const txt = await res.text(), data = JSON.parse(txt);
+        await saveBundle(txt);
+        document.getElementById('dropzone').classList.add('hidden');
+        document.getElementById('btnShowLoader').style.display = 'inline-block';
+        initFromData(data);
+        return;
+      }
+    } catch (e) {}
+  }
+
+  if (cachedTxt) {
+    document.getElementById('dropzone').classList.add('hidden');
+    document.getElementById('btnShowLoader').style.display = 'inline-block';
+    initFromData(JSON.parse(cachedTxt));
+  } else {
+    document.getElementById('summaryText').textContent = 'Load discovery_data.json to start.';
+  }
+}
+
+window.addEventListener('DOMContentLoaded', boot);
+</script>
+</body>
+</html>
