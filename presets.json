@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generated": "2026-12-10T21:37:35.087Z",
+  "generated": "2026-12-11T17:58:02.646Z",
   "profiles": [
     {
       "id": "corp_gateway_default_1",
@@ -15,8 +15,8 @@
         "repProfile": "dsy_license_co_nws_grp",
         "repOverrides": {},
         "minDockRep": "-0.54",
-        "blockRegions": "Ga, copernicus, alaska, kepler, galileo, omega-5",
-        "blockGoods": "Fire pearls, Detroit Light Arms, Daumann, Counterfeit, Hybrid, Military, Kemwer, Nox, Black, Amulets, Volgo",
+        "blockRegions": "",
+        "blockGoods": "",
         "blockBases": "Landing, Atmosphere, Montelimar, Heaton, Clisham",
         "catStandard": true,
         "catTech": false,
@@ -26,6 +26,7 @@
         "hideNonMbase": true,
         "fastDock": true,
         "includePobs": true,
+        "includeCorpRules": true,
         "prefMode": "boost",
         "prefFacEnabled": true,
         "prefGoodEnabled": true,
@@ -103,22 +104,7 @@
           "commodity_super_alloys",
           "commodity_copper"
         ],
-        "jumpRules": {
-          "hi01>ew04": "unstable",
-          "ew04>hi01": "unstable",
-          "ew04>rh08": "unstable",
-          "rh08>ew04": "unstable",
-          "li05>st01": "unstable",
-          "st01>li05": "unstable",
-          "bw10>iw11": "unstable",
-          "iw11>bw10": "unstable",
-          "br08>ga08": "unstable",
-          "ga08>br08": "unstable",
-          "br05>ew08": "unstable",
-          "ew08>br05": "unstable",
-          "hi01>st06": "unstable",
-          "st06>hi01": "unstable"
-        }
+        "jumpRules": {}
       }
     },
     {
@@ -134,8 +120,8 @@
         "repProfile": "dsy_license_co_nws_grp",
         "repOverrides": {},
         "minDockRep": "-0.54",
-        "blockRegions": "Ga, copernicus, alaska, kepler, galileo, omega-5",
-        "blockGoods": "Fire pearls, Detroit Light Arms, Daumann, Counterfeit, Hybrid, Military, Kemwer, Nox, Black, Amulets, Volgo",
+        "blockRegions": "",
+        "blockGoods": "",
         "blockBases": "Landing, Atmosphere, Montelimar, Heaton, Clisham",
         "catStandard": true,
         "catTech": false,
@@ -145,6 +131,7 @@
         "hideNonMbase": true,
         "fastDock": true,
         "includePobs": true,
+        "includeCorpRules": true,
         "prefMode": "boost",
         "prefFacEnabled": true,
         "prefGoodEnabled": true,
@@ -222,22 +209,7 @@
           "commodity_super_alloys",
           "commodity_copper"
         ],
-        "jumpRules": {
-          "hi01>ew04": "unstable",
-          "ew04>hi01": "unstable",
-          "ew04>rh08": "unstable",
-          "rh08>ew04": "unstable",
-          "li05>st01": "unstable",
-          "st01>li05": "unstable",
-          "bw10>iw11": "unstable",
-          "iw11>bw10": "unstable",
-          "br08>ga08": "unstable",
-          "ga08>br08": "unstable",
-          "br05>ew08": "unstable",
-          "ew08>br05": "unstable",
-          "hi01>st06": "unstable",
-          "st06>hi01": "unstable"
-        }
+        "jumpRules": {}
       }
     }
   ],
@@ -267,12 +239,12 @@
         },
         {
           "f": "bw16_02_base",
-          "t": "pob_pob_1796756591500_265",
+          "t": "pob_sb_0425a6b6-86ea-4ed8-afbe-2e21f719efc7",
           "g": "__EMPTY__",
           "hops": null
         },
         {
-          "f": "pob_pob_1796756591500_265",
+          "f": "pob_sb_0425a6b6-86ea-4ed8-afbe-2e21f719efc7",
           "t": "ew12_02_base",
           "g": "commodity_niobium",
           "hops": null
@@ -328,12 +300,12 @@
         },
         {
           "f": "bw03_01_base",
-          "t": "pob_pob_1796754755308_986",
+          "t": "pob_sb_acd6cbd3-5b96-442d-92d8-f3385cc54b99",
           "g": "__EMPTY__",
           "hops": null
         },
         {
-          "f": "pob_pob_1796754755308_986",
+          "f": "pob_sb_acd6cbd3-5b96-442d-92d8-f3385cc54b99",
           "t": "bw10_01_base",
           "g": "commodity_silver",
           "hops": null
@@ -395,12 +367,12 @@
         },
         {
           "f": "bw03_01_base",
-          "t": "pob_pob_1796754755308_986",
+          "t": "pob_sb_acd6cbd3-5b96-442d-92d8-f3385cc54b99",
           "g": "__EMPTY__",
           "hops": null
         },
         {
-          "f": "pob_pob_1796754755308_986",
+          "f": "pob_sb_acd6cbd3-5b96-442d-92d8-f3385cc54b99",
           "t": "bw10_01_base",
           "g": "commodity_silver",
           "hops": null
@@ -516,7 +488,7 @@
       "note": "",
       "legs": [
         {
-          "f": "pob_pob_1796756591500_265",
+          "f": "pob_sb_0425a6b6-86ea-4ed8-afbe-2e21f719efc7",
           "t": "ku04_03_base",
           "g": "commodity_niobium",
           "hops": null
@@ -559,7 +531,7 @@
         },
         {
           "f": "bw16_02_base",
-          "t": "pob_pob_1796756591500_265",
+          "t": "pob_sb_0425a6b6-86ea-4ed8-afbe-2e21f719efc7",
           "g": "__EMPTY__",
           "hops": null
         }
@@ -1199,28 +1171,9 @@
   ],
   "pobs": [
     {
-      "id": "pob_1796754755308_986",
-      "name": "Falster Station (POB)",
-      "sysKey": "bw03",
-      "faction": "gd_im_grp",
-      "alwaysDock": false,
-      "pos": [
-        -17.3,
-        -0.1,
-        4.2
-      ],
-      "grid": "D5",
-      "fromCorp": true,
-      "markets": [
-        {
-          "g": "commodity_silver",
-          "mode": "sell",
-          "price": 110
-        }
-      ]
-    },
-    {
-      "id": "pob_1796756591500_265",
+      "id": "sb_0425a6b6-86ea-4ed8-afbe-2e21f719efc7",
+      "sbId": "0425a6b6-86ea-4ed8-afbe-2e21f719efc7",
+      "clientId": "pob_1796756591500_265",
       "name": "Riau Base (POB)",
       "sysKey": "bw08",
       "faction": "gd_im_grp",
@@ -1232,11 +1185,36 @@
       ],
       "grid": "E3",
       "fromCorp": true,
+      "submittedSb": false,
       "markets": [
         {
           "g": "commodity_niobium",
           "mode": "sell",
           "price": 115
+        }
+      ]
+    },
+    {
+      "id": "sb_acd6cbd3-5b96-442d-92d8-f3385cc54b99",
+      "sbId": "acd6cbd3-5b96-442d-92d8-f3385cc54b99",
+      "clientId": "pob_1796754755308_986",
+      "name": "Falster Station (POB)",
+      "sysKey": "bw03",
+      "faction": "gd_im_grp",
+      "alwaysDock": false,
+      "pos": [
+        -17.3,
+        -0.1,
+        4.2
+      ],
+      "grid": "D5",
+      "fromCorp": true,
+      "submittedSb": false,
+      "markets": [
+        {
+          "g": "commodity_silver",
+          "mode": "sell",
+          "price": 110
         }
       ]
     }

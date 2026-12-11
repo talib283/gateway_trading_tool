@@ -241,11 +241,11 @@
         </select>
       </div>
       <div class="field">
-        <label>Exclude Regions / Systems</label>
+        <label>Exclude Regions / Systems <span id="corp-reg-badge" class="tag tag-gold hidden" style="cursor:pointer; margin-left:4px;" onclick="document.getElementById('jmp-drawer').classList.remove('hidden')"></span></label>
         <input type="text" id="g-block-regions" placeholder="e.g. Ga, Omega-5">
       </div>
       <div class="field">
-        <label>Exclude Commodities</label>
+        <label>Exclude Commodities <span id="corp-good-badge" class="tag tag-gold hidden" style="cursor:pointer; margin-left:4px;" onclick="document.getElementById('jmp-drawer').classList.remove('hidden')"></span></label>
         <input type="text" id="g-block-goods" placeholder="e.g. Water, Basic Alloy">
       </div>
       <div class="field">
@@ -263,6 +263,7 @@
       <label class="check-field" style="color:var(--amber);"><input type="checkbox" id="g-hide-nonmbase" checked> Verified Bases Only</label>
       <label class="check-field" style="color:var(--green-bright);"><input type="checkbox" id="g-fast-dock"> Fast Dock</label>
       <label class="check-field" style="color:var(--gold-bright);"><input type="checkbox" id="g-include-pobs" checked> Include POBs</label>
+      <label class="check-field" style="color:var(--gold-bright);"><input type="checkbox" id="g-include-corp-rules" checked> Include Corp Blocks</label>
       
       <div class="badge-btns">
         <button class="btn btn-secondary btn-sm" id="btn-pob-drawer">POBs (0)</button>
@@ -279,13 +280,19 @@
     <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
       <div>
         <strong style="color:var(--gold-bright);">PLAYER-OWNED BASES (POBs)</strong>
-        <span style="color:var(--muted); font-size:11.5px; margin-left:8px;">Add modular player installations with /pos coordinates or Grid Square and their buy/sell prices.</span>
+        <span style="color:var(--muted); font-size:11.5px; margin-left:8px;">Add personal POBs locally, or submit/update shared Corp POBs (Admin-approved).</span>
       </div>
-      <div style="display:flex; gap:6px;">
-        <button class="btn btn-secondary btn-sm hidden" id="pob-restore-corp" onclick="restoreCorpPobs()">Restore Corp POBs</button>
+      <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+        <span id="pob-sb-badge" class="tag tag-vol">PUBLIC</span>
+        <button class="btn btn-secondary btn-sm" onclick="syncCorpPobsFromSupabase(true)">Refresh Corp</button>
+        <button class="btn btn-sm" id="pob-sb-login-btn" onclick="openSbAuthModal()">Unlock Corp Submit</button>
+        <button class="btn btn-secondary btn-sm hidden" id="pob-sb-logout-btn" onclick="sbLogout()">Log Out</button>
+        <button class="btn btn-secondary btn-sm hidden" id="pob-restore-corp" onclick="restoreCorpPobs()">Restore Hidden Corp</button>
         <button class="btn btn-secondary btn-sm" onclick="clearUserPobs()">Clear Personal POBs</button>
       </div>
     </div>
+    <div id="pob-sb-status" style="font-size:11.5px; color:var(--muted); margin-top:4px;"></div>
+    <div id="pob-pending-box" class="hidden" style="margin-top:10px; background:var(--panel2); border:1px solid var(--gold); border-radius:6px; padding:10px;"></div>
 
     <div style="margin-top:10px; background:var(--panel2); padding:10px; border-radius:5px; border:1px solid var(--border);">
       <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:8px; align-items:end;">
@@ -350,15 +357,26 @@
     <div id="pob-list" style="margin-top:10px; display:flex; flex-direction:column; gap:6px; max-height:360px; overflow-y:auto;"></div>
   </div>
   
-  <!-- COLLAPSIBLE UNSTABLE / BLOCKED JUMP LINKS -->
+  <!-- COLLAPSIBLE UNSTABLE / BLOCKED JUMPS & CORP EXCLUSIONS -->
   <div id="jmp-drawer" class="drawer hidden">
     <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
       <div>
-        <strong style="color:var(--gold-bright);">CUSTOM UNSTABLE / BLOCKED JUMP LINKS</strong>
-        <span style="color:var(--muted); font-size:11.5px; margin-left:8px;">Mark specific Jump Holes/Gates (e.g. Omicron Alpha ↔ Omicron Theta) so routes won't use them.</span>
+        <strong style="color:var(--gold-bright);">BLOCKED JUMPS &amp; CORP EXCLUSIONS</strong>
+        <span style="color:var(--muted); font-size:11.5px; margin-left:8px;">Add personal blocks or submit Jump / Region / Commodity blocks to Corp (Admin-approved).</span>
       </div>
-      <button class="btn btn-secondary btn-sm" onclick="clearJumpRules()">Clear All Rules</button>
+      <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+        <span id="rule-sb-badge" class="tag tag-vol">PUBLIC</span>
+        <button class="btn btn-secondary btn-sm" onclick="syncCorpRulesFromSupabase(true)">Refresh Corp</button>
+        <button class="btn btn-sm" id="rule-sb-login-btn" onclick="openSbAuthModal()">Unlock Corp Submit</button>
+        <button class="btn btn-secondary btn-sm hidden" id="rule-sb-logout-btn" onclick="sbLogout()">Log Out</button>
+        <button class="btn btn-secondary btn-sm hidden" id="rule-restore-corp" onclick="restoreHiddenCorpRules()">Restore Hidden Corp</button>
+        <button class="btn btn-sm hidden" id="rule-push-all-jumps" onclick="submitAllPersonalJumpsToCorp()">↑ All Jumps to Corp</button>
+        <button class="btn btn-secondary btn-sm" onclick="clearJumpRules()">Clear Personal Jumps</button>
+      </div>
     </div>
+    <div id="rule-sb-status" style="font-size:11.5px; color:var(--muted); margin-top:4px;"></div>
+    <div id="rule-pending-box" class="hidden" style="margin-top:10px; background:var(--panel2); border:1px solid var(--gold); border-radius:6px; padding:10px;"></div>
+
     <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:end; margin-top:10px; background:var(--panel2); padding:9px; border-radius:5px; border:1px solid var(--border);">
       <div class="field" style="min-width:190px; flex:1;">
         <label>From System</label>
@@ -376,9 +394,31 @@
         </select>
       </div>
       <label class="check-field" style="padding-bottom:6px;"><input type="checkbox" id="jmp-both-ways" checked> Both Ways (A ↔ B)</label>
-      <button class="btn" onclick="addJumpRuleFromUI()">+ Add Rule</button>
+      <button class="btn btn-secondary" onclick="addJumpRuleFromUI()">+ Personal</button>
+      <button class="btn" id="btn-submit-jmp-corp" onclick="submitJumpRuleFromUI()">Submit to Corp</button>
     </div>
     <div id="jmp-rules-list" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;"></div>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:12px; margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+      <div style="background:var(--panel2); border:1px solid var(--border); border-radius:5px; padding:10px;">
+        <label style="display:block; font-size:10.5px; text-transform:uppercase; color:var(--gold); font-weight:700; margin-bottom:6px;">Corp Excluded Regions / Systems</label>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="corp-reg-input" placeholder="e.g. Ga, Omega-5 (comma-separated)" style="flex:1; background:var(--bg); border:1px solid var(--border); color:var(--text); padding:6px 9px; border-radius:4px; font-size:12px;" onkeydown="if(event.key==='Enter') submitCorpExclude('region')">
+          <button class="btn btn-sm" id="btn-submit-reg-corp" onclick="submitCorpExclude('region')">Submit to Corp</button>
+        </div>
+        <div id="corp-reg-list" style="display:flex; flex-wrap:wrap; gap:5px; margin-top:8px;"></div>
+        <div id="corp-reg-from-personal"></div>
+      </div>
+      <div style="background:var(--panel2); border:1px solid var(--border); border-radius:5px; padding:10px;">
+        <label style="display:block; font-size:10.5px; text-transform:uppercase; color:var(--gold); font-weight:700; margin-bottom:6px;">Corp Excluded Commodities</label>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="corp-good-input" placeholder="e.g. Water, Basic Alloy (comma-separated)" style="flex:1; background:var(--bg); border:1px solid var(--border); color:var(--text); padding:6px 9px; border-radius:4px; font-size:12px;" onkeydown="if(event.key==='Enter') submitCorpExclude('good')">
+          <button class="btn btn-sm" id="btn-submit-good-corp" onclick="submitCorpExclude('good')">Submit to Corp</button>
+        </div>
+        <div id="corp-good-list" style="display:flex; flex-wrap:wrap; gap:5px; margin-top:8px;"></div>
+        <div id="corp-good-from-personal"></div>
+      </div>
+    </div>
   </div>
   
   <!-- COLLAPSIBLE SAVED DISPATCH BOARD (BOOKMARKS) -->
@@ -1061,6 +1101,40 @@
   </div>
 </div>
 
+<div id="sb-auth-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeSbAuthModal()">
+  <div class="modal-card" style="max-width:420px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong style="color:var(--gold-bright); font-size:14px;">CORP POB ACCESS</strong>
+      <button class="btn btn-secondary btn-sm" onclick="closeSbAuthModal()">Cancel (Esc)</button>
+    </div>
+    <div id="sb-gate-member">
+      <div class="field" style="margin-bottom:10px;">
+        <label>Corporate Passcode (Shared with Dossiers)</label>
+        <input type="password" id="sb-passcode" placeholder="Enter corp passcode..." onkeydown="if(event.key==='Enter') sbMemberLogin()">
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <button class="btn" id="sb-btn-mem" onclick="sbMemberLogin()">Unlock Corp Submit</button>
+        <button class="btn btn-secondary btn-sm" onclick="toggleSbAdminForm(true)">Admin Login</button>
+      </div>
+    </div>
+    <div id="sb-gate-admin" class="hidden">
+      <div class="field" style="margin-bottom:8px;">
+        <label>Admin Email</label>
+        <input type="email" id="sb-adm-email" placeholder="admin@gateway.corp">
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label>Password</label>
+        <input type="password" id="sb-adm-pass" placeholder="Enter admin password..." onkeydown="if(event.key==='Enter') sbAdminLogin()">
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <button class="btn" id="sb-btn-adm" onclick="sbAdminLogin()">Sign In as Admin</button>
+        <button class="btn btn-secondary btn-sm" onclick="toggleSbAdminForm(false)">← Member Passcode</button>
+      </div>
+    </div>
+    <div id="sb-auth-err" style="color:#ff8093; font-size:12px; margin-top:8px;"></div>
+  </div>
+</div>
+
 <script>
 const DB_NAME = 'GatewayTradeDB_v2';
 const DB_VER = 1;
@@ -1310,8 +1384,16 @@ const state = {
   userProfiles: [],
   starterBookmarks: [],
   pobs: [],
+  pobKeyAliases: new Map(),
+  pendingCorpPobs: [],
+  corpRuleRows: [],
+  pendingCorpRules: [],
+  corpJumpRules: new Map(),
+  corpBlockedRegions: [],
+  corpBlockedGoods: [],
   _pobDraftMarkets: [],
   _pobEditId: null,
+  _pobUpdateTargetId: null,
   cruiseKmS: 0.30,
   intraCache: new Map(),
   sysPathCache: new Map(),
@@ -1430,6 +1512,7 @@ function normalizeProfileSettings(s = {}) {
     hideNonMbase: s.hideNonMbase !== undefined ? !!s.hideNonMbase : true,
     fastDock: !!s.fastDock,
 	includePobs: s.includePobs !== undefined ? !!s.includePobs : true,
+	includeCorpRules: s.includeCorpRules !== undefined ? !!s.includeCorpRules : true,
     prefMode: s.prefMode || 'boost',
     prefFacEnabled: s.prefFacEnabled !== undefined ? !!s.prefFacEnabled : true,
     prefGoodEnabled: s.prefGoodEnabled !== undefined ? !!s.prefGoodEnabled : true,
@@ -1513,6 +1596,7 @@ function captureCurrentProfileSettings() {
     hideNonMbase: document.getElementById('g-hide-nonmbase').checked,
     fastDock: document.getElementById('g-fast-dock').checked,
 	includePobs: document.getElementById('g-include-pobs').checked,
+	  includeCorpRules: document.getElementById('g-include-corp-rules').checked,
     prefMode: document.getElementById('pref-mode').value,
     prefFacEnabled: document.getElementById('pref-fac-enabled').checked,
     prefGoodEnabled: document.getElementById('pref-good-enabled').checked,
@@ -1576,6 +1660,7 @@ function applyProfileSettings(rawCfg, skipHeavyRender = false) {
     document.getElementById('g-hide-nonmbase').checked = c.hideNonMbase;
     document.getElementById('g-fast-dock').checked = c.fastDock;
 	document.getElementById('g-include-pobs').checked = c.includePobs;
+	document.getElementById('g-include-corp-rules').checked = c.includeCorpRules;
     updatePobBtn();
     document.getElementById('pref-mode').value = c.prefMode;
     document.getElementById('pref-fac-enabled').checked = c.prefFacEnabled;
@@ -1996,6 +2081,7 @@ function savePrefs() {
       hideNonMbase: document.getElementById('g-hide-nonmbase').checked,
       fastDock: document.getElementById('g-fast-dock').checked,
 	  includePobs: document.getElementById('g-include-pobs').checked,
+	includeCorpRules: document.getElementById('g-include-corp-rules').checked,
       prefMode: document.getElementById('pref-mode').value,
       prefFacEnabled: document.getElementById('pref-fac-enabled').checked,
       prefGoodEnabled: document.getElementById('pref-good-enabled').checked,
@@ -2033,6 +2119,7 @@ function loadPrefs() {
     if (p.hideNonMbase !== undefined) document.getElementById('g-hide-nonmbase').checked = !!p.hideNonMbase;
     if (p.fastDock !== undefined) document.getElementById('g-fast-dock').checked = !!p.fastDock;
 	if (p.includePobs !== undefined) document.getElementById('g-include-pobs').checked = !!p.includePobs;
+	if (p.includeCorpRules !== undefined) document.getElementById('g-include-corp-rules').checked = !!p.includeCorpRules;
     if (p.prefMode) document.getElementById('pref-mode').value = p.prefMode;
     if (p.prefFacEnabled !== undefined) document.getElementById('pref-fac-enabled').checked = !!p.prefFacEnabled;
     if (p.prefGoodEnabled !== undefined) document.getElementById('pref-good-enabled').checked = !!p.prefGoodEnabled;
@@ -2281,6 +2368,8 @@ function normalizePobObj(p) {
     : [];
   return {
     id: String(p.id || ('pob_' + Date.now() + '_' + Math.floor(Math.random() * 1000))),
+    sbId: p.sbId || null,
+    clientId: p.clientId || null,
     name: String(p.name).trim(),
     sysKey: String(p.sysKey).toLowerCase(),
     faction: String(p.faction || '').toLowerCase(),
@@ -2288,6 +2377,7 @@ function normalizePobObj(p) {
     pos: Array.isArray(p.pos) && p.pos.length >= 3 ? p.pos.slice(0, 3).map(Number) : null,
     grid: String(p.grid || '').toUpperCase(),
     fromCorp: !!p.fromCorp,
+    submittedSb: !!p.submittedSb,
     markets
   };
 }
@@ -2592,14 +2682,336 @@ window.removePobDraftGood = function(idx) {
   renderPobDraftGoods();
 };
 
-window.savePobFromForm = function() {
+const SB_URL = 'https://jfsckezqtfyjnivmxidk.supabase.co';
+const SB_ANON = 'sb_publishable_d39VjbVU7aM-DTZN2aZykw_IqD9Gxvt';
+const SB_MEMBER_EMAIL = 'member@gateway.corp';
+const SB_MEM_KEY = 'GatewayMemberSess_v1';
+const SB_ADM_KEY = 'GatewayAdminSess_v1';
+
+const sb = { token: '', refresh: '', email: '', isAdmin: false, pendingCb: null };
+
+function sbHeaders(withJson = false) {
+  const h = { apikey: SB_ANON, Authorization: 'Bearer ' + (sb.token || SB_ANON) };
+  if (withJson) h['Content-Type'] = 'application/json';
+  return h;
+}
+
+function setPobSbStatus(msg, isErr = false) {
+  const el = document.getElementById('pob-sb-status');
+  if (!el) return;
+  el.style.color = isErr ? '#ff8093' : 'var(--muted)';
+  el.textContent = msg || '';
+}
+
+function updatePobAuthUI() {
+  const authed = !!sb.token;
+  const lbl = !authed ? 'PUBLIC' : (sb.isAdmin ? 'ADMIN' : 'MEMBER');
+  const cls = 'tag ' + (!authed ? 'tag-vol' : (sb.isAdmin ? 'tag-star' : 'tag-gate'));
+  for (const pfx of ['pob', 'rule']) {
+    const badge = document.getElementById(`${pfx}-sb-badge`);
+    if (badge) { badge.textContent = lbl; badge.className = cls; }
+    document.getElementById(`${pfx}-sb-login-btn`)?.classList.toggle('hidden', authed);
+    document.getElementById(`${pfx}-sb-logout-btn`)?.classList.toggle('hidden', !authed);
+  }
+  const jBtn = document.getElementById('btn-submit-jmp-corp');
+  const rBtn = document.getElementById('btn-submit-reg-corp');
+  const gBtn = document.getElementById('btn-submit-good-corp');
+  const txt = sb.isAdmin ? 'Publish to Corp' : 'Submit to Corp';
+  if (jBtn) jBtn.textContent = txt;
+  if (rBtn) rBtn.textContent = txt;
+  if (gBtn) gBtn.textContent = txt;
+  const allJBtn = document.getElementById('rule-push-all-jumps');
+  if (allJBtn) allJBtn.textContent = sb.isAdmin ? '↑ Publish All Jumps' : '↑ Submit All Jumps';
+}
+
+function applySbSession(access, refresh, email, isAdm) {
+  sb.token = access || '';
+  sb.refresh = refresh || '';
+  sb.email = (email || '').toLowerCase();
+  sb.isAdmin = !!isAdm && !!sb.token && (sb.email !== SB_MEMBER_EMAIL);
+  const payload = JSON.stringify({ access: sb.token, refresh: sb.refresh, email: sb.email });
+  if (sb.isAdmin) sessionStorage.setItem(SB_ADM_KEY, payload);
+  else if (sb.token) localStorage.setItem(SB_MEM_KEY, payload);
+  updatePobAuthUI();
+}
+
+function loadSbSession() {
+  try {
+    const adm = JSON.parse(sessionStorage.getItem(SB_ADM_KEY) || 'null');
+    if (adm?.access && adm?.email && adm.email.toLowerCase() !== SB_MEMBER_EMAIL) {
+      applySbSession(adm.access, adm.refresh, adm.email, true);
+      return true;
+    }
+  } catch (e) {}
+  try {
+    const mem = JSON.parse(localStorage.getItem(SB_MEM_KEY) || 'null');
+    if (mem?.access && mem?.email) {
+      applySbSession(mem.access, mem.refresh, mem.email, mem.email.toLowerCase() !== SB_MEMBER_EMAIL);
+      return true;
+    }
+  } catch (e) {}
+  updatePobAuthUI();
+  return false;
+}
+
+async function sbRefreshSession() {
+  if (!sb.refresh) return false;
+  try {
+    const res = await fetch(`${SB_URL}/auth/v1/token?grant_type=refresh_token`, {
+      method: 'POST',
+      headers: { apikey: SB_ANON, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: sb.refresh })
+    });
+    if (!res.ok) return false;
+    const j = await res.json();
+    if (!j.access_token) return false;
+    const em = (j.user?.email || sb.email).toLowerCase();
+    applySbSession(j.access_token, j.refresh_token || sb.refresh, em, em !== SB_MEMBER_EMAIL);
+    return true;
+  } catch (e) { return false; }
+}
+
+async function sbPasswordSignIn(email, password) {
+  const res = await fetch(`${SB_URL}/auth/v1/token?grant_type=password`, {
+    method: 'POST',
+    headers: { apikey: SB_ANON, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password })
+  });
+  const j = await res.json();
+  if (!res.ok || !j.access_token) throw new Error(j.error_description || j.msg || 'Invalid credentials');
+  return j;
+}
+
+window.openSbAuthModal = function(pendingCb = null) {
+  sb.pendingCb = pendingCb;
+  document.getElementById('sb-auth-err').textContent = '';
+  document.getElementById('sb-auth-modal').classList.remove('hidden');
+};
+window.closeSbAuthModal = function() {
+  sb.pendingCb = null;
+  document.getElementById('sb-auth-modal').classList.add('hidden');
+};
+window.toggleSbAdminForm = function(showAdm) {
+  document.getElementById('sb-gate-member').classList.toggle('hidden', showAdm);
+  document.getElementById('sb-gate-admin').classList.toggle('hidden', !showAdm);
+  document.getElementById('sb-auth-err').textContent = '';
+};
+
+window.sbMemberLogin = async function() {
+  const err = document.getElementById('sb-auth-err');
+  err.textContent = '';
+  const code = document.getElementById('sb-passcode').value;
+  if (!code) { err.textContent = 'Enter the corporate passcode.'; return; }
+  const btn = document.getElementById('sb-btn-mem');
+  btn.disabled = true;
+  try {
+    const j = await sbPasswordSignIn(SB_MEMBER_EMAIL, code);
+    applySbSession(j.access_token, j.refresh_token, j.user?.email || SB_MEMBER_EMAIL, false);
+    document.getElementById('sb-passcode').value = '';
+    const cb = sb.pendingCb;
+    closeSbAuthModal();
+    await Promise.all([syncCorpPobsFromSupabase(false), syncCorpRulesFromSupabase(false)]);
+    if (cb) await cb();
+  } catch (e) {
+    err.textContent = 'Incorrect corporate passcode.';
+  } finally { btn.disabled = false; }
+};
+
+window.sbAdminLogin = async function() {
+  const err = document.getElementById('sb-auth-err');
+  err.textContent = '';
+  const email = document.getElementById('sb-adm-email').value.trim();
+  const pass = document.getElementById('sb-adm-pass').value;
+  const btn = document.getElementById('sb-btn-adm');
+  btn.disabled = true;
+  try {
+    const j = await sbPasswordSignIn(email, pass);
+    const actual = (j.user?.email || email).toLowerCase();
+    if (actual === SB_MEMBER_EMAIL) throw new Error('Use Member Passcode for the member account.');
+    applySbSession(j.access_token, j.refresh_token, actual, true);
+    document.getElementById('sb-adm-pass').value = '';
+    const cb = sb.pendingCb;
+    closeSbAuthModal();
+    await Promise.all([syncCorpPobsFromSupabase(false), syncCorpRulesFromSupabase(false)]);
+    if (cb) await cb();
+  } catch (e) {
+    err.textContent = e.message;
+  } finally { btn.disabled = false; }
+};
+
+window.sbLogout = function() {
+  sessionStorage.removeItem(SB_ADM_KEY);
+  localStorage.removeItem(SB_MEM_KEY);
+  sb.token = ''; sb.refresh = ''; sb.email = ''; sb.isAdmin = false;
+  state.pendingCorpPobs = [];
+  state.pendingCorpRules = [];
+  updatePobAuthUI();
+  syncCorpPobsFromSupabase(false);
+  syncCorpRulesFromSupabase(false);
+};
+
+async function sbFetch(path, opts = {}, retried = false) {
+  let res = await fetch(`${SB_URL}/rest/v1/${path}`, { ...opts, headers: { ...sbHeaders(!!opts.body), ...(opts.headers || {}) } });
+  if (res.status === 401 && sb.refresh && !retried && await sbRefreshSession()) {
+    return sbFetch(path, opts, true);
+  }
+  return res;
+}
+
+window.syncCorpPobsFromSupabase = async function(manual = false) {
+  try {
+    const filter = sb.isAdmin ? '' : '&status=eq.approved';
+    const res = await sbFetch(`corp_pobs?select=*&order=created_at.desc${filter}`);
+    if (res.status === 401 && sb.token) { sbLogout(); return; }
+    if (!res.ok) {
+      if (manual) setPobSbStatus(`Corp sync failed (${res.status}).`, true);
+      return;
+    }
+    const rows = await res.json();
+    const approved = rows.filter(r => r.status === 'approved');
+    state.pendingCorpPobs = sb.isAdmin ? rows.filter(r => r.status !== 'approved') : [];
+
+    const deleted = getDeletedCorpPobIds();
+    const approvedClientIds = new Set(approved.map(r => r.data?.clientId).filter(Boolean));
+
+    const keptLocal = state.pobs.filter(p => {
+      if (p.fromCorp && p.sbId) return false;
+      if (!p.fromCorp && approvedClientIds.has(p.id)) return false;
+      return true;
+    });
+
+    state.pobKeyAliases = new Map();
+    const sbCorp = [];
+    for (const r of approved) {
+      if (r.data?.clientId) {
+        state.pobKeyAliases.set('pob_' + r.data.clientId, 'pob_sb_' + r.id);
+      }
+      const norm = normalizePobObj({ ...(r.data || {}), id: 'sb_' + r.id, sbId: r.id, fromCorp: true });
+      if (norm && !deleted.has(norm.id)) sbCorp.push(norm);
+    }
+
+    let bmMigrated = false;
+    if (state.pobKeyAliases.size) {
+      for (const bm of (state.bookmarks || [])) {
+        for (const sl of (bm.legs || [])) {
+          const af = state.pobKeyAliases.get(sl.f);
+          if (af && af !== sl.f) { sl.f = af; bmMigrated = true; }
+          const at = state.pobKeyAliases.get(sl.t);
+          if (at && at !== sl.t) { sl.t = at; bmMigrated = true; }
+        }
+      }
+      if (bmMigrated) saveBookmarks();
+    }
+
+    const byId = new Map();
+    for (const p of sbCorp) byId.set(p.id, p);
+    for (const p of keptLocal) if (!byId.has(p.id)) byId.set(p.id, p);
+
+    const nextList = [...byId.values()];
+    const changed = JSON.stringify(nextList) !== JSON.stringify(state.pobs);
+    state.pobs = nextList;
+    if (changed) savePOBsToStorage();
+
+    if (state.raw && changed) {
+      rebuildMarketsAndRoutes();
+      populateStaticSelects();
+      renderAll();
+    } else if (bmMigrated) {
+      renderBookmarks();
+    }
+    renderPobDrawer();
+    const pendNote = state.pendingCorpPobs.length ? ` · ${state.pendingCorpPobs.length} pending approval` : '';
+    setPobSbStatus(`Synced ${approved.length} Corp POB(s)${pendNote}.`);
+  } catch (e) {
+    if (manual) setPobSbStatus('Could not reach Supabase: ' + e.message, true);
+  }
+};
+
+window.submitPobToCorp = async function(id) {
+  const p = state.pobs.find(x => x.id === id);
+  if (!p) return;
+  if (!sb.token) {
+    openSbAuthModal(() => submitPobToCorp(id));
+    return;
+  }
+  try {
+    const payload = {
+      name: p.name, sysKey: p.sysKey, faction: p.faction,
+      alwaysDock: p.alwaysDock, pos: p.pos, grid: p.grid,
+      markets: p.markets, clientId: p.id
+    };
+    const status = sb.isAdmin ? 'approved' : 'pending';
+    const res = await sbFetch('corp_pobs', {
+      method: 'POST',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({ status, parent_id: null, data: payload })
+    });
+    if (!res.ok) throw new Error(await res.text());
+    if (!sb.isAdmin) {
+      p.submittedSb = true;
+      savePOBsToStorage();
+    }
+    await syncCorpPobsFromSupabase(false);
+    setPobSbStatus(sb.isAdmin ? `Published "${p.name}" live to Corp POBs.` : `Submitted "${p.name}" for Admin approval.`);
+  } catch (e) {
+    setPobSbStatus('Submit failed: ' + e.message, true);
+  }
+};
+
+window.approvePendingCorpPob = async function(sbRowId) {
+  if (!sb.isAdmin) return;
+  const row = state.pendingCorpPobs.find(x => x.id === sbRowId);
+  if (!row) return;
+  try {
+    if (row.parent_id) {
+      const r1 = await sbFetch(`corp_pobs?id=eq.${encodeURIComponent(row.parent_id)}`, {
+        method: 'PATCH',
+        headers: { Prefer: 'return=minimal' },
+        body: JSON.stringify({ data: row.data })
+      });
+      if (!r1.ok) throw new Error(await r1.text());
+      const r2 = await sbFetch(`corp_pobs?id=eq.${encodeURIComponent(row.id)}`, { method: 'DELETE' });
+      if (!r2.ok) throw new Error(await r2.text());
+    } else {
+      const r1 = await sbFetch(`corp_pobs?id=eq.${encodeURIComponent(row.id)}`, {
+        method: 'PATCH',
+        headers: { Prefer: 'return=minimal' },
+        body: JSON.stringify({ status: 'approved', parent_id: null })
+      });
+      if (!r1.ok) throw new Error(await r1.text());
+    }
+    await syncCorpPobsFromSupabase(false);
+  } catch (e) { alert('Approve failed: ' + e.message); }
+};
+
+window.rejectPendingCorpPob = async function(sbRowId) {
+  if (!sb.isAdmin || !confirm('Reject and delete this pending Corp POB submission?')) return;
+  try {
+    const res = await sbFetch(`corp_pobs?id=eq.${encodeURIComponent(sbRowId)}`, { method: 'DELETE' });
+    if (!res.ok) throw new Error(await res.text());
+    await syncCorpPobsFromSupabase(false);
+  } catch (e) { alert('Reject failed: ' + e.message); }
+};
+
+window.deleteCorpPobPermanent = async function(id) {
+  const p = state.pobs.find(x => x.id === id);
+  if (!p || !p.sbId || !sb.isAdmin) return;
+  if (!confirm(`Permanently delete Corp POB "${p.name}" for ALL members?`)) return;
+  try {
+    const res = await sbFetch(`corp_pobs?id=eq.${encodeURIComponent(p.sbId)}`, { method: 'DELETE' });
+    if (!res.ok) throw new Error(await res.text());
+    if (state._pobUpdateTargetId === p.sbId) cancelPobEdit();
+    await syncCorpPobsFromSupabase(false);
+  } catch (e) { alert('Delete failed: ' + e.message); }
+};
+
+window.savePobFromForm = async function() {
   if (!state.raw) { alert('Load discovery_data.json first.'); return; }
   const name = (document.getElementById('pob-name')?.value || '').trim();
   const sysKey = document.getElementById('pob-sys-select')?.value;
   if (!name) { alert('Enter a POB Name.'); return; }
   if (!sysKey) { alert('Select a System.'); return; }
 
-  // Convenience: if user filled commodity+price without clicking "+ Add Good", include it automatically
   const pendingGood = document.getElementById('pob-good-select')?.value;
   const pendingPrice = Math.round(Number(document.getElementById('pob-good-price')?.value) || 0);
   if (pendingGood && pendingPrice > 0 && state._pobDraftMarkets.length === 0) {
@@ -2624,22 +3036,56 @@ window.savePobFromForm = function() {
   if (pos && !grid) grid = posKmToGrid(sysKey, pos);
   else if (!pos && grid) pos = gridToPosKm(sysKey, grid);
 
+  const markets = state._pobDraftMarkets.map(m => ({ ...m }));
+
+  if (state._pobUpdateTargetId) {
+    const targetId = state._pobUpdateTargetId;
+    const submitUpdate = async () => {
+      try {
+        const payload = { name, sysKey, faction, alwaysDock, pos, grid, markets };
+        if (sb.isAdmin) {
+          const res = await sbFetch(`corp_pobs?id=eq.${encodeURIComponent(targetId)}`, {
+            method: 'PATCH',
+            headers: { Prefer: 'return=minimal' },
+            body: JSON.stringify({ data: payload })
+          });
+          if (!res.ok) throw new Error(await res.text());
+          setPobSbStatus(`Updated live Corp POB "${name}".`);
+        } else {
+          const res = await sbFetch('corp_pobs', {
+            method: 'POST',
+            headers: { Prefer: 'return=minimal' },
+            body: JSON.stringify({ status: 'pending', parent_id: targetId, data: payload })
+          });
+          if (!res.ok) throw new Error(await res.text());
+          setPobSbStatus(`Update for "${name}" submitted for Admin approval!`);
+        }
+        cancelPobEdit();
+        await syncCorpPobsFromSupabase(false);
+      } catch (e) { setPobSbStatus('Update failed: ' + e.message, true); }
+    };
+    if (!sb.token) { openSbAuthModal(submitUpdate); return; }
+    await submitUpdate();
+    return;
+  }
+
   if (state._pobEditId) {
     const idx = state.pobs.findIndex(p => p.id === state._pobEditId);
     if (idx >= 0) {
       state.pobs[idx] = {
         ...state.pobs[idx],
         name, sysKey, faction, alwaysDock, pos, grid,
-        fromCorp: false,
-        markets: state._pobDraftMarkets.map(m => ({ ...m }))
+        fromCorp: false, submittedSb: false,
+        markets
       };
     }
   } else {
     state.pobs.push({
       id: 'pob_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+      sbId: null, clientId: null,
       name, sysKey, faction, alwaysDock, pos, grid,
-      fromCorp: false,
-      markets: state._pobDraftMarkets.map(m => ({ ...m }))
+      fromCorp: false, submittedSb: false,
+      markets
     });
   }
 
@@ -2650,7 +3096,15 @@ window.savePobFromForm = function() {
 window.editPob = function(id) {
   const p = state.pobs.find(x => x.id === id);
   if (!p) return;
-  state._pobEditId = p.id;
+  if (p.fromCorp && p.sbId) {
+    state._pobEditId = null;
+    state._pobUpdateTargetId = p.sbId;
+    document.getElementById('pob-save-btn').textContent = sb.isAdmin ? 'Save Live Corp Edit' : 'Submit Corp Update';
+  } else {
+    state._pobUpdateTargetId = null;
+    state._pobEditId = p.id;
+    document.getElementById('pob-save-btn').textContent = 'Save POB Changes';
+  }
   document.getElementById('pob-name').value = p.name;
   document.getElementById('pob-sys-filter').value = '';
   populatePobSelects();
@@ -2665,12 +3119,12 @@ window.editPob = function(id) {
   state._pobDraftMarkets = p.markets.map(m => ({ ...m }));
   renderPobDraftGoods();
   updatePobPosPreview();
-  document.getElementById('pob-save-btn').textContent = 'Save POB Changes';
   document.getElementById('pob-cancel-edit').classList.remove('hidden');
 };
 
 window.cancelPobEdit = function() {
   state._pobEditId = null;
+  state._pobUpdateTargetId = null;
   document.getElementById('pob-name').value = '';
   document.getElementById('pob-pos-unit').value = 'm';
   document.getElementById('pob-pos-input').value = '';
@@ -2687,7 +3141,9 @@ window.cancelPobEdit = function() {
 
 window.deletePob = function(id) {
   const p = state.pobs.find(x => x.id === id);
-  if (!p || !confirm(`Delete POB "${p.name}"?`)) return;
+  if (!p) return;
+  const msg = p.fromCorp ? `Hide Corp POB "${p.name}" from your browser? (Others still see it; use "Restore Hidden Corp" to undo.)` : `Delete personal POB "${p.name}"?`;
+  if (!confirm(msg)) return;
   if (p.fromCorp) {
     const del = getDeletedCorpPobIds();
     del.add(p.id);
@@ -2702,7 +3158,7 @@ window.deletePob = function(id) {
 window.clearUserPobs = function() {
   const cnt = state.pobs.filter(p => !p.fromCorp).length;
   if (!cnt) { alert('No personal POBs to clear.'); return; }
-  if (!confirm(`Delete ${cnt} personal POB(s)? (Corp POBs from presets.json will stay.)`)) return;
+  if (!confirm(`Delete ${cnt} personal POB(s)? (Corp POBs will stay.)`)) return;
   state.pobs = state.pobs.filter(p => p.fromCorp);
   cancelPobEdit();
   onPobsChanged(true);
@@ -2711,17 +3167,58 @@ window.clearUserPobs = function() {
 window.restoreCorpPobs = function() {
   localStorage.removeItem(DELETED_CORP_POBS_KEY);
   updateRestoreCorpPobsBtn();
+  syncCorpPobsFromSupabase(true);
   if (location.protocol === 'http:' || location.protocol === 'https:') {
-    bootLoadData();
-  } else {
-    alert('Deleted Corp POB list cleared. Reload presets.json to re-import them.');
+    fetch('./presets.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => { if (d?.pobs) mergeCorpPobs(d.pobs); }).catch(() => {});
   }
 };
 
+function renderPendingPobsBox() {
+  const box = document.getElementById('pob-pending-box');
+  if (!box) return;
+  if (!sb.isAdmin || !state.pendingCorpPobs.length) {
+    box.classList.add('hidden');
+    box.innerHTML = '';
+    return;
+  }
+  box.classList.remove('hidden');
+  const fmtMkts = (mkts = []) => mkts.map(m => {
+    const gn = state.goods.get(m.g)?.name || m.g;
+    const cls = m.mode === 'sell' ? 'tag-gate' : 'tag-hole';
+    return `<span class="tag ${cls}">${m.mode === 'sell' ? 'SELLS' : 'BUYS'} ${esc(gn)} @ ${Number(m.price).toLocaleString()}</span>`;
+  }).join(' ');
+
+  box.innerHTML = `<strong style="color:var(--gold-bright); font-size:12px;">PENDING CORP POB SUBMISSIONS (${state.pendingCorpPobs.length})</strong>` +
+    state.pendingCorpPobs.map(row => {
+      const p = row.data || {};
+      const sysName = state.sysList[state.sysIdx.get(p.sysKey)]?.name || p.sysKey || '-';
+      const facName = p.alwaysDock ? 'Public' : (state.factions.get(p.faction) || p.faction || 'Public');
+      const parent = row.parent_id ? state.pobs.find(x => x.sbId === row.parent_id) : null;
+      const badge = row.parent_id
+        ? `<span class="tag tag-star">UPDATE${parent ? ': ' + esc(parent.name) : ''}</span>`
+        : '<span class="tag tag-rep">NEW CORP POB</span>';
+      const oldMkts = parent ? `<div style="font-size:11px; color:var(--muted); margin-top:3px;">Current: ${fmtMkts(parent.markets)}</div>` : '';
+      return `<div class="chain-leg" style="margin:6px 0 0; background:var(--panel);">
+        <div style="flex:1; min-width:260px;">
+          ${badge} <strong>${esc(p.name)}</strong>
+          <span class="sub" style="display:inline; margin-left:6px;">${esc(sysName)} ${p.grid ? '[' + esc(p.grid) + ']' : ''} · ${esc(facName)}</span>
+          ${oldMkts}
+          <div style="margin-top:4px;">${parent ? '<span style="font-size:11px; color:var(--green-bright);">New: </span>' : ''}${fmtMkts(p.markets)}</div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-sm" style="background:var(--green); border-color:var(--green-bright);" onclick="approvePendingCorpPob('${esc(row.id)}')">${row.parent_id ? 'Approve Update' : 'Approve'}</button>
+          <button class="btn btn-secondary btn-sm" style="color:#ff94a4;" onclick="rejectPendingCorpPob('${esc(row.id)}')">Reject</button>
+        </div>
+      </div>`;
+    }).join('');
+}
+
 function renderPobDrawer() {
   updatePobBtn();
+  updatePobAuthUI();
   updateRestoreCorpPobsBtn();
   renderPobDraftGoods();
+  renderPendingPobsBox();
   const box = document.getElementById('pob-list');
   if (!box) return;
   if (!state.pobs.length) {
@@ -2733,7 +3230,7 @@ function renderPobDrawer() {
     const sys = si !== undefined ? state.sysList[si] : null;
     const sysName = sys ? sys.name : p.sysKey;
     const facName = p.alwaysDock ? 'Public (Always Dockable)' : (state.factions.get(p.faction) || p.faction || 'Independent');
-    const corpTag = p.fromCorp ? '<span class="tag tag-vol">CORP</span>' : '';
+    const corpTag = p.fromCorp ? '<span class="tag tag-vol">CORP</span>' : '<span class="tag">PERSONAL</span>';
     const gTag = p.grid ? `<span class="tag tag-grid">${esc(p.grid)}</span>` : '';
     const posTxt = p.pos ? `[${p.pos.join(', ')}] km` : 'No coords';
     const goodsHtml = p.markets.map(m => {
@@ -2741,15 +3238,25 @@ function renderPobDrawer() {
       const cls = m.mode === 'sell' ? 'tag-gate' : 'tag-hole';
       return `<span class="tag ${cls}">${m.mode === 'sell' ? 'SELLS' : 'BUYS'} ${esc(gn)} @ ${Number(m.price).toLocaleString()}</span>`;
     }).join(' ');
+    const shareBtn = !p.fromCorp
+      ? (p.submittedSb
+          ? `<button class="btn btn-secondary btn-sm" disabled>Pending Approval</button>`
+          : `<button class="btn btn-sm" onclick="submitPobToCorp('${esc(p.id)}')">${sb.isAdmin ? 'Publish to Corp' : 'Submit to Corp'}</button>`)
+      : '';
+    const delCorpBtn = (p.fromCorp && p.sbId && sb.isAdmin)
+      ? `<button class="btn btn-secondary btn-sm" style="color:#ff94a4;" onclick="deleteCorpPobPermanent('${esc(p.id)}')">Delete Corp</button>`
+      : '';
     return `<div class="chain-leg">
       <div style="flex:1; min-width:260px;">
         <span class="tag tag-tech">POB</span>${corpTag}${gTag}<strong>${esc(p.name)}</strong>
         <span class="sub" style="display:inline; margin-left:6px;">${esc(sysName)} · ${esc(facName)} · ${esc(posTxt)}</span>
         <div style="margin-top:4px;">${goodsHtml}</div>
       </div>
-      <div style="display:flex; gap:6px;">
-        <button class="btn btn-secondary btn-sm" onclick="editPob('${esc(p.id)}')">Edit</button>
-        <button class="btn btn-secondary btn-sm" style="color:#ff94a4;" onclick="deletePob('${esc(p.id)}')">Delete</button>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        ${shareBtn}
+        <button class="btn btn-secondary btn-sm" onclick="editPob('${esc(p.id)}')">${p.fromCorp && p.sbId ? (sb.isAdmin ? 'Edit Corp' : 'Suggest Update') : 'Edit'}</button>
+        ${delCorpBtn}
+        <button class="btn btn-secondary btn-sm" style="color:#ff94a4;" onclick="deletePob('${esc(p.id)}')">${p.fromCorp ? 'Hide' : 'Delete'}</button>
       </div>
     </div>`;
   }).join('');
@@ -3012,7 +3519,14 @@ function isBaseDockable(base) {
 }
 function updateBlockedGoods() {
   const raw = (document.getElementById('g-block-goods')?.value || '').trim().toLowerCase();
-  state.blockedGoodTerms = raw ? raw.split(',').map(x => x.trim()).filter(Boolean) : [];
+  const terms = raw ? raw.split(',').map(x => x.trim()).filter(Boolean) : [];
+  if (document.getElementById('g-include-corp-rules')?.checked !== false) {
+    for (const g of (state.corpBlockedGoods || [])) {
+      const v = String(g.value || '').trim().toLowerCase();
+      if (v && !terms.includes(v)) terms.push(v);
+    }
+  }
+  state.blockedGoodTerms = terms;
 }
 function updateBlockedBases() {
   const raw = (document.getElementById('g-block-bases')?.value || '').trim().toLowerCase();
@@ -3185,7 +3699,52 @@ function flightSecBetween(sysObj, p1, off1, p2, off2) {
 }
 
 const JMP_RULES_KEY = 'GatewayJumpRules_v1';
+const HIDDEN_CORP_RULES_KEY = 'GatewayHiddenCorpRules_v1';
 state.jumpRules = new Map(); // "sysA>sysB" -> 'unstable' | 'block'
+
+function setRuleSbStatus(msg, isErr = false) {
+  const el = document.getElementById('rule-sb-status');
+  if (!el) return;
+  el.style.color = isErr ? '#ff8093' : 'var(--muted)';
+  el.textContent = msg || '';
+}
+
+function getHiddenCorpRuleIds() {
+  try { return new Set(JSON.parse(localStorage.getItem(HIDDEN_CORP_RULES_KEY) || '[]')); }
+  catch (e) { return new Set(); }
+}
+
+function updateRestoreCorpRulesBtn() {
+  document.getElementById('rule-restore-corp')?.classList.toggle('hidden', getHiddenCorpRuleIds().size === 0);
+}
+
+function getBlockedRegionSet() {
+  const blockRaw = document.getElementById('g-block-regions')?.value.trim().toLowerCase() || '';
+  const set = new Set(blockRaw ? blockRaw.split(',').map(x => x.trim()).filter(Boolean) : []);
+  if (document.getElementById('g-include-corp-rules')?.checked !== false) {
+    for (const r of (state.corpBlockedRegions || [])) {
+      const v = String(r.value || '').trim().toLowerCase();
+      if (v) set.add(v);
+    }
+  }
+  return set;
+}
+
+function updateCorpExcludeBadges() {
+  const on = document.getElementById('g-include-corp-rules')?.checked !== false;
+  const rBadge = document.getElementById('corp-reg-badge');
+  const gBadge = document.getElementById('corp-good-badge');
+  const rCnt = state.corpBlockedRegions?.length || 0;
+  const gCnt = state.corpBlockedGoods?.length || 0;
+  if (rBadge) {
+    rBadge.textContent = on ? `+${rCnt} CORP` : `${rCnt} CORP (OFF)`;
+    rBadge.classList.toggle('hidden', rCnt === 0);
+  }
+  if (gBadge) {
+    gBadge.textContent = on ? `+${gCnt} CORP` : `${gCnt} CORP (OFF)`;
+    gBadge.classList.toggle('hidden', gCnt === 0);
+  }
+}
 
 function loadJumpRules() {
   state.jumpRules = new Map();
@@ -3208,21 +3767,32 @@ function saveJumpRules() {
 function updateJumpRulesBtn() {
   const btn = document.getElementById('btn-jump-rules');
   if (!btn) return;
-  const n = state.jumpRules.size;
-  btn.textContent = `Blocked Jumps (${n})`;
+  const on = document.getElementById('g-include-corp-rules')?.checked !== false;
+  const hidden = getHiddenCorpRuleIds();
+  const corpCnt = on ? (state.corpRuleRows || []).filter(r => !hidden.has(r.id)).length : 0;
+  const n = state.jumpRules.size + corpCnt;
+  btn.textContent = `Blocked Jumps & Excludes (${n})`;
   btn.style.borderColor = n > 0 ? '#d94c5c' : '';
   btn.style.color = n > 0 ? '#ff94a4' : '';
 }
 
+function getJumpRule(fromKey, toKey) {
+  const k = fromKey + '>' + toKey;
+  const p = state.jumpRules.get(k);
+  const c = (document.getElementById('g-include-corp-rules')?.checked !== false) ? state.corpJumpRules.get(k) : null;
+  if (p === 'block' || c === 'block') return 'block';
+  return p || c || null;
+}
+
 function getEffectiveJumpType(sysUKey, j) {
   if (!j) return 'gate';
-  const rule = state.jumpRules.get(sysUKey + '>' + j.to);
+  const rule = getJumpRule(sysUKey, j.to);
   if (rule === 'unstable') return 'unstable';
   return j.type || 'gate';
 }
 
 function isJumpAllowed(sysU, j, mode, avoidHG) {
-  const rule = state.jumpRules.get(sysU.key + '>' + j.to);
+  const rule = getJumpRule(sysU.key, j.to);
   if (rule === 'block') return false;
   const effType = rule === 'unstable' ? 'unstable' : (j.type || 'gate');
   if (mode === 'transport' && effType !== 'gate') return false;
@@ -3230,6 +3800,136 @@ function isJumpAllowed(sysU, j, mode, avoidHG) {
   if (avoidHG && effType === 'gate' && j.rep && getFactionRep(j.rep) <= -0.60) return false;
   return true;
 }
+
+function applyCorpRules(doRebuild = true) {
+  const hidden = getHiddenCorpRuleIds();
+  state.corpJumpRules = new Map();
+  state.corpBlockedRegions = [];
+  state.corpBlockedGoods = [];
+
+  for (const row of (state.corpRuleRows || [])) {
+    if (hidden.has(row.id)) continue;
+    const d = row.data || {};
+    if (d.kind === 'jump' && d.from && d.to) {
+      const rule = d.rule === 'block' ? 'block' : 'unstable';
+      state.corpJumpRules.set(d.from + '>' + d.to, rule);
+      if (d.both) state.corpJumpRules.set(d.to + '>' + d.from, rule);
+    } else if (d.kind === 'region' && d.value) {
+      state.corpBlockedRegions.push({ rowId: row.id, value: String(d.value).trim() });
+    } else if (d.kind === 'good' && d.value) {
+      state.corpBlockedGoods.push({ rowId: row.id, value: String(d.value).trim() });
+    }
+  }
+
+  updateRestoreCorpRulesBtn();
+  updateJumpRulesBtn();
+  updateCorpExcludeBadges();
+  updateBlockedGoods();
+  renderJumpRulesList();
+  renderCorpExcludesLists();
+  renderPendingRulesBox();
+  if (doRebuild && state.raw) {
+    rebuildGraph();
+    renderAll();
+  }
+}
+
+window.syncCorpRulesFromSupabase = async function(manual = false) {
+  try {
+    const filter = sb.isAdmin ? '' : '&status=eq.approved';
+    const res = await sbFetch(`corp_rules?select=*&order=created_at.desc${filter}`);
+    if (res.status === 401 && sb.token) { sbLogout(); return; }
+    if (!res.ok) {
+      if (manual) setRuleSbStatus(`Corp sync failed (${res.status}).`, true);
+      return;
+    }
+    const rows = await res.json();
+    state.corpRuleRows = rows.filter(r => r.status === 'approved');
+    state.pendingCorpRules = sb.isAdmin ? rows.filter(r => r.status !== 'approved') : [];
+    applyCorpRules(true);
+    const pendNote = state.pendingCorpRules.length ? ` · ${state.pendingCorpRules.length} pending approval` : '';
+    setRuleSbStatus(`Synced ${state.corpRuleRows.length} Corp rule(s)${pendNote}.`);
+  } catch (e) {
+    if (manual) setRuleSbStatus('Could not reach Supabase: ' + e.message, true);
+  }
+};
+
+function formatCorpRuleDesc(d) {
+  if (!d) return '';
+  if (d.kind === 'jump') {
+    const sA = state.sysList[state.sysIdx.get(d.from)]?.name || d.from;
+    const sB = state.sysList[state.sysIdx.get(d.to)]?.name || d.to;
+    const badge = d.rule === 'block' ? '<span class="tag tag-illegal">BLOCK JUMP</span>' : '<span class="tag tag-unstable">UNSTABLE JUMP</span>';
+    return `${badge} <strong>${esc(sA)}</strong> ${d.both ? '↔' : '→'} <strong>${esc(sB)}</strong>`;
+  }
+  if (d.kind === 'region') return `<span class="tag tag-rep">EXCLUDE REGION/SYS</span> <strong>${esc(d.value)}</strong>`;
+  if (d.kind === 'good') return `<span class="tag tag-illegal">EXCLUDE GOOD</span> <strong>${esc(d.value)}</strong>`;
+  return esc(JSON.stringify(d));
+}
+
+function renderPendingRulesBox() {
+  const box = document.getElementById('rule-pending-box');
+  if (!box) return;
+  if (!sb.isAdmin || !state.pendingCorpRules.length) {
+    box.classList.add('hidden');
+    box.innerHTML = '';
+    return;
+  }
+  box.classList.remove('hidden');
+  box.innerHTML = `<strong style="color:var(--gold-bright); font-size:12px;">PENDING CORP RULE SUBMISSIONS (${state.pendingCorpRules.length})</strong>` +
+    state.pendingCorpRules.map(row => `
+      <div class="chain-leg" style="margin:6px 0 0; background:var(--panel);">
+        <div style="flex:1;">${formatCorpRuleDesc(row.data)}</div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-sm" style="background:var(--green); border-color:var(--green-bright);" onclick="approvePendingCorpRule('${esc(row.id)}')">Approve</button>
+          <button class="btn btn-secondary btn-sm" style="color:#ff94a4;" onclick="rejectPendingCorpRule('${esc(row.id)}')">Reject</button>
+        </div>
+      </div>
+    `).join('');
+}
+
+window.approvePendingCorpRule = async function(rowId) {
+  if (!sb.isAdmin) return;
+  try {
+    const res = await sbFetch(`corp_rules?id=eq.${encodeURIComponent(rowId)}`, {
+      method: 'PATCH',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({ status: 'approved', parent_id: null })
+    });
+    if (!res.ok) throw new Error(await res.text());
+    await syncCorpRulesFromSupabase(false);
+  } catch (e) { alert('Approve failed: ' + e.message); }
+};
+
+window.rejectPendingCorpRule = async function(rowId) {
+  if (!sb.isAdmin || !confirm('Reject and delete this pending Corp rule?')) return;
+  try {
+    const res = await sbFetch(`corp_rules?id=eq.${encodeURIComponent(rowId)}`, { method: 'DELETE' });
+    if (!res.ok) throw new Error(await res.text());
+    await syncCorpRulesFromSupabase(false);
+  } catch (e) { alert('Reject failed: ' + e.message); }
+};
+
+window.hideCorpRuleLocal = function(rowId) {
+  const hidden = getHiddenCorpRuleIds();
+  hidden.add(rowId);
+  try { localStorage.setItem(HIDDEN_CORP_RULES_KEY, JSON.stringify([...hidden])); } catch (e) {}
+  applyCorpRules(true);
+};
+
+window.restoreHiddenCorpRules = function() {
+  localStorage.removeItem(HIDDEN_CORP_RULES_KEY);
+  applyCorpRules(true);
+};
+
+window.deleteCorpRulePermanent = async function(rowId) {
+  if (!sb.isAdmin || !confirm('Permanently delete this Corp rule for ALL members?')) return;
+  try {
+    const res = await sbFetch(`corp_rules?id=eq.${encodeURIComponent(rowId)}`, { method: 'DELETE' });
+    if (!res.ok) throw new Error(await res.text());
+    await syncCorpRulesFromSupabase(false);
+  } catch (e) { alert('Delete failed: ' + e.message); }
+};
 
 function populateJumpRuleSelects() {
   const selA = document.getElementById('jmp-sys-a');
@@ -3260,18 +3960,231 @@ function updateJumpRuleSysB() {
 function renderJumpRulesList() {
   const box = document.getElementById('jmp-rules-list');
   if (!box) return;
-  if (!state.jumpRules.size) {
-    box.innerHTML = '<span style="color:var(--muted); font-size:11.5px;">No custom jump restrictions set.</span>';
-    return;
-  }
-  box.innerHTML = [...state.jumpRules.entries()].map(([key, rule]) => {
+  const hidden = getHiddenCorpRuleIds();
+  const corpJumps = (state.corpRuleRows || []).filter(r => !hidden.has(r.id) && r.data?.kind === 'jump');
+
+  const corpHtml = corpJumps.map(r => {
+    const d = r.data;
+    const sA = state.sysList[state.sysIdx.get(d.from)]?.name || d.from;
+    const sB = state.sysList[state.sysIdx.get(d.to)]?.name || d.to;
+    const badge = d.rule === 'block' ? '<span class="tag tag-illegal">BLOCKED</span>' : '<span class="tag tag-unstable">UNSTABLE</span>';
+    const arrow = d.both ? '↔' : '→';
+    return `<span class="pin-pill" style="background:#141e2e; border-color:var(--gold);">
+      <span class="tag tag-vol">CORP</span>${badge} ${esc(sA)} ${arrow} ${esc(sB)}
+      <button title="Hide locally" onclick="hideCorpRuleLocal('${esc(r.id)}')" style="color:var(--muted);">Hide</button>
+      ${sb.isAdmin ? `<button title="Delete from Corp" onclick="deleteCorpRulePermanent('${esc(r.id)}')">×</button>` : ''}
+    </span>`;
+  });
+
+  const persHtml = [...state.jumpRules.entries()].map(([key, rule]) => {
     const [f, t] = key.split('>');
     const sA = state.sysList[state.sysIdx.get(f)]?.name || f;
     const sB = state.sysList[state.sysIdx.get(t)]?.name || t;
     const badge = rule === 'block' ? '<span class="tag tag-illegal">BLOCKED</span>' : '<span class="tag tag-unstable">UNSTABLE</span>';
-    return `<span class="pin-pill" style="background:#261419; border-color:#8b2332;">${badge} ${esc(sA)} → ${esc(sB)} <button onclick="removeJumpRule('${esc(key)}')">×</button></span>`;
-  }).join('');
+    return `<span class="pin-pill" style="background:#261419; border-color:#8b2332;">
+      <span class="tag">PERSONAL</span>${badge} ${esc(sA)} → ${esc(sB)}
+      <button title="Submit to Corp" onclick="submitPersonalJumpKeyToCorp('${esc(key)}')" style="color:var(--gold-bright);">↑Corp</button>
+      <button onclick="removeJumpRule('${esc(key)}')">×</button>
+    </span>`;
+  });
+
+  document.getElementById('rule-push-all-jumps')?.classList.toggle('hidden', state.jumpRules.size === 0);
+  const all = [...corpHtml, ...persHtml];
+  box.innerHTML = all.length ? all.join('') : '<span style="color:var(--muted); font-size:11.5px;">No jump restrictions set.</span>';
 }
+
+function getPersonalExcludeExtras(kind) {
+  const inpId = kind === 'region' ? 'g-block-regions' : 'g-block-goods';
+  const corpList = kind === 'region' ? state.corpBlockedRegions : state.corpBlockedGoods;
+  const corpSet = new Set((corpList || []).map(x => String(x.value || '').trim().toLowerCase()));
+  const raw = document.getElementById(inpId)?.value || '';
+  const seen = new Set();
+  const extras = [];
+  for (const part of raw.split(',')) {
+    const v = part.trim();
+    const low = v.toLowerCase();
+    if (!v || corpSet.has(low) || seen.has(low)) continue;
+    seen.add(low);
+    extras.push(v);
+  }
+  return extras;
+}
+
+function removeTermsFromPersonalInput(kind, terms) {
+  const inp = document.getElementById(kind === 'region' ? 'g-block-regions' : 'g-block-goods');
+  if (!inp) return;
+  const remSet = new Set(terms.map(t => t.trim().toLowerCase()));
+  const kept = inp.value.split(',').map(x => x.trim()).filter(x => x && !remSet.has(x.toLowerCase()));
+  inp.value = kept.join(', ');
+  if (kind === 'good') updateBlockedGoods();
+  savePrefs();
+}
+
+function renderCorpExcludesLists() {
+  const regBox = document.getElementById('corp-reg-list');
+  const goodBox = document.getElementById('corp-good-list');
+  const pillFor = item => `<span class="pin-pill" style="background:#141e2e; border-color:var(--gold);">
+    <span class="tag tag-vol">CORP</span> ${esc(item.value)}
+    <button title="Hide locally" onclick="hideCorpRuleLocal('${esc(item.rowId)}')" style="color:var(--muted);">Hide</button>
+    ${sb.isAdmin ? `<button title="Delete from Corp" onclick="deleteCorpRulePermanent('${esc(item.rowId)}')">×</button>` : ''}
+  </span>`;
+  if (regBox) regBox.innerHTML = (state.corpBlockedRegions || []).map(pillFor).join('') || '<span style="color:var(--muted); font-size:11px;">No Corp excluded regions/systems.</span>';
+  if (goodBox) goodBox.innerHTML = (state.corpBlockedGoods || []).map(pillFor).join('') || '<span style="color:var(--muted); font-size:11px;">No Corp excluded commodities.</span>';
+
+  const renderExtras = (kind, boxId) => {
+    const el = document.getElementById(boxId);
+    if (!el) return;
+    const extras = getPersonalExcludeExtras(kind);
+    if (!extras.length) { el.innerHTML = ''; return; }
+    const act = sb.isAdmin ? 'Publish' : 'Submit';
+    el.innerHTML = `<div style="margin-top:8px; padding-top:7px; border-top:1px dashed var(--border); display:flex; flex-wrap:wrap; gap:4px; align-items:center;">
+      <span style="font-size:10.5px; color:var(--muted);">From your input (${act}):</span>
+      <button class="btn btn-secondary btn-sm" style="padding:2px 7px; font-size:10.5px; color:var(--gold-bright);" onclick="submitAllPersonalExcludes('${kind}')">↑ All (${extras.length})</button>
+      ${extras.map(v => `<button class="pref-cand" data-kind="${kind}" data-val="${esc(v)}" onclick="submitPersonalExcludeBtn(this)">↑ ${esc(v)}</button>`).join('')}
+    </div>`;
+  };
+  renderExtras('region', 'corp-reg-from-personal');
+  renderExtras('good', 'corp-good-from-personal');
+}
+
+async function postCorpRulePayload(payload, okMsg) {
+  if (!sb.token) {
+    openSbAuthModal(() => postCorpRulePayload(payload, okMsg));
+    return false;
+  }
+  try {
+    const status = sb.isAdmin ? 'approved' : 'pending';
+    const res = await sbFetch('corp_rules', {
+      method: 'POST',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({ status, parent_id: null, data: payload })
+    });
+    if (!res.ok) throw new Error(await res.text());
+    await syncCorpRulesFromSupabase(false);
+    setRuleSbStatus(sb.isAdmin ? `Published: ${okMsg}` : `Submitted for Admin approval: ${okMsg}`);
+    return true;
+  } catch (e) { setRuleSbStatus('Submit failed: ' + e.message, true); return false; }
+}
+
+window.submitJumpRuleFromUI = function() {
+  const a = document.getElementById('jmp-sys-a').value;
+  const b = document.getElementById('jmp-sys-b').value;
+  const rule = document.getElementById('jmp-rule-type').value;
+  const both = document.getElementById('jmp-both-ways').checked;
+  if (!a || !b) return;
+  const sA = state.sysList[state.sysIdx.get(a)]?.name || a;
+  const sB = state.sysList[state.sysIdx.get(b)]?.name || b;
+  postCorpRulePayload({ kind: 'jump', from: a, to: b, rule, both }, `${sA} ${both ? '↔' : '→'} ${sB}`);
+};
+
+window.submitPersonalJumpKeyToCorp = async function(key) {
+  const [a, b] = key.split('>');
+  const rule = state.jumpRules.get(key) || 'unstable';
+  const both = state.jumpRules.get(b + '>' + a) === rule;
+  const sA = state.sysList[state.sysIdx.get(a)]?.name || a;
+  const sB = state.sysList[state.sysIdx.get(b)]?.name || b;
+  const ok = await postCorpRulePayload({ kind: 'jump', from: a, to: b, rule, both }, `${sA} ${both ? '↔' : '→'} ${sB}`);
+  if (ok && sb.isAdmin) {
+    state.jumpRules.delete(key);
+    if (both) state.jumpRules.delete(b + '>' + a);
+    saveJumpRules(); renderJumpRulesList(); rebuildGraph(); renderAll();
+  }
+};
+
+window.submitAllPersonalJumpsToCorp = async function() {
+  if (!state.jumpRules.size) return;
+  if (!sb.token) {
+    openSbAuthModal(() => submitAllPersonalJumpsToCorp());
+    return;
+  }
+  const seen = new Set();
+  const rows = [];
+  const keysToClear = [];
+  const status = sb.isAdmin ? 'approved' : 'pending';
+
+  for (const [key, rule] of state.jumpRules.entries()) {
+    if (seen.has(key)) continue;
+    const [a, b] = key.split('>');
+    const rev = b + '>' + a;
+    const both = state.jumpRules.get(rev) === rule;
+    seen.add(key);
+    if (both) seen.add(rev);
+
+    const alreadyCorp = state.corpJumpRules.get(key) === rule && (!both || state.corpJumpRules.get(rev) === rule);
+    keysToClear.push(key);
+    if (both) keysToClear.push(rev);
+    if (!alreadyCorp) rows.push({ status, parent_id: null, data: { kind: 'jump', from: a, to: b, rule, both } });
+  }
+
+  try {
+    if (rows.length) {
+      const res = await sbFetch('corp_rules', {
+        method: 'POST',
+        headers: { Prefer: 'return=minimal' },
+        body: JSON.stringify(rows)
+      });
+      if (!res.ok) throw new Error(await res.text());
+    }
+    if (sb.isAdmin) {
+      for (const k of keysToClear) state.jumpRules.delete(k);
+      saveJumpRules();
+    }
+    await syncCorpRulesFromSupabase(false);
+    setRuleSbStatus(sb.isAdmin ? `Published ${rows.length} Corp jump rule(s) & cleared personal duplicates.` : `Submitted ${rows.length} jump rule(s) for Admin approval.`);
+  } catch (e) { setRuleSbStatus('Bulk submit failed: ' + e.message, true); }
+};
+
+async function submitExcludeTerms(kind, terms, clearFromPersonal = false) {
+  if (!terms.length) return;
+  if (!sb.token) {
+    openSbAuthModal(() => submitExcludeTerms(kind, terms, clearFromPersonal));
+    return;
+  }
+  try {
+    const status = sb.isAdmin ? 'approved' : 'pending';
+    const rows = terms.map(v => ({ status, parent_id: null, data: { kind, value: v } }));
+    const res = await sbFetch('corp_rules', {
+      method: 'POST',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify(rows)
+    });
+    if (!res.ok) throw new Error(await res.text());
+    if (clearFromPersonal && sb.isAdmin) removeTermsFromPersonalInput(kind, terms);
+    await syncCorpRulesFromSupabase(false);
+    setRuleSbStatus(sb.isAdmin ? `Published ${terms.length} Corp exclusion(s).` : `Submitted ${terms.length} exclusion(s) for Admin approval.`);
+  } catch (e) { setRuleSbStatus('Submit failed: ' + e.message, true); }
+}
+
+window.submitPersonalExcludeBtn = function(btn) {
+  submitExcludeTerms(btn.dataset.kind, [btn.dataset.val], true);
+};
+
+window.submitAllPersonalExcludes = function(kind) {
+  submitExcludeTerms(kind, getPersonalExcludeExtras(kind), true);
+};
+
+window.submitCorpExclude = async function(kind) {
+  const inp = document.getElementById(kind === 'region' ? 'corp-reg-input' : 'corp-good-input');
+  const terms = (inp?.value || '').split(',').map(x => x.trim()).filter(Boolean);
+  if (!terms.length) return;
+  if (!sb.token) {
+    openSbAuthModal(() => submitCorpExclude(kind));
+    return;
+  }
+  try {
+    const status = sb.isAdmin ? 'approved' : 'pending';
+    const rows = terms.map(v => ({ status, parent_id: null, data: { kind, value: v } }));
+    const res = await sbFetch('corp_rules', {
+      method: 'POST',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify(rows)
+    });
+    if (!res.ok) throw new Error(await res.text());
+    inp.value = '';
+    await syncCorpRulesFromSupabase(false);
+    setRuleSbStatus(sb.isAdmin ? `Published ${terms.length} Corp exclusion(s).` : `Submitted ${terms.length} exclusion(s) for Admin approval.`);
+  } catch (e) { setRuleSbStatus('Submit failed: ' + e.message, true); }
+};
 
 window.addJumpRuleFromUI = function() {
   const a = document.getElementById('jmp-sys-a').value;
@@ -3302,7 +4215,7 @@ window.removeJumpRule = function(key) {
 };
 
 window.clearJumpRules = function() {
-  if (!state.jumpRules.size || !confirm('Clear all custom unstable/blocked jump rules?')) return;
+  if (!state.jumpRules.size || !confirm('Clear all personal jump rules? (Corp jump rules will stay.)')) return;
   state.jumpRules.clear();
   saveJumpRules(); renderJumpRulesList(); rebuildGraph(); renderAll();
 };
@@ -3335,8 +4248,7 @@ function rebuildGraph() {
   const mode = document.getElementById('g-jump-mode').value;
   const routePref = document.getElementById('g-route-pref')?.value || 'fastest';
   const avoidHostileGates = document.getElementById('g-avoid-hostile-gates').checked && !!state.activeReps;
-  const blockRaw = document.getElementById('g-block-regions').value.trim().toLowerCase();
-  const blocked = new Set(blockRaw ? blockRaw.split(',').map(x => x.trim()).filter(Boolean) : []);
+  const blocked = getBlockedRegionSet();
   const cruiseKmS = state.cruiseKmS || 0.35;
   const jumpSec = getJumpSec();
 
@@ -3613,8 +4525,7 @@ function findAltPaths(baseA, baseB) {
   if (!state.apsp || baseA.sysIdx < 0 || baseB.sysIdx < 0 || baseA.sysIdx === baseB.sysIdx) return [];
   const baseMode = document.getElementById('g-jump-mode').value;
   const avoidHG = document.getElementById('g-avoid-hostile-gates').checked && !!state.activeReps;
-  const blockRaw = document.getElementById('g-block-regions').value.trim().toLowerCase();
-  const globalBlocked = new Set(blockRaw ? blockRaw.split(',').map(x => x.trim()).filter(Boolean) : []);
+  const globalBlocked = getBlockedRegionSet();
   const cruiseKmS = state.cruiseKmS || 0.35;
   const jumpSec = getJumpSec();
   const n = state.sysList.length;
@@ -4253,10 +5164,12 @@ window.bookmarkBuilder = function(btn) {
 
 function hydrateBookmark(bm) {
   const cargo = Math.max(1, parseInt(document.getElementById('g-cargo').value, 10) || 1);
+  const resolveKey = k => (state.bases.has(k) ? k : (state.pobKeyAliases?.get(k) || k));
   const legs = [];
   for (const sl of bm.legs) {
-  if (sl.g === '__EMPTY__') {
-      const bFrom = state.bases.get(sl.f), bTo = state.bases.get(sl.t);
+    const fk = resolveKey(sl.f), tk = resolveKey(sl.t);
+    if (sl.g === '__EMPTY__') {
+      const bFrom = state.bases.get(fk), bTo = state.bases.get(tk);
       if (!bFrom || !bTo) return null;
       const t = getTravelInfo(bFrom, bTo);
       legs.push({
@@ -4266,7 +5179,7 @@ function hydrateBookmark(bm) {
       });
       continue;
     }
-    const r = state.routes.find(x => x.from.key === sl.f && x.to.key === sl.t && x.good.key === sl.g);
+    const r = state.routes.find(x => x.from.key === fk && x.to.key === tk && x.good.key === sl.g);
     if (!r) return null;
     let customHops = null;
     if (Array.isArray(sl.hops) && sl.hops.length) {
@@ -6360,6 +7273,7 @@ document.getElementById('pob-good-filter').addEventListener('input', debounce(po
 document.getElementById('pob-good-select').addEventListener('change', updatePobPriceHint);
 document.getElementById('btn-jump-rules').addEventListener('click', () => {
   document.getElementById('jmp-drawer').classList.toggle('hidden');
+  renderCorpExcludesLists();
 });
 document.getElementById('jmp-sys-a').addEventListener('change', updateJumpRuleSysB);
 document.getElementById('btn-bookmarks').addEventListener('click', () => {
@@ -6384,10 +7298,10 @@ document.getElementById('pref-good-scope').addEventListener('change', () => {
 
 ['g-jump-mode', 'g-route-pref', 'g-block-regions', 'g-fast-dock'].forEach(id => document.getElementById(id).addEventListener('change', () => { savePrefs(); rebuildGraph(); renderAll(); }));
 document.getElementById('g-block-regions').addEventListener('input', debounce(() => {
-  savePrefs(); rebuildGraph(); renderAll();
+  savePrefs(); renderCorpExcludesLists(); rebuildGraph(); renderAll();
 }, 220));
 document.getElementById('g-block-goods').addEventListener('input', debounce(() => {
-  updateBlockedGoods(); savePrefs(); renderAll();
+  updateBlockedGoods(); savePrefs(); renderCorpExcludesLists(); renderAll();
 }, 180));
 document.getElementById('g-block-bases').addEventListener('input', debounce(() => {
   updateBlockedBases(); savePrefs(); renderAll();
@@ -6409,6 +7323,9 @@ document.getElementById('g-cargo').addEventListener('input', () => { document.ge
 
 ['r-orig-q', 'r-dest-q', 'r-comm-q', 'r-max-jumps'].forEach(id => document.getElementById(id).addEventListener('input', debounce(() => { saveUIState(); renderRoutes(); })));
 document.getElementById('g-include-pobs').addEventListener('change', updatePobBtn);
+document.getElementById('g-include-corp-rules').addEventListener('change', () => {
+  savePrefs(); updateJumpRulesBtn(); updateCorpExcludeBadges(); updateBlockedGoods(); rebuildGraph(); renderAll();
+});
 document.getElementById('r-sort').addEventListener('change', () => { saveUIState(); renderRoutes(); });
 ['l-orig-q', 'l-dest-q', 'l-max-jumps'].forEach(id => document.getElementById(id).addEventListener('input', debounce(() => { saveUIState(); renderLoops(); })));
 document.getElementById('l-sort').addEventListener('change', () => { saveUIState(); renderLoops(); });
@@ -6435,7 +7352,7 @@ document.getElementById('k-mode').addEventListener('change', () => { populateLoo
 document.getElementById('k-filter').addEventListener('input', debounce(() => { populateLookupSelect(); renderLookup(); saveUIState(); }, 100));
 document.getElementById('k-select').addEventListener('change', () => { renderLookup(); saveUIState(); });
 document.getElementById('dm-note').addEventListener('input', updateDiscordPreviews);
-window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDiscordModal(); closeBookmarkInspectModal(); closeRedirectModal(); } });
+window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDiscordModal(); closeBookmarkInspectModal(); closeRedirectModal(); closeSbAuthModal(); } });
 
 // ---------- LEG REDIRECT MODAL & TAIL REPAIR ----------
 function makeStdLegObj(r, isMicro = false, customHops = null) {
@@ -6827,9 +7744,10 @@ if (laneHintsEl) {
   });
 }
 
-window.addEventListener('DOMContentLoaded', () => {
+window.addEventListener('DOMContentLoaded', async () => {
   loadProfilesFromStorage();
   loadPOBsFromStorage();
+  loadSbSession();
   loadPrefs();
   loadBookmarks();
   loadJumpRules();
@@ -6842,7 +7760,9 @@ window.addEventListener('DOMContentLoaded', () => {
   renderBookmarks();
   renderPobDrawer();
   updateStarterBookmarkBtn();
-  bootLoadData();
+  await bootLoadData();
+  syncCorpPobsFromSupabase(false);
+  syncCorpRulesFromSupabase(false);
 });
 </script>
 </body>

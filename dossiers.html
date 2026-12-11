@@ -45,17 +45,34 @@
   .search-row input { flex: 1; min-width: 240px; }
   .search-row input:focus, .search-row select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 6px rgba(197,179,88,0.25); }
 
-  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
-  .dcard { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; cursor: pointer; transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s; box-shadow: 0 4px 14px rgba(0,0,0,0.3); }
-  .dcard:hover { transform: translateY(-2px); border-color: var(--gold); box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
-  .dcard-head { display: flex; gap: 14px; padding: 14px; background: linear-gradient(135deg, #141a24 0%, #0d1118 100%); border-bottom: 1px solid var(--border); }
-  .dcard-img { width: 84px; height: 86px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border); background: var(--bg); flex-shrink: 0; }
+  /* Locked 3 per row on desktop, 2 on tablet, 1 on mobile */
+  .card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 1120px) { .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 740px) { .card-grid { grid-template-columns: 1fr; } }
+
+  .dcard { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; cursor: pointer; transition: all 0.16s ease; box-shadow: 0 4px 14px rgba(0,0,0,0.32); position: relative; }
+  .dcard:hover { transform: translateY(-3px); border-color: var(--gold); box-shadow: 0 10px 28px rgba(0,0,0,0.55); }
+  
+  /* Department Edge Indicator */
+  .dcard.dept-logistics { border-left: 3px solid var(--gold); }
+  .dcard.dept-security { border-left: 3px solid #f87171; }
+  .dcard.dept-executive { border-left: 3px solid #93c5fd; }
+
+  .dcard-head { display: flex; gap: 13px; padding: 13px 14px; background: linear-gradient(135deg, #131924 0%, #0c0f16 100%); border-bottom: 1px solid var(--border); align-items: center; }
+  .dcard-img { width: 72px; height: 74px; border-radius: 6px; object-fit: cover; border: 1px solid #283447; background: var(--bg); flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.4); }
   .dcard-meta { min-width: 0; flex: 1; }
-  .dcard-id { font-family: Consolas, monospace; font-size: 11px; color: var(--gold); letter-spacing: 0.5px; }
-  .dcard-name { font-size: 16px; font-weight: 700; color: #f8fafc; margin: 2px 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .dcard-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-  .dcard-excerpt { color: var(--muted); font-size: 12.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .dcard-foot { padding: 9px 14px; background: var(--panel2); border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--muted); }
+  .dcard-id { font-family: Consolas, monospace; font-size: 11px; color: var(--gold); letter-spacing: 0.6px; }
+  .dcard-name { font-size: 15.5px; font-weight: 700; color: #f8fafc; margin: 1px 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Structured 4-Box Spec Grid (Replaces messy bio excerpt) */
+  .dcard-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 11px 13px; background: #0b0f16; flex: 1; }
+  .dcard-stat-box { background: var(--panel2); border: 1px solid #1c2433; border-radius: 5px; padding: 6px 9px; min-width: 0; }
+  .dcard-stat-lbl { font-size: 9.5px; text-transform: uppercase; color: var(--muted); font-weight: 700; letter-spacing: 0.5px; display: block; margin-bottom: 2px; }
+  .dcard-stat-val { font-size: 12px; color: #e2e8f0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: Consolas, monospace; }
+
+  .dcard-foot { padding: 8px 13px; background: var(--panel2); border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); }
+  .dcard-view-hint { color: var(--gold); font-weight: 700; font-size: 11px; display: inline-flex; align-items: center; gap: 3px; transition: color 0.12s; }
+  .dcard:hover .dcard-view-hint { color: var(--gold-bright); text-shadow: 0 0 6px rgba(254,240,138,0.4); }
 
   .tag { display: inline-block; padding: 2px 6px; font-size: 10px; border-radius: 4px; background: #1e2634; color: var(--text); font-weight: 600; letter-spacing: 0.3px; }
   .tag-active { background: #064e3b; color: #6ee7b7; border: 1px solid #065f46; }
@@ -63,10 +80,21 @@
   .tag-inactive { background: #451a24; color: #fca5a5; border: 1px solid #7f1d2d; }
   .tag-gold { background: #422006; color: var(--gold-bright); border: 1px solid var(--gold); }
 
-  .form-card { background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--gold); border-radius: 8px; padding: 20px; max-width: 980px; margin: 0 auto; box-shadow: 0 6px 20px rgba(0,0,0,0.4); }
-  .form-sec { margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .form-card { background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--gold); border-radius: 8px; padding: 22px 24px; max-width: 1040px; margin: 0 auto; box-shadow: 0 8px 28px rgba(0,0,0,0.45); }
+  .form-sec { margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid #1a2332; }
   .form-sec:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
-  .form-sec h3 { margin: 0 0 12px; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--gold-bright); }
+  
+  .form-sec-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .form-sec-hdr strong { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--gold); display: flex; align-items: center; gap: 6px; }
+  .form-sec-num { font-family: Consolas, monospace; font-size: 10px; color: var(--crimson-bright); background: #261116; border: 1px solid #541923; padding: 1px 6px; border-radius: 3px; }
+
+  /* Modern Photo Badge Frame */
+  .filing-badge-box { width: 148px; background: #0a0d13; border: 1px solid var(--border); border-radius: 6px; padding: 8px; text-align: center; display: flex; flex-direction: column; align-items: center; box-shadow: 0 4px 14px rgba(0,0,0,0.4); }
+  .filing-badge-lbl { font-size: 9px; text-transform: uppercase; color: var(--gold); font-weight: 700; letter-spacing: 0.6px; margin-bottom: 6px; }
+  .filing-badge-img { width: 130px; height: 132px; object-fit: cover; border-radius: 5px; border: 1px solid #2d384c; background: var(--bg); }
+
+  /* Docked Action Footer */
+  .form-dock { background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; padding: 12px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 20px; }
   .fgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
   .field label { display: block; font-size: 10.5px; text-transform: uppercase; color: var(--gold); margin-bottom: 5px; font-weight: 700; letter-spacing: 0.5px; }
   .field input, .field select, .field textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 7px 10px; border-radius: 5px; font-size: 13px; font-family: inherit; transition: border-color 0.15s; }
@@ -108,11 +136,27 @@
   .modal-scroll { overflow-y: auto; flex: 1; padding-right: 4px; }
   .modal-pre { background: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 12px; font-family: Consolas, monospace; font-size: 11.5px; color: var(--text); white-space: pre-wrap; max-height: 55vh; overflow-y: auto; }
 
-  .reader-hero { display: flex; flex-wrap: wrap; gap: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
-  .reader-img { width: 175px; height: 178px; object-fit: cover; border-radius: 6px; border: 1px solid var(--gold); background: var(--bg); }
-  .reader-kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-top: 10px; }
-  .kv-box { background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; }
-  .kv-box span { display: block; font-size: 10px; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+  /* Modern High-Tech Dossier Reader */
+  .dossier-sec-hdr { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #1f2736; padding-bottom: 6px; margin: 16px 0 10px; }
+  .dossier-sec-hdr strong { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--gold); display: flex; align-items: center; gap: 6px; }
+  .dossier-sec-num { font-family: Consolas, monospace; font-size: 10px; color: var(--crimson-bright); background: #261116; border: 1px solid #541923; padding: 1px 6px; border-radius: 3px; }
+
+  .dossier-hero { display: flex; flex-wrap: wrap; gap: 18px; background: linear-gradient(135deg, #121722 0%, #0a0d13 100%); border: 1px solid var(--border); border-left: 3px solid var(--gold); border-radius: 8px; padding: 14px 16px; align-items: center; }
+  .dossier-img { width: 115px; height: 118px; object-fit: cover; border-radius: 6px; border: 1px solid #2d384c; background: var(--bg); flex-shrink: 0; box-shadow: 0 4px 14px rgba(0,0,0,0.5); }
+  .dossier-hero-info { flex: 1; min-width: 240px; }
+  .dossier-sub-id { font-family: Consolas, monospace; font-size: 11px; color: var(--gold); letter-spacing: 0.8px; margin-bottom: 2px; }
+  .dossier-title-name { font-size: 20px; font-weight: 700; color: #f8fafc; margin: 0 0 6px; letter-spacing: 0.5px; }
+
+  /* Spec Matrix */
+  .dossier-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; margin-top: 10px; }
+  .dossier-cell { background: #0b0f16; border: 1px solid #1c2433; border-radius: 5px; padding: 6px 10px; }
+  .dossier-cell-lbl { font-size: 9.5px; text-transform: uppercase; color: var(--muted); font-weight: 700; letter-spacing: 0.5px; display: block; margin-bottom: 2px; }
+  .dossier-cell-val { font-size: 12px; color: #e2e8f0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: Consolas, monospace; }
+
+  /* Stylized Terminal Reading Box for Biography */
+  .dossier-bio-box { background: #080b0f; border: 1px solid #1a2230; border-left: 3px solid var(--crimson); border-radius: 6px; padding: 16px 20px; font-size: 13.5px; line-height: 1.65; color: #cbd5e1; box-shadow: inset 0 2px 8px rgba(0,0,0,0.4); }
+  .dossier-bio-box p { margin: 0 0 12px; }
+  .dossier-bio-box p:last-child { margin-bottom: 0; }
 
   .banner { background: #451a24; border: 1px solid var(--crimson-bright); color: #fca5a5; padding: 9px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 12.5px; }
   .date-pick { cursor: pointer !important; color: var(--gold-bright) !important; font-family: Consolas, monospace !important; }
@@ -123,6 +167,51 @@
   .cal-day:hover { border-color: var(--gold); color: #fff; background: #1e2634; }
   .cal-day.active { background: var(--crimson); border-color: var(--crimson-bright); color: #fff; }
   .hidden { display: none !important; }
+  .car-toolbar { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+  .car-toolbar input, .car-toolbar select { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 5px; font-size: 12.5px; }
+  .car-toolbar input { flex: 1; min-width: 200px; }
+  .car-legend { display: flex; gap: 10px; align-items: center; font-size: 11.5px; color: var(--muted); margin-left: auto; flex-wrap: wrap; }
+  .car-dot { display: inline-block; width: 11px; height: 11px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
+
+  .car-board { display: flex; flex-direction: column; gap: 8px; overflow-x: auto; }
+  .car-head, .car-row { display: grid; grid-template-columns: 120px minmax(140px, 1fr) 107px 142px 44px 142px 254px 65px; gap: 12px; align-items: center; min-width: 1100px; }
+  .car-head { padding: 7px 16px; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--gold); font-weight: 700; }
+  .car-head div { white-space: nowrap; }
+  .car-row { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 10px 16px; box-shadow: 0 3px 12px rgba(0,0,0,0.28); }
+  .car-row:hover { border-color: #364359; }
+  .car-rank { text-align: right; line-height: 1.25; }
+  .car-rank-pos { font-weight: 700; font-style: italic; font-size: 13px; color: var(--gold-bright); }
+  .car-rank-dept { font-size: 10.5px; color: var(--muted); }
+  .car-who-name { font-weight: 700; font-size: 14.5px; color: #f8fafc; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .car-who-name:hover { color: var(--gold-bright); }
+
+  .car-tracks { display: flex; flex-direction: column; gap: 6px; }
+  .car-track-line { display: flex; align-items: center; gap: 5px; }
+  .car-track-lbl { width: 32px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+  .car-lbl-log { color: var(--gold); }
+  .car-lbl-sec { color: #f87171; }
+  .car-entry-wrap { display: flex; align-items: center; gap: 5px; justify-content: flex-start; padding-right: 12px; border-right: 2px solid var(--border); min-height: 54px; }
+  .car-s3-wrap { display: flex; align-items: center; gap: 5px; padding-left: 12px; border-left: 2px solid var(--border); min-height: 54px; }
+
+  .mcell { width: 44px; height: 28px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); font-family: Consolas, monospace; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; user-select: none; transition: all 0.12s; padding: 0 2px; overflow: hidden; flex-shrink: 0; }
+  .mcell.adm { cursor: pointer; }
+  .mcell.adm:hover { transform: translateY(-1px); border-color: var(--gold-bright); }
+  /* Logistics: Faded -> Rich Gold */
+  .mcell.t-log.s-0 { background: #151209; border-color: #362d14; color: #6e5f32; }
+  .mcell.t-log.s-1 { background: #2e2309; border-color: #a17c22; color: #fde047; }
+  .mcell.t-log.s-2 { background: #543f10; border-color: #d4b44a; color: #fef9c3; box-shadow: 0 0 8px rgba(212,180,74,0.25); }
+
+  /* Security: Faded -> Rich Crimson */
+  .mcell.t-sec.s-0 { background: #170b0f; border-color: #3b1620; color: #753846; }
+  .mcell.t-sec.s-1 { background: #3b111b; border-color: #b8283e; color: #fda4af; }
+  .mcell.t-sec.s-2 { background: #6e1423; border-color: #e11d48; color: #ffe4e6; box-shadow: 0 0 8px rgba(225,29,72,0.28); }
+
+  /* Gate & Stage 3: Default Slate -> Crisp Steel Platinum */
+  .mcell.t-def.s-0 { background: #0c1017; border-color: #222b3a; color: #526075; }
+  .mcell.t-def.s-1 { background: #1b2433; border-color: #64748b; color: #cbd5e1; }
+  .mcell.t-def.s-2 { background: #2d3c52; border-color: #cbd5e1; color: #ffffff; box-shadow: 0 0 8px rgba(203,213,225,0.22); }
+  .car-gate-wrap { display: flex; align-items: center; justify-content: flex-start; }
+  .mcell.gate, .mcell.s3 { width: 44px; height: 62px; font-size: 12.5px; flex-shrink: 0; }
   .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); background: var(--panel); border: 1px dashed var(--border); border-radius: 8px; }
 </style>
 </head>
@@ -193,6 +282,7 @@
       <div class="tabs">
         <button class="tab active" data-tab="dir">Personnel Directory</button>
         <button class="tab" data-tab="submit">Submit Dossier</button>
+        <button class="tab" data-tab="careers">Careers</button>
         <button class="tab" data-tab="admin" id="tab-btn-admin">Admin Panel</button>
       </div>
       <div id="topStats" style="color:var(--muted); font-size:12px;"></div>
@@ -220,123 +310,181 @@
     </div>
 
     <!-- TAB 2: MEMBER SUBMISSION FORM -->
-    <div id="panel-submit" class="hidden">
-      <div class="form-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-          <div>
-            <h2 id="form-title" style="margin:0; font-size:17px; color:#edf1f7;">Submit Personnel Dossier</h2>
-            <div style="color:var(--muted); font-size:12px;">Fill out your character details below. Submissions are reviewed by an administrator before appearing in the directory.</div>
-          </div>
-          <button class="btn btn-secondary btn-sm hidden" id="btn-cancel-edit" onclick="cancelEdit()">Cancel</button>
+  <div id="panel-submit" class="hidden">
+    <div class="form-card">
+      <div style="display:flex; justify-content:space-between; align-items:start; flex-wrap:wrap; gap:12px; margin-bottom:18px; padding-bottom:14px; border-bottom:1px solid #1a2332;">
+        <div>
+          <div style="font-family:Consolas,monospace; font-size:10.5px; color:var(--gold); letter-spacing:0.8px; margin-bottom:2px;">GSC // PERSONNEL FILING TERMINAL</div>
+          <h2 id="form-title" style="margin:0; font-size:19px; color:#f8fafc; font-weight:700;">Submit Personnel Dossier</h2>
+          <div style="color:var(--muted); font-size:12px; margin-top:3px;">Fill out character specifications below. Entries are submitted to the corporate queue for administrator verification.</div>
+        </div>
+        <button class="btn btn-secondary btn-sm hidden" id="btn-cancel-edit" onclick="cancelEdit()">Cancel Edit</button>
+      </div>
+
+      <!-- SECTION 01: IDENTITY & PARAMETERS -->
+      <div class="form-sec">
+        <div class="form-sec-hdr">
+          <strong><span class="form-sec-num">SEC 01</span> OPERATIONAL PARAMETERS &amp; BIOMETRIC DATA</strong>
+          <span class="sub" style="margin:0;">Corporate Classification</span>
         </div>
 
-        <div class="form-sec">
-          <h3>Operational Parameters</h3>
-          <div class="fgrid">
-            <div class="field"><label>Enrollment Date</label><input type="text" id="f-enrollment" class="date-pick" readonly placeholder="Click to pick date..." onclick="openSiriusCal({type:'field', id:'f-enrollment'}, true)"></div>
-            <div class="field">
-              <label>Department</label>
-              <select id="f-department">
-                <option value="Logistics" selected>Logistics</option>
-                <option value="Executive">Executive</option>
-                <option value="Security">Security</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>Position / Rank</label>
-              <select id="f-position">
-                <option value="Director">Director</option>
-                <option value="Deputy Director">Deputy Director</option>
-                <option value="Executive">Executive</option>
-                <option value="Coordinator">Coordinator</option>
-                <option value="Officer">Officer</option>
-                <option value="Apprentice" selected>Apprentice</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div class="form-sec">
-          <h3>Character Profile</h3>
-          <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:start;">
-            <div style="flex:1; min-width:260px;">
-              <div class="fgrid">
-                <div class="field"><label>Character Name *</label><input type="text" id="f-name" placeholder="e.g. Craig Palmer"></div>
-                <div class="field">
-                  <label>Subject ID</label>
-                  <div style="display:flex; gap:6px;">
-                    <input type="text" id="f-subject-id" readonly style="flex:1; font-family:Consolas,monospace; color:var(--gold-bright);" placeholder="Click Generate">
-                    <button class="btn btn-secondary btn-sm" type="button" id="btn-gen-id" onclick="generateSubjectId()">Generate</button>
-                  </div>
+        <div style="display:flex; flex-wrap:wrap; gap:18px; align-items:start;">
+          <div style="flex:1; min-width:280px;">
+            <div class="fgrid">
+              <div class="field">
+                <label>Character Full Name *</label>
+                <input type="text" id="f-name" placeholder="e.g. Craig Palmer">
+              </div>
+              <div class="field">
+                <label>Subject ID</label>
+                <div style="display:flex; gap:6px;">
+                  <input type="text" id="f-subject-id" readonly style="flex:1; font-family:Consolas,monospace; color:var(--gold-bright);" placeholder="Click Generate">
+                  <button class="btn btn-secondary btn-sm" type="button" id="btn-gen-id" onclick="generateSubjectId()">Generate</button>
                 </div>
-                <div class="field">
-                  <label>Status</label>
-                  <select id="f-status">
-                    <option value="Active" selected>Active</option>
-                    <option value="MIA">MIA</option>
-                    <option value="Retired">Retired</option>
-                    <option value="KIA">KIA</option>
-                  </select>
-                </div>
-                <div class="field"><label>Date of Birth</label><input type="text" id="f-dob" class="date-pick" readonly placeholder="Click to pick date..." onclick="openSiriusCal({type:'field', id:'f-dob'}, true)"></div>
-                <div class="field"><label>Nationality</label><input type="text" id="f-nationality" placeholder="e.g. Bretonia"></div>
-                <div class="field"><label>Eye Color</label><input type="text" id="f-eye" placeholder="e.g. Brown / Marroni"></div>
-                <div class="field"><label>Affiliation</label><input type="text" id="f-affiliation" value="Gateway (GSC)"></div>
-                <div class="field"><label>Portrait Imgur URL (Optional)</label><input type="url" id="f-portrait" placeholder="https://i.imgur.com/... (blank = default)"></div>
+              </div>
+              <div class="field">
+                <label>Department</label>
+                <select id="f-department">
+                  <option value="Logistics" selected>Logistics</option>
+                  <option value="Executive">Executive</option>
+                  <option value="Security">Security</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Position / Rank</label>
+                <select id="f-position">
+                  <option value="Director">Director</option>
+                  <option value="Deputy Director">Deputy Director</option>
+                  <option value="Executive">Executive</option>
+                  <option value="Coordinator">Coordinator</option>
+                  <option value="Officer">Officer</option>
+                  <option value="Apprentice" selected>Apprentice</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Status</label>
+                <select id="f-status">
+                  <option value="Active" selected>Active</option>
+                  <option value="MIA">MIA</option>
+                  <option value="Retired">Retired</option>
+                  <option value="KIA">KIA</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Enrollment Date</label>
+                <input type="text" id="f-enrollment" class="date-pick" readonly placeholder="Click to pick date..." onclick="openSiriusCal({type:'field', id:'f-enrollment'}, true)">
+              </div>
+              <div class="field">
+                <label>Date of Birth</label>
+                <input type="text" id="f-dob" class="date-pick" readonly placeholder="Click to pick date..." onclick="openSiriusCal({type:'field', id:'f-dob'}, true)">
+              </div>
+              <div class="field">
+                <label>Nationality</label>
+                <input type="text" id="f-nationality" placeholder="e.g. Bretonia">
+              </div>
+              <div class="field">
+                <label>Eye Color</label>
+                <input type="text" id="f-eye" placeholder="e.g. Brown / Marroni">
+              </div>
+              <div class="field">
+                <label>Corporate Affiliation</label>
+                <input type="text" id="f-affiliation" value="Gateway (GSC)">
+              </div>
+              <div class="field" style="grid-column: 1 / -1;">
+                <label>Portrait Imgur URL (Optional)</label>
+                <input type="url" id="f-portrait" placeholder="https://i.imgur.com/... (blank = default Gateway portrait)">
               </div>
             </div>
-            <div style="width:150px; text-align:center;">
-              <label style="display:block; font-size:10px; text-transform:uppercase; color:var(--gold); font-weight:700; margin-bottom:4px;">Preview</label>
-              <img id="f-portrait-prev" src="https://i.imgur.com/oO04c9P.png" style="width:146px; height:148px; object-fit:cover; border-radius:6px; border:1px solid var(--border); background:var(--bg);" onerror="this.src='https://i.imgur.com/oO04c9P.png'">
-            </div>
+          </div>
+
+          <div class="filing-badge-box">
+            <span class="filing-badge-lbl">Badge Photo Preview</span>
+            <img id="f-portrait-prev" class="filing-badge-img" src="https://i.imgur.com/oO04c9P.png" alt="" onerror="this.src='https://i.imgur.com/oO04c9P.png'">
+            <span style="font-size:10px; color:var(--muted); margin-top:5px; font-family:Consolas,monospace;">232×236 Ratio</span>
           </div>
         </div>
+      </div>
 
-        <div class="form-sec">
-          <h3>Biography *</h3>
-          <div class="field">
-            <textarea id="f-bio" placeholder="Write the character's detailed biography and service history..."></textarea>
-          </div>
+      <!-- SECTION 02: NARRATIVE BIOGRAPHY -->
+      <div class="form-sec">
+        <div class="form-sec-hdr">
+          <strong><span class="form-sec-num">SEC 02</span> BIOGRAPHY // DETAILED PERSONNEL RECORD *</strong>
+          <span class="sub" style="margin:0;">Background &amp; History</span>
+        </div>
+        <div class="field">
+          <textarea id="f-bio" placeholder="Write the character's detailed narrative background, past employment, motivations, and service history..."></textarea>
+        </div>
+      </div>
+
+      <!-- SECTION 03: TRANSMISSIONS & ARCHIVES -->
+      <div class="form-sec">
+        <div class="form-sec-hdr">
+          <strong><span class="form-sec-num">SEC 03</span> ARCHIVES // DISPATCHES &amp; TRANSMISSION LOGS</strong>
+          <span class="sub" style="margin:0;">Report Links Required</span>
         </div>
 
-        <div class="form-sec">
-          <h3>Archives &amp; Reports</h3>
-          <div id="f-progress-wrap" class="fgrid hidden" style="margin-bottom:14px;">
-            <div class="field"><label>Stage I (Admin Only)</label><input type="text" id="f-st1" value="Pending review"></div>
-            <div class="field"><label>Stage II (Admin Only)</label><input type="text" id="f-st2" value="Pending review"></div>
-            <div class="field"><label>Stage III (Admin Only)</label><input type="text" id="f-st3" value="Pending review"></div>
-          </div>
-
-          <div style="margin-bottom:12px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <label style="font-size:11px; text-transform:uppercase; color:var(--gold); font-weight:700;">Internal Messages</label>
-              <button class="btn btn-secondary btn-sm" type="button" onclick="addMsgRow('internal')">+ Add Internal Message</button>
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <!-- INTERNAL REPORTS -->
+          <div class="trans-section">
+            <div class="trans-title">
+              <strong>Internal Reports &amp; Messages</strong>
+              <button class="btn btn-secondary btn-sm" type="button" onclick="addMsgRow('internal')">+ Add Internal Report</button>
             </div>
             <div id="f-int-msgs"></div>
           </div>
 
-          <div>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <label style="font-size:11px; text-transform:uppercase; color:var(--gold); font-weight:700;">Outgoing Messages</label>
-              <button class="btn btn-secondary btn-sm" type="button" onclick="addMsgRow('outgoing')">+ Add Outgoing Message</button>
+          <!-- OUTGOING COMMS -->
+          <div class="trans-section">
+            <div class="trans-title">
+              <strong>Outgoing Transmissions</strong>
+              <button class="btn btn-secondary btn-sm" type="button" onclick="addMsgRow('outgoing')">+ Add Outgoing Comms</button>
             </div>
             <div id="f-out-msgs"></div>
           </div>
         </div>
+      </div>
 
-        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <!-- DOCKED ACTION FOOTER -->
+      <div class="form-dock">
+        <div style="display:flex; gap:8px; align-items:center;">
           <button class="btn" id="btn-submit-dossier" onclick="submitDossier()">Submit Dossier for Approval</button>
           <button class="btn btn-secondary" type="button" onclick="resetForm()">Clear Form</button>
-          <span id="submit-msg" style="font-size:12.5px;"></span>
+        </div>
+        <span id="submit-msg" style="font-size:12.5px;"></span>
+      </div>
+    </div>
+  </div>
+	
+	<!-- TAB 2B: CAREERS TRACKER -->
+    <div id="panel-careers" class="hidden">
+      <div class="car-toolbar">
+        <input type="text" id="car-q" placeholder="Filter personnel by name or ID..." oninput="renderCareers()">
+        <select id="car-dept" onchange="renderCareers()">
+          <option value="ALL">All Departments</option>
+          <option value="Logistics">Logistics</option>
+          <option value="Executive">Executive</option>
+          <option value="Security">Security</option>
+        </select>
+        <select id="car-status" onchange="renderCareers()">
+          <option value="Active" selected>Active Only</option>
+          <option value="ALL">All Statuses</option>
+        </select>
+        <div class="car-legend">
+          <span><span class="car-dot" style="background:#543f10; border:1px solid #d4b44a;"></span>Logistics</span>
+          <span><span class="car-dot" style="background:#6e1423; border:1px solid #e11d48;"></span>Security</span>
+          <span><span class="car-dot" style="background:#2d3c52; border:1px solid #cbd5e1;"></span>Gate / Stage 3</span>
+          <span style="color:var(--muted);">· Faded = Pending · Lit = Complete</span>
+		  <button class="btn btn-sm hidden" id="btn-car-bb-all" onclick="openAllCareersBBCode()">All Careers BBCode</button>
+          <button class="btn btn-secondary btn-sm hidden" id="btn-car-cfg" onclick="openCareerCfgModal()">Configure Missions</button>
         </div>
       </div>
+      <div id="car-board" class="car-board"></div>
     </div>
 
     <!-- TAB 3: ADMIN PANEL -->
     <div id="panel-admin" class="hidden">
       <div id="admin-login-box" class="form-card" style="max-width:440px;">
         <h2 style="margin:0 0 8px; font-size:16px; color:var(--gold-bright);">Admin Authentication</h2>
-        <div style="color:var(--muted); font-size:12px; margin-bottom:12px;">Sign in with your Supabase Admin email &amp; password to review pending dossiers and generate BBCode.</div>
         <div class="field" style="margin-bottom:10px;">
           <label>Admin Email</label>
           <input type="email" id="adm-email" placeholder="admin@gateway.corp">
@@ -405,12 +553,51 @@
   </div>
 </div>
 
+<!-- ADMIN CAREER CELL EDITOR MODAL -->
+<div id="career-cell-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('career-cell-modal')">
+  <div class="modal-card" style="max-width:440px; padding:18px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong style="color:var(--gold-bright); font-size:13.5px;">UPDATE MISSION PROGRESS</strong>
+      <button class="btn btn-secondary btn-sm" onclick="closeModal('career-cell-modal')">Cancel</button>
+    </div>
+    <div id="ccm-title" style="color:#f8fafc; font-weight:600; margin-bottom:10px; font-size:13px;"></div>
+    <div class="field" style="margin-bottom:12px;">
+      <label>Short Tag / Note (Optional, e.g. 12/JAN or 2/3)</label>
+      <input type="text" id="ccm-note" maxlength="24" placeholder="Leave blank or add short tag...">
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-secondary" style="flex:1;" onclick="saveCareerCell(0)">Not Started</button>
+      <button class="btn" style="flex:1; background:#92400e; border-color:#f59e0b;" onclick="saveCareerCell(1)">In Progress</button>
+      <button class="btn" style="flex:1; background:#065f46; border-color:#10b981;" onclick="saveCareerCell(2)">Complete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN CAREER MISSION NAMES MODAL -->
+<div id="career-cfg-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('career-cfg-modal')">
+  <div class="modal-card" style="max-width:740px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong style="color:var(--gold-bright); font-size:14px;">CONFIGURE MISSION TITLES</strong>
+      <button class="btn btn-secondary btn-sm" onclick="closeModal('career-cfg-modal')">Close</button>
+    </div>
+    <div id="ccfg-body" class="modal-scroll" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:12px;"></div>
+    <div style="display:flex; gap:8px; margin-top:12px; align-items:center;">
+      <button class="btn" onclick="saveCareerConfig()">Save Mission Titles</button>
+      <span id="ccfg-msg" style="font-size:12px; color:var(--muted);"></span>
+    </div>
+  </div>
+</div>
+
 <!-- ADMIN BBCODE MODAL (ADMIN ONLY) -->
 <div id="bbcode-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('bbcode-modal')">
   <div class="modal-card">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
       <strong style="color:var(--gold-bright); font-size:14px;">GENERATED FORUM BBCODE</strong>
       <button class="btn btn-secondary btn-sm" onclick="closeModal('bbcode-modal')">Close (Esc)</button>
+    </div>
+	<div id="bbcode-career-switch" class="hidden" style="display:flex; gap:6px; margin-bottom:8px;">
+      <button class="btn btn-sm" id="bb-sw-vis" onclick="switchCareerBBMode('visual')">Visual Squares Table</button>
+      <button class="btn btn-secondary btn-sm" id="bb-sw-det" onclick="switchCareerBBMode('detail')">Detailed Mission Breakdown</button>
     </div>
     <pre id="bbcode-pre" class="modal-pre"></pre>
     <div style="display:flex; gap:8px; margin-top:10px;">
@@ -531,6 +718,7 @@ window.memberPassLogin = async function() {
     applySession(json.access_token, json.refresh_token, json.user?.email || MEMBER_EMAIL, false);
     document.getElementById('gate-code').value = '';
     await fetchDossiers();
+	await loadCareerConfig();
     generateSubjectId();
     renderAll();
   } catch (e) {
@@ -550,6 +738,7 @@ window.gateAdminLogin = async function() {
     applySession(json.access_token, json.refresh_token, actualEmail, true);
     document.getElementById('gate-adm-pass').value = '';
     await fetchDossiers();
+	await loadCareerConfig();
     generateSubjectId();
     renderAll();
   } catch (e) { errEl.textContent = e.message; }
@@ -567,6 +756,7 @@ window.adminLogin = async function() {
     applySession(json.access_token, json.refresh_token, actualEmail, true);
     document.getElementById('adm-pass').value = '';
     await fetchDossiers();
+	await loadCareerConfig();
     renderAll();
   } catch (e) { errEl.textContent = e.message; }
 };
@@ -597,15 +787,44 @@ window.logoutAll = function() {
 };
 
 // ---------- BBCODE GENERATOR (EXACT TEMPLATE PRESERVED) ----------
+
+function parseSiriusDateVal(str) {
+  const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  const mt = String(str || '').trim().match(/^(\d{1,2})\/([A-Z]{3}|\d{1,2})\/(\d{3,4})/i);
+  if (!mt) return -1;
+  const day = parseInt(mt[1], 10) || 0;
+  const mPart = mt[2].toUpperCase();
+  const mon = /^\d+$/.test(mPart) ? (parseInt(mPart, 10) - 1) : MONTHS.indexOf(mPart);
+  const yr = parseInt(mt[3], 10) || 0;
+  if (mon < 0 || mon > 11) return -1;
+  return yr * 10000 + (mon + 1) * 100 + day;
+}
+
+function fmtMsgDate(str) {
+  const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  const mt = String(str || '').trim().match(/^(\d{1,2})\/([A-Z]{3}|\d{1,2})\/(\d{3,4})/i);
+  if (!mt) return str || '';
+  const dd = String(parseInt(mt[1], 10) || 1).padStart(2, '0');
+  const mPart = mt[2].toUpperCase();
+  const mi = /^\d+$/.test(mPart) ? (parseInt(mPart, 10) - 1) : MONTHS.indexOf(mPart);
+  if (mi < 0 || mi > 11) return str || '';
+  const mm = String(mi + 1).padStart(2, '0');
+  return `${dd}/${mm}/${mt[3]}`;
+}
+
+function sortMsgsNewestFirst(list) {
+  return (list || []).slice().sort((a, b) => parseSiriusDateVal(b?.date) - parseSiriusDateVal(a?.date));
+}
+
 function generateBBCode(d) {
-  const intLines = (d.internalMsgs || []).map(m =>
-    `[size=9][url=${m.url || '##'}][color=#968d6e]»[/color] [color=#878992][b][${m.date || ''}][/b][/color] [color=#616470]${m.title || ''}[/color][/url][/size]`
+  const intLines = sortMsgsNewestFirst(d.internalMsgs).map(m =>
+    `[size=9][url=${m.url || '##'}][color=#968d6e]»[/color] [color=#878992][b][${fmtMsgDate(m.date)}][/b][/color] [color=#616470]${m.title || ''}[/color][/url][/size]`
   ).join('\n');
 
-  const outLines = (d.outgoingMsgs || []).map(m => {
+  const outLines = sortMsgsNewestFirst(d.outgoingMsgs).map(m => {
     const target = m.recipient ? m.recipient.trim() : (m.title ? m.title.replace(/^Outgoing Comms\s*»?\s*/i, '').replace(/\s*\(.*?\)$/, '').trim() : '');
     const prio = m.priority || 'High Priority';
-    return `[size=9][url=${m.url || '##'}][color=#968d6e]»[/color] [color=#878992][b][${m.date || ''}][/b][/color] [color=#616470]Outgoing Comms [color=#968d6e]»[/color] ${target} [i](${prio})[/i][/color][/url][/size]`;
+    return `[size=9][url=${m.url || '##'}][color=#968d6e]»[/color] [color=#878992][b][${fmtMsgDate(m.date)}][/b][/color] [color=#616470]Outgoing Comms [color=#968d6e]»[/color] ${target} [i](${prio})[/i][/color][/url][/size]`;
   }).join('\n');
 
   return `[pi amount=15][align=justify][font=Open Sans][color=#616470]
@@ -710,16 +929,8 @@ ${(d.biography || '').trim()}
 [hrc]#272c30[/hrc]
 
 [indent][indent]
-[float=left][size=small][color=#968d6e]»[/color] [color=#616470][b]Progress[/b][/color][/size][/float][align=right][spoiler="Click to open"][align=justify][font=Open Sans][color=#616470]
-[indent][font=Montserrat][size=12][color=#968d6e]»[/color] [color=#8f2434][b]Progress[/b][/color][/size][/font]
+${buildCareerTableOnlyBBCode([{ data: d }])}
 
-[indent]
-[color=#968d6e]»[/color] [color=#878992][b]Stage I:[/b][/color] [color=#616470]${d.stage1 || 'Pending review'}[/color]
-[color=#968d6e]»[/color] [color=#878992][b]Stage II:[/b][/color] [color=#616470]${d.stage2 || 'Pending review'}[/color]
-[color=#968d6e]»[/color] [color=#878992][b]Stage III:[/b][/color] [color=#616470]${d.stage3 || 'Pending review'}[/color]
-[/indent][/indent]
-[b][/b]
-[/color][/font][/align][/spoiler][/align]
 [float=left][size=small][color=#968d6e]»[/color] [color=#616470][b]Internal Messages[/b][/color][/size][/float][align=right][spoiler="Click to open"][align=justify][font=Open Sans][color=#616470]
 [indent][font=Montserrat][size=12][color=#968d6e]»[/color] [color=#8f2434][b]Internal Messages[/b][/color][/size][/font]
 
@@ -776,6 +987,7 @@ async function createSubmission(dataObj, parentId = null) {
   }
   if (!res.ok) throw new Error(await res.text());
   await fetchDossiers();
+  await loadCareerConfig();
 }
 
 async function updateDossier(id, patch) {
@@ -794,6 +1006,7 @@ async function updateDossier(id, patch) {
   if (res.status === 401) { adminLogout(); throw new Error('Admin session expired — please log in again.'); }
   if (!res.ok) throw new Error(await res.text());
   await fetchDossiers();
+  await loadCareerConfig();
 }
 
 async function deleteDossierById(id) {
@@ -810,6 +1023,7 @@ async function deleteDossierById(id) {
   if (res.status === 401) { adminLogout(); throw new Error('Admin session expired — please log in again.'); }
   if (!res.ok) throw new Error(await res.text());
   await fetchDossiers();
+  await loadCareerConfig();
 }
 
 // ---------- RENDERING ----------
@@ -851,25 +1065,51 @@ function renderDirectory() {
 
   grid.innerHTML = filtered.map(item => {
     const d = item.data;
-    return `<div class="dcard" onclick="openReader('${esc(item.id)}')">
+    const c = normCareer(d.career);
+    const doneLog = [...c.l1, ...c.l2].filter(x => x.s === 2).length;
+    const doneSec = [...c.s1, ...c.s2].filter(x => x.s === 2).length;
+    const doneS3 = c.f3.filter(x => x.s === 2).length;
+
+    const totalMsgs = (d.internalMsgs?.length || 0) + (d.outgoingMsgs?.length || 0);
+    const deptKey = (d.department || '').toLowerCase();
+    const deptClass = deptKey === 'security' ? 'dept-security' : (deptKey === 'executive' ? 'dept-executive' : 'dept-logistics');
+
+    return `<div class="dcard ${deptClass}" onclick="openReader('${esc(item.id)}')">
       <div class="dcard-head">
         <img class="dcard-img" src="${esc(imgOrDefault(d.portraitUrl))}" alt="" onerror="this.src='${DEFAULT_PORTRAIT}'">
         <div class="dcard-meta">
           <div class="dcard-id">[${esc(d.subjectId || 'NO-ID')}]</div>
           <div class="dcard-name">${esc(d.name)}</div>
-          <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
+          <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center;">
             ${statusBadge(d.charStatus)}
-            ${d.department ? `<span class="tag">${esc(d.department)}</span>` : ''}
-            ${d.position ? `<span class="tag tag-gold">${esc(d.position)}</span>` : ''}
+            <span class="tag tag-gold">${esc(d.position || '-')}</span>
+            <span class="tag">${esc(d.department || '-')}</span>
           </div>
         </div>
       </div>
-      <div class="dcard-body">
-        <div class="dcard-excerpt">${esc(d.biography || '')}</div>
+
+      <div class="dcard-stats">
+        <div class="dcard-stat-box">
+          <span class="dcard-stat-lbl">Enrolled</span>
+          <div class="dcard-stat-val">${esc(d.enrollment || 'Unknown')}</div>
+        </div>
+        <div class="dcard-stat-box">
+          <span class="dcard-stat-lbl">Origin</span>
+          <div class="dcard-stat-val">${esc(d.nationality || 'Sirius')}</div>
+        </div>
+        <div class="dcard-stat-box">
+          <span class="dcard-stat-lbl">Transmissions</span>
+          <div class="dcard-stat-val">${totalMsgs} Logged</div>
+        </div>
+        <div class="dcard-stat-box">
+          <span class="dcard-stat-lbl">Career Progress</span>
+          <div class="dcard-stat-val" style="color:var(--gold-bright);">L: ${doneLog}/6 S:${doneSec}/6 ★:${doneS3}/5</div>
+        </div>
       </div>
+
       <div class="dcard-foot">
-        <span>${esc(d.nationality || 'Unknown')} · ${esc(d.affiliation || 'GSC')}</span>
-        <span>Enrolled: ${esc(d.enrollment || '-')}</span>
+        <span>${esc(d.affiliation || 'Gateway (GSC)')}</span>
+        <span class="dcard-view-hint">View File ↗</span>
       </div>
     </div>`;
   }).join('');
@@ -927,59 +1167,80 @@ window.openReader = function(id) {
   const d = item.data;
   const parent = item.parent_id ? state.dossiers.find(p => p.id === item.parent_id) : null;
   const diffHtml = (parent && state.isAdmin) ? buildUpdateDiffHtml(parent.data, d) : '';
-  const bioHtml = esc(d.biography || '').split(/\n{2,}/).map(p => `<p style="margin:0 0 11px;">${p.replace(/\n/g, '<br>')}</p>`).join('');
+  const bioHtml = esc(d.biography || '').split(/\n{2,}/).map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
   const safeHref = u => /^https?:\/\//i.test(u) ? u : 'https://' + u;
-  const renderMsgs = list => (list && list.length)
-    ? list.map(m => `<div style="margin-bottom:4px;"><span class="tag">${esc(m.date)}</span> ${m.url && m.url !== '##' ? `<a href="${esc(safeHref(m.url))}" target="_blank" style="color:var(--gold-bright);">${esc(m.title)}</a>` : esc(m.title)}</div>`).join('')
-    : '<span style="color:var(--muted);">None</span>';
 
   const updBtn = document.getElementById('reader-update-btn');
   updBtn.classList.toggle('hidden', item.status !== 'approved');
   updBtn.onclick = () => { closeModal('reader-modal'); requestDossierUpdate(item.id); };
 
+  const intMsgs = sortMsgsNewestFirst(d.internalMsgs);
+  const outMsgs = sortMsgsNewestFirst(d.outgoingMsgs);
+
   document.getElementById('reader-body').innerHTML = `
     ${diffHtml}
-    <div class="reader-hero">
-      <img class="reader-img" src="${esc(imgOrDefault(d.portraitUrl))}" onerror="this.src='${DEFAULT_PORTRAIT}'">
-      <div style="flex:1; min-width:240px;">
-        <div class="dcard-id">[${esc(d.subjectId || 'NO-ID')}]</div>
-        <h2 style="margin:2px 0 6px; color:#edf1f7;">${esc(d.name)} ${statusBadge(d.charStatus)}</h2>
-        <div class="reader-kv">
-          <div class="kv-box"><span>Department / Position</span><strong>${esc(d.department || '-')} · ${esc(d.position || '-')}</strong></div>
-          <div class="kv-box"><span>Enrollment</span><strong>${esc(d.enrollment || '-')}</strong></div>
-          <div class="kv-box"><span>Date of Birth</span><strong>${esc(d.dob || '-')}</strong></div>
-          <div class="kv-box"><span>Nationality</span><strong>${esc(d.nationality || '-')}</strong></div>
-          <div class="kv-box"><span>Eye Color</span><strong>${esc(d.eyeColor || '-')}</strong></div>
-          <div class="kv-box"><span>Affiliation</span><strong>${esc(d.affiliation || '-')}</strong></div>
+
+    <!-- SECTION 01: IDENTIFICATION & OPERATIONAL PARAMETERS -->
+    <div class="dossier-hero">
+      <img class="dossier-img" src="${esc(imgOrDefault(d.portraitUrl))}" alt="" onerror="this.src='${DEFAULT_PORTRAIT}'">
+      <div class="dossier-hero-info">
+        <div class="dossier-sub-id">SUBJECT ID: [${esc(d.subjectId || 'NO-ID')}]</div>
+        <h2 class="dossier-title-name">${esc(d.name)}</h2>
+        <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
+          ${statusBadge(d.charStatus)}
+          <span class="tag tag-gold">${esc(d.position || '-')}</span>
+          <span class="tag">${esc(d.department || '-')}</span>
+          <span class="tag" style="background:#131d2a; border:1px solid #28374d;">${esc(d.affiliation || 'Gateway (GSC)')}</span>
         </div>
       </div>
     </div>
-    <div style="margin-bottom:16px;">
-      <h3 style="margin:0 0 8px; color:var(--gold); font-size:12px; text-transform:uppercase; letter-spacing:0.7px;">Biography</h3>
-      <div style="color:var(--text);">${bioHtml}</div>
-    </div>
-    ${state.isAdmin ? `
-      <div class="kv-box" style="margin-bottom:14px;">
-        <span>Progress (Admin Only)</span>
-        <div style="margin-top:4px; font-size:12.5px;">
-          Stage I: <strong>${esc(d.stage1 || 'Pending review')}</strong> · 
-          Stage II: <strong>${esc(d.stage2 || 'Pending review')}</strong> · 
-          Stage III: <strong>${esc(d.stage3 || 'Pending review')}</strong>
-        </div>
-      </div>` : ''}
 
-    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(330px,1fr)); gap:14px; padding-top:12px; border-top:1px solid var(--border);">
-      <!-- INTERNAL MESSAGES -->
+    <div class="dossier-grid">
+      <div class="dossier-cell">
+        <span class="dossier-cell-lbl">Enrollment</span>
+        <div class="dossier-cell-val">${esc(d.enrollment || 'Unknown')}</div>
+      </div>
+      <div class="dossier-cell">
+        <span class="dossier-cell-lbl">Date of Birth</span>
+        <div class="dossier-cell-val">${esc(d.dob || 'Unknown')}</div>
+      </div>
+      <div class="dossier-cell">
+        <span class="dossier-cell-lbl">Nationality</span>
+        <div class="dossier-cell-val">${esc(d.nationality || 'Sirius')}</div>
+      </div>
+      <div class="dossier-cell">
+        <span class="dossier-cell-lbl">Eye Color</span>
+        <div class="dossier-cell-val">${esc(d.eyeColor || 'Unspecified')}</div>
+      </div>
+    </div>
+
+    <!-- SECTION 02: CLASSIFIED BIOGRAPHY -->
+    <div class="dossier-sec-hdr">
+      <strong><span class="dossier-sec-num">SEC 02</span> BIOGRAPHY // PERSONNEL RECORD</strong>
+      <span class="sub" style="margin:0;">Classified Corporate History</span>
+    </div>
+    <div class="dossier-bio-box">
+      ${bioHtml || '<p style="color:var(--muted); font-style:italic;">No recorded biography.</p>'}
+    </div>
+
+    <!-- SECTION 03: ARCHIVES & TRANSMISSIONS -->
+    <div class="dossier-sec-hdr">
+      <strong><span class="dossier-sec-num">SEC 03</span> ARCHIVES // DISPATCHES &amp; TRANSMISSIONS</strong>
+      <span class="sub" style="margin:0;">${intMsgs.length + outMsgs.length} Total Transmissions</span>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(330px,1fr)); gap:12px;">
+      <!-- INTERNAL REPORTS -->
       <div class="trans-section">
         <div class="trans-title">
-          <strong>Internal Reports &amp; Assignments</strong>
-          <span class="sub" style="margin:0;">${(d.internalMsgs || []).length} logged</span>
+          <strong>Internal Reports</strong>
+          <span class="sub" style="margin:0;">${intMsgs.length} logged</span>
         </div>
         <div class="trans-list">
-          ${(d.internalMsgs && d.internalMsgs.length) ? d.internalMsgs.map(m => `
+          ${intMsgs.length ? intMsgs.map(m => `
             <div class="trans-item">
               <div style="min-width:0; flex:1;">
-                <span class="tag tag-gold" style="font-family:Consolas,monospace;">${esc(m.date || '')}</span>
+                <span class="tag tag-gold" style="font-family:Consolas,monospace;">${esc(fmtMsgDate(m.date))}</span>
                 <span style="font-weight:600; color:#edf1f7; margin-left:4px;">${esc(m.title || '')}</span>
               </div>
               ${m.url && m.url !== '##' ? `<a href="${esc(safeHref(m.url))}" target="_blank" class="trans-link">Report ↗</a>` : ''}
@@ -988,21 +1249,21 @@ window.openReader = function(id) {
         </div>
       </div>
 
-      <!-- OUTGOING COMMS -->
+      <!-- OUTGOING TRANSMISSIONS -->
       <div class="trans-section">
         <div class="trans-title">
           <strong>Outgoing Transmissions</strong>
-          <span class="sub" style="margin:0;">${(d.outgoingMsgs || []).length} logged</span>
+          <span class="sub" style="margin:0;">${outMsgs.length} logged</span>
         </div>
         <div class="trans-list">
-          ${(d.outgoingMsgs && d.outgoingMsgs.length) ? d.outgoingMsgs.map(m => {
+          ${outMsgs.length ? outMsgs.map(m => {
             const target = m.recipient ? m.recipient : (m.title ? m.title.replace(/^Outgoing Comms\s*»?\s*/i, '').replace(/\s*\(.*?\)$/, '').trim() : 'External');
             const prio = m.priority || (m.title && m.title.includes('Low') ? 'Low Priority' : (m.title && m.title.includes('Medium') ? 'Medium Priority' : 'High Priority'));
             const prioCls = prio.includes('High') ? 'prio-high' : (prio.includes('Low') ? 'prio-low' : 'prio-med');
             return `
             <div class="trans-item">
               <div style="min-width:0; flex:1; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                <span class="tag tag-gold" style="font-family:Consolas,monospace;">${esc(m.date || '')}</span>
+                <span class="tag tag-gold" style="font-family:Consolas,monospace;">${esc(fmtMsgDate(m.date))}</span>
                 <span style="color:var(--muted); font-size:11px;">Comms »</span>
                 <strong style="color:#edf1f7;">${esc(target)}</strong>
                 <span class="tag ${prioCls}" style="font-size:10px;">${esc(prio)}</span>
@@ -1014,6 +1275,7 @@ window.openReader = function(id) {
       </div>
     </div>
   `;
+
   document.getElementById('reader-modal').classList.remove('hidden');
 };
 
@@ -1070,12 +1332,7 @@ window.approveDossier = async function(id) {
   try {
     const parent = item.parent_id ? state.dossiers.find(p => p.id === item.parent_id) : null;
     if (parent) {
-      const mergedData = {
-        ...item.data,
-        stage1: parent.data?.stage1 || 'Pending review',
-        stage2: parent.data?.stage2 || 'Pending review',
-        stage3: parent.data?.stage3 || 'Pending review'
-      };
+      const mergedData = { ...item.data, career: parent.data?.career || null };
       await updateDossier(parent.id, { data: mergedData });
       await deleteDossierById(item.id);
     } else {
@@ -1097,6 +1354,7 @@ window.openBBCodeModal = function(id) {
   if (!state.isAdmin) return;
   const item = state.dossiers.find(x => x.id === id);
   if (!item) return;
+  document.getElementById('bbcode-career-switch')?.classList.add('hidden');
   document.getElementById('bbcode-pre').textContent = generateBBCode(item.data);
   document.getElementById('bbcode-copy-btn').textContent = 'Copy BBCode';
   document.getElementById('bbcode-modal').classList.remove('hidden');
@@ -1146,6 +1404,7 @@ window.restoreDossiersJson = async function(file) {
     });
     if (!res.ok) throw new Error(await res.text());
     await fetchDossiers();
+	await loadCareerConfig();
     renderAll();
     alert(`Restored ${arr.length} dossier(s) successfully.`);
   } catch (e) { alert('Restore failed: ' + e.message); }
@@ -1191,6 +1450,11 @@ window.addMsgRow = function(kind) {
   renderMsgRows();
 };
 
+window.removeMsgRow = function(kind, idx) {
+  (kind === 'internal' ? state.draftInternal : state.draftOutgoing).splice(idx, 1);
+  renderMsgRows();
+};
+
 function populateFormFields(d) {
   document.getElementById('f-enrollment').value = d.enrollment || '';
   const deptSel = document.getElementById('f-department');
@@ -1207,9 +1471,6 @@ function populateFormFields(d) {
   document.getElementById('f-portrait').value = d.portraitUrl || '';
   document.getElementById('f-portrait-prev').src = imgOrDefault(d.portraitUrl);
   document.getElementById('f-bio').value = d.biography || '';
-  document.getElementById('f-st1').value = d.stage1 || 'Pending review';
-  document.getElementById('f-st2').value = d.stage2 || 'Pending review';
-  document.getElementById('f-st3').value = d.stage3 || 'Pending review';
   state.draftInternal = (d.internalMsgs || []).map(x => ({ ...x }));
   state.draftOutgoing = (d.outgoingMsgs || []).map(x => ({
     date: x.date || '',
@@ -1221,7 +1482,10 @@ function populateFormFields(d) {
 }
 
 function readFormData() {
+  const existingId = state.editId || state.updateTargetId;
+  const existingItem = existingId ? state.dossiers.find(x => x.id === existingId) : null;
   return {
+    career: existingItem?.data?.career || null,
     enrollment: document.getElementById('f-enrollment').value.trim(),
     department: document.getElementById('f-department').value,
     position: document.getElementById('f-position').value,
@@ -1234,11 +1498,8 @@ function readFormData() {
     affiliation: document.getElementById('f-affiliation').value.trim(),
     portraitUrl: imgOrDefault(document.getElementById('f-portrait').value),
     biography: document.getElementById('f-bio').value.trim(),
-    stage1: document.getElementById('f-st1').value.trim() || 'Pending review',
-    stage2: document.getElementById('f-st2').value.trim() || 'Pending review',
-    stage3: document.getElementById('f-st3').value.trim() || 'Pending review',
-    internalMsgs: state.draftInternal.filter(m => (m.title || '').trim() || (m.date || '').trim()),
-    outgoingMsgs: state.draftOutgoing.filter(m => (m.recipient || m.title || '').trim() || (m.date || '').trim()).map(m => {
+    internalMsgs: sortMsgsNewestFirst(state.draftInternal.filter(m => (m.title || '').trim() || (m.date || '').trim())),
+    outgoingMsgs: sortMsgsNewestFirst(state.draftOutgoing.filter(m => (m.recipient || m.title || '').trim() || (m.date || '').trim()).map(m => {
       const rec = (m.recipient || '').trim();
       const prio = m.priority || 'High Priority';
       return {
@@ -1248,7 +1509,7 @@ function readFormData() {
         title: rec ? `Outgoing Comms » ${rec} (${prio})` : (m.title || 'Outgoing Comms'),
         url: m.url || ''
       };
-    })
+    }))
   };
 }
 
@@ -1320,7 +1581,6 @@ window.requestDossierUpdate = function(id) {
   document.getElementById('submit-msg').textContent = '';
   document.getElementById('btn-gen-id').classList.add('hidden');
   populateFormFields(item.data);
-  syncProgressVisibility();
   switchTab('submit');
 };
 
@@ -1333,7 +1593,6 @@ window.editDossier = function(id) {
   document.getElementById('btn-submit-dossier').textContent = 'Save Admin Changes';
   document.getElementById('btn-cancel-edit').classList.remove('hidden');
   populateFormFields(item.data);
-  syncProgressVisibility();
   switchTab('submit');
 };
 
@@ -1344,7 +1603,6 @@ window.cancelEdit = function() {
   document.getElementById('btn-submit-dossier').textContent = 'Submit Dossier for Approval';
   document.getElementById('btn-cancel-edit').classList.add('hidden');
   resetForm();
-  syncProgressVisibility();
 };
 
 window.resetForm = function() {
@@ -1358,9 +1616,6 @@ window.resetForm = function() {
   document.getElementById('f-portrait-prev').src = DEFAULT_PORTRAIT;
   document.getElementById('f-status').value = 'Active';
   document.getElementById('f-affiliation').value = 'Gateway (GSC)';
-  document.getElementById('f-st1').value = 'Pending review';
-  document.getElementById('f-st2').value = 'Pending review';
-  document.getElementById('f-st3').value = 'Pending review';
   state.draftInternal = [];
   state.draftOutgoing = [];
   renderMsgRows();
@@ -1368,11 +1623,7 @@ window.resetForm = function() {
 
 function switchTab(name) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
-  ['dir', 'submit', 'admin'].forEach(p => document.getElementById('panel-' + p).classList.toggle('hidden', p !== name));
-}
-
-function syncProgressVisibility() {
-  document.getElementById('f-progress-wrap')?.classList.toggle('hidden', !state.isAdmin || !!state.updateTargetId);
+  ['dir', 'submit', 'careers', 'admin'].forEach(p => document.getElementById('panel-' + p).classList.toggle('hidden', p !== name));
 }
 
 function renderAll() {
@@ -1384,8 +1635,8 @@ function renderAll() {
   if (!authed) return;
 
   renderDirectory();
+  renderCareers();
   renderAdmin();
-  syncProgressVisibility();
   const pendingCount = state.dossiers.filter(x => x.status !== 'approved').length;
   document.getElementById('tab-btn-admin').textContent = state.isAdmin && pendingCount > 0 ? `Admin Panel (${pendingCount})` : 'Admin Panel';
 }
@@ -1395,8 +1646,412 @@ document.getElementById('dir-q').addEventListener('input', renderDirectory);
 document.getElementById('dir-dept').addEventListener('change', renderDirectory);
 document.getElementById('dir-status').addEventListener('change', renderDirectory);
 document.getElementById('f-portrait').addEventListener('input', e => { document.getElementById('f-portrait-prev').src = imgOrDefault(e.target.value); });
-window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('reader-modal'); closeModal('bbcode-modal'); closeModal('cal-modal'); } });
+window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('reader-modal'); closeModal('bbcode-modal'); closeModal('cal-modal'); closeModal('career-cell-modal'); closeModal('career-cfg-modal'); } });
 
+// ---------- CAREERS TRACKER ENGINE ----------
+const DEFAULT_CAREER_NAMES = {
+  p0: ['Entry · Orientation', 'Entry · Trial'],
+  l1: ['Log Stage 1 · Mission 1', 'Log Stage 1 · Mission 2', 'Log Stage 1 · Mission 3'],
+  l2: ['Log Stage 2 · Mission 1', 'Log Stage 2 · Mission 2', 'Log Stage 2 · Mission 3'],
+  s1: ['Sec Stage 1 · Mission 1', 'Sec Stage 1 · Mission 2', 'Sec Stage 1 · Mission 3'],
+  s2: ['Sec Stage 2 · Mission 1', 'Sec Stage 2 · Mission 2', 'Sec Stage 2 · Mission 3'],
+  g1: ['Stage 1 → Stage 2 Milestone'],
+  f3: ['Stage 3 · Mission 1', 'Stage 3 · Mission 2', 'Stage 3 · Mission 3', 'Stage 3 · Mission 4', 'Stage 3 · Mission 5']
+};
+let careerNames = JSON.parse(localStorage.getItem('GatewayCareerNames_v1') || 'null') || JSON.parse(JSON.stringify(DEFAULT_CAREER_NAMES));
+if (!careerNames.g1) careerNames.g1 = [...DEFAULT_CAREER_NAMES.g1];
+if (!careerNames.p0) careerNames.p0 = [...DEFAULT_CAREER_NAMES.p0];
+let _curCareerCell = null;
+
+async function loadCareerConfig() {
+  if (!state.authToken) return;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/career_config?id=eq.1&select=names`, { headers: sbHeaders(false) });
+    if (res.ok) {
+      const rows = await res.json();
+      if (rows[0]?.names) {
+        careerNames = { ...DEFAULT_CAREER_NAMES, ...rows[0].names };
+        localStorage.setItem('GatewayCareerNames_v1', JSON.stringify(careerNames));
+      }
+    }
+  } catch (e) {}
+}
+
+function normCareer(c) {
+  const mk = (arr, n) => Array.from({ length: n }, (_, i) => ({
+    s: Number(arr?.[i]?.s) || 0,
+    n: String(arr?.[i]?.n || '')
+  }));
+  return {
+    p0: mk(c?.p0, 2),
+    l1: mk(c?.l1, 3),
+    l2: mk(c?.l2, 3),
+    s1: mk(c?.s1, 3),
+    s2: mk(c?.s2, 3),
+    g1: mk(c?.g1, 1),
+    f3: mk(c?.f3, 5)
+  };
+}
+
+function renderCareers() {
+  const board = document.getElementById('car-board');
+  if (!board) return;
+  document.getElementById('btn-car-cfg')?.classList.toggle('hidden', !state.isAdmin);
+  document.getElementById('btn-car-bb-all')?.classList.toggle('hidden', !state.isAdmin);
+
+  const RANK_ORDER = { 'director': 0, 'deputy director': 1, 'executive': 2, 'coordinator': 3, 'officer': 4, 'apprentice': 5 };
+  const q = (document.getElementById('car-q')?.value || '').trim().toLowerCase();
+  const dept = document.getElementById('car-dept')?.value || 'ALL';
+  const stF = document.getElementById('car-status')?.value || 'Active';
+
+  const list = state.dossiers
+    .filter(x => x.status === 'approved')
+    .filter(x => {
+      const d = x.data;
+      if (dept !== 'ALL' && (d.department || '').toLowerCase() !== dept.toLowerCase()) return false;
+      if (stF !== 'ALL' && d.charStatus !== stF) return false;
+      if (q && !`${d.name} ${d.subjectId} ${d.position}`.toLowerCase().includes(q)) return false;
+      return true;
+    })
+    .sort((a, b) => {
+      const ra = RANK_ORDER[String(a.data?.position || '').toLowerCase()] ?? 99;
+      const rb = RANK_ORDER[String(b.data?.position || '').toLowerCase()] ?? 99;
+      return ra - rb || (a.data?.name || '').localeCompare(b.data?.name || '');
+    });
+
+  if (!list.length) {
+    board.innerHTML = '<div class="empty-state">No personnel match your filter.</div>';
+    return;
+  }
+
+  const cellHtml = (itemId, track, idx, cell, extraCls = '') => {
+    const title = careerNames[track]?.[idx] || `${track.toUpperCase()} #${idx + 1}`;
+    const stTxt = cell.s === 2 ? 'Complete' : (cell.s === 1 ? 'In Progress' : 'Not Started');
+    const tip = `${title} — ${stTxt}${cell.n ? ' (' + cell.n + ')' : ''}`;
+    const tCls = (track === 'l1' || track === 'l2') ? 't-log' : ((track === 's1' || track === 's2') ? 't-sec' : 't-def');
+    const fallback = extraCls === 'gate' ? '★' : (idx + 1);
+    const label = cell.n ? esc(cell.n.slice(0, 4)) : (cell.s === 2 ? '✓' : fallback);
+    const admCls = state.isAdmin ? 'adm' : '';
+    const click = state.isAdmin ? `onclick="openCareerCell('${esc(itemId)}','${track}',${idx})"` : '';
+    return `<div class="mcell ${tCls} s-${cell.s} ${extraCls} ${admCls}" title="${esc(tip)}" ${click}>${label}</div>`;
+  };
+
+  let html = `<div class="car-head">
+    <div style="text-align:right;">Rank</div>
+    <div>Personnel</div>
+    <div>Entry</div>
+    <div>Stage 1</div>
+    <div>Gate</div>
+    <div>Stage 2</div>
+    <div style="padding-left:14px;">Stage 3</div>
+    <div></div>
+  </div>`;
+
+  html += list.map(item => {
+    const d = item.data;
+    const c = normCareer(d.career);
+    const deptCol = (d.department || '').toLowerCase() === 'security' ? '#f87171' : 'var(--gold)';
+
+    return `<div class="car-row">
+      <div class="car-rank">
+        <div class="car-rank-pos">${esc(d.position || '-')}</div>
+        <div class="car-rank-dept" style="color:${deptCol};">${esc(d.department || '-')}</div>
+      </div>
+
+      <div class="car-who-name" onclick="openReader('${esc(item.id)}')">${esc(d.name)}</div>
+
+      <div class="car-entry-wrap">
+        ${c.p0.map((x, i) => cellHtml(item.id, 'p0', i, x, 's3')).join('')}
+      </div>
+
+      <div class="car-tracks">
+        <div class="car-track-line">
+          ${c.l1.map((x, i) => cellHtml(item.id, 'l1', i, x)).join('')}
+        </div>
+        <div class="car-track-line">
+          ${c.s1.map((x, i) => cellHtml(item.id, 's1', i, x)).join('')}
+        </div>
+      </div>
+
+      <div class="car-gate-wrap">
+        ${cellHtml(item.id, 'g1', 0, c.g1[0], 'gate')}
+      </div>
+
+      <div class="car-tracks">
+        <div class="car-track-line">
+          ${c.l2.map((x, i) => cellHtml(item.id, 'l2', i, x)).join('')}
+        </div>
+        <div class="car-track-line">
+          ${c.s2.map((x, i) => cellHtml(item.id, 's2', i, x)).join('')}
+        </div>
+      </div>
+
+      <div class="car-s3-wrap">
+        ${c.f3.map((x, i) => cellHtml(item.id, 'f3', i, x, 's3')).join('')}
+      </div>
+
+      <div style="text-align:right;">
+        ${state.isAdmin ? `<button class="btn btn-secondary btn-sm" style="padding:3px 9px; font-size:11px;" onclick="openIndividualCareerBBCode('${esc(item.id)}')">BBCode</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+
+  board.innerHTML = html;
+}
+
+window.openCareerCell = function(id, track, idx) {
+  if (!state.isAdmin) return;
+  const item = state.dossiers.find(x => x.id === id);
+  if (!item) return;
+  const c = normCareer(item.data.career);
+  _curCareerCell = { id, track, idx };
+  document.getElementById('ccm-title').textContent = `${item.data.name} — ${careerNames[track]?.[idx] || track}`;
+  document.getElementById('ccm-note').value = c[track][idx]?.n || '';
+  document.getElementById('career-cell-modal').classList.remove('hidden');
+};
+
+window.saveCareerCell = async function(newStatus) {
+  if (!_curCareerCell || !state.isAdmin) return;
+  const { id, track, idx } = _curCareerCell;
+  const item = state.dossiers.find(x => x.id === id);
+  if (!item) return;
+  const c = normCareer(item.data.career);
+  c[track][idx] = { s: newStatus, n: document.getElementById('ccm-note').value.trim() };
+  try {
+    await updateDossier(id, { data: { ...item.data, career: c } });
+    closeModal('career-cell-modal');
+    renderCareers();
+  } catch (e) { alert('Save failed: ' + e.message); }
+};
+
+window.openCareerCfgModal = function() {
+  if (!state.isAdmin) return;
+  const groups = [
+    ['Entry / Orientation (2 Missions)', 'p0'],
+    ['Logistics · Stage 1', 'l1'], ['Security · Stage 1', 's1'],
+    ['Stage 1 → 2 Milestone', 'g1'],
+    ['Logistics · Stage 2', 'l2'], ['Security · Stage 2', 's2'],
+    ['Stage 3 · Final (5 Missions)', 'f3']
+  ];
+  document.getElementById('ccfg-body').innerHTML = groups.map(([lbl, key]) => `
+    <div class="kv-box">
+      <span style="margin-bottom:6px;">${esc(lbl)}</span>
+      ${(careerNames[key] || []).map((nm, i) => `
+        <div class="field" style="margin-bottom:5px;">
+          <input type="text" data-ckey="${key}" data-cidx="${i}" value="${esc(nm)}">
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+  document.getElementById('ccfg-msg').textContent = '';
+  document.getElementById('career-cfg-modal').classList.remove('hidden');
+};
+
+window.saveCareerConfig = async function() {
+  const next = { p0: [], l1: [], l2: [], s1: [], s2: [], g1: [], f3: [] };
+  document.querySelectorAll('#ccfg-body input[data-ckey]').forEach(inp => {
+    next[inp.dataset.ckey][Number(inp.dataset.cidx)] = inp.value.trim() || 'Mission';
+  });
+  careerNames = next;
+  localStorage.setItem('GatewayCareerNames_v1', JSON.stringify(careerNames));
+  const msgEl = document.getElementById('ccfg-msg');
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/career_config?on_conflict=id`, {
+      method: 'POST',
+      headers: { ...sbHeaders(true), Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({ id: 1, names: careerNames })
+    });
+    msgEl.style.color = res.ok ? 'var(--green-bright)' : 'var(--amber)';
+    msgEl.textContent = res.ok ? 'Saved to Supabase for everyone!' : 'Saved locally (run career_config SQL in Supabase to share globally).';
+  } catch (e) {
+    msgEl.style.color = 'var(--amber)';
+    msgEl.textContent = 'Saved locally.';
+  }
+  renderCareers();
+};
+
+let _careerBBPair = null;
+
+function bbCellSquare(s, doneCol) {
+  const col = s === 2 ? doneCol : (s === 1 ? '#d49b42' : '#262b36');
+  return `[color=${col}]■[/color]`;
+}
+
+function buildCareerTableOnlyBBCode(items) {
+  const rows = items.map(item => {
+    const d = item.data;
+    const c = normCareer(d.career);
+    const l1 = c.l1.map(x => bbCellSquare(x.s, '#c5b358')).join(' ');
+    const s1 = c.s1.map(x => bbCellSquare(x.s, '#b83346')).join(' ');
+    const g1 = c.g1[0].s === 2 ? '[color=#cbd5e1][b]✓[/b][/color]' : (c.g1[0].s === 1 ? '[color=#d49b42][b]●[/b][/color]' : '[color=#3a4152]★[/color]');
+    const l2 = c.l2.map(x => bbCellSquare(x.s, '#c5b358')).join(' ');
+    const s2 = c.s2.map(x => bbCellSquare(x.s, '#b83346')).join(' ');
+    const f3 = c.f3.map(x => bbCellSquare(x.s, '#cbd5e1')).join(' ');
+
+    return `  [tr]
+    [td][color=transparent][size=2].[/size][/color]
+[font=Open Sans][color=transparent]..[/color][size=10][color=#ced5e0][b]${d.name || ''}[/b][/color]
+[color=transparent]..[/color][color=#968d6e]${d.position || '-'}[/color] [color=#616470]· ${d.department || '-'}[/color][/size][color=transparent].[/color][/font]
+[color=transparent][size=2].[/size][/color][/td]
+    [td][font=Consolas][color=transparent].. [/color][size=10][color=#cbd5e1]■[/color] [color=#cbd5e1]■[/color][/size][color=transparent].[/color][/font][/td]
+    [td][font=Consolas][color=transparent]..[/color][size=10]${l1}
+[color=transparent]..[/color]${s1}[/size][color=transparent]..[/color][/font][/td]
+    [td][align=center][font=Open Sans][color=transparent].[/color][size=12]${g1}[/size][color=transparent].[/color][/font][/align][/td]
+    [td][font=Consolas][color=transparent]..[/color][size=10]${l2}
+[color=transparent]..[/color]${s2}[/size][color=transparent]..[/color][/font][/td]
+    [td][font=Consolas][color=transparent]..[/color][size=10]${f3}[/size][color=transparent]..[/color][/font][/td]
+  [/tr]`;
+  }).join('\n');
+
+  return `[table=#282b47]
+  [tr]
+    [td][color=transparent][size=2].[/size][/color]
+[font=Open Sans][color=transparent]..[/color][size=10][color=#878992][color=#8b2332]»[/color] Personnel[/color][/size][color=transparent]..[/color][/font]
+[color=transparent][size=2].[/size][/color][/td]
+    [td][font=Open Sans][color=transparent]..[/color][size=10][color=#878992][color=#8b2332]»[/color] Entry[/color][/size][color=transparent]..[/color][/font][/td]
+    [td][font=Open Sans][color=transparent]..[/color][size=10][color=#878992][color=#8b2332]»[/color] Stage 1[/color][/size][color=transparent]..[/color][/font][/td]
+    [td][font=Open Sans][color=transparent]..[/color][size=10][color=#878992][color=#8b2332]»[/color] Gate[/color][/size][color=transparent]..[/color][/font][/td]
+    [td][font=Open Sans][color=transparent]..[/color][size=10][color=#878992][color=#8b2332]»[/color] Stage 2[/color][/size][color=transparent]..[/color][/font][/td]
+    [td][font=Open Sans][color=transparent]..[/color][size=10][color=#878992][color=#8b2332]»[/color] Stage 3[/color][/size][color=transparent]..[/color][/font][/td]
+  [/tr]
+${rows}
+[/table]`;
+}
+
+function buildCareerSquaresBBCode(items, hdrTitle, hdrSub, rightTop, rightBot) {
+  return `[table=#282b47]
+  [tr]
+    [td][font=Open Sans][color=#616470][align=justify]
+[float=right][color=transparent][size=4].[/size][/color]
+[align=center]${rightTop}[color=transparent]...[/color]
+${rightBot}[color=transparent]...[/color][/align][/float]
+[float=left][color=transparent][size=0].[/size][/color]
+[font=Montserrat][color=transparent].....[/color][size=13][b][color=#968d6e]»[/color][/b] [color=#8b2332]${hdrTitle}[/color][/size]
+[color=transparent].......[/color] [color=transparent]»[/color][size=10][color=#878992]${hdrSub}[/color][/size][/font][/float]
+
+
+
+[color=transparent][size=5].[/size][/color][/align][/color][/font][/td]
+  [/tr]
+[/table]
+${buildCareerTableOnlyBBCode(items)}
+[size=9][color=#616470][color=transparent]..[/color]Legend: [color=#c5b358]■[/color] Logistics  [color=#b83346]■[/color] Security  [color=#cbd5e1]■[/color] Gate / Stage 3  [color=#d49b42]■[/color] In Progress  [color=#262b36]■[/color] Not Started[/color][/size]`;
+}
+
+function buildIndividualCareerDetailBBCode(item) {
+  const d = item.data;
+  const c = normCareer(d.career);
+  const stFmt = cell => cell.s === 2
+    ? '[color=#5ce09a]Complete[/color]'
+    : (cell.s === 1 ? '[color=#d49b42]In Progress[/color]' : '[color=#616470]Pending[/color]');
+
+  const sections = [
+    ['Entry', '[color=#cbd5e1]INIT[/color]', 'p0'],
+    ['Stage 1', '[color=#968d6e]LOG[/color]', 'l1'],
+    ['Stage 1', '[color=#8b2332]SEC[/color]', 's1'],
+    ['Gate', '[color=#cbd5e1]1 → 2[/color]', 'g1'],
+    ['Stage 2', '[color=#968d6e]LOG[/color]', 'l2'],
+    ['Stage 2', '[color=#8b2332]SEC[/color]', 's2'],
+    ['Stage 3', '[color=#cbd5e1]FINAL[/color]', 'f3']
+  ];
+
+  const rows = sections.map(([stg, trkLbl, key]) => {
+    const lines = c[key].map((cell, i) => {
+      const mName = careerNames[key]?.[i] || `Mission ${i + 1}`;
+      const note = cell.n ? ` [color=#878992](${cell.n})[/color]` : '';
+      return `[color=transparent]..[/color][color=#968d6e]»[/color] [color=#878992]${mName}[/color] — ${stFmt(cell)}${note}`;
+    }).join('\n');
+    return `  [tr]
+    [td][color=transparent][size=2].[/size][/color]
+[font=Open Sans][color=transparent]..[/color][size=10][color=#ced5e0][b]${stg}[/b][/color][/size][color=transparent]..[/color][/font]
+[color=transparent][size=2].[/size][/color][/td]
+    [td][font=Open Sans][color=transparent]..[/color][size=10]${trkLbl}[/size][color=transparent]..[/color][/font][/td]
+    [td][color=transparent][size=2].[/size][/color]
+[font=Open Sans][size=10]${lines}[/size][color=transparent]..[/color][/font]
+[color=transparent][size=2].[/size][/color][/td]
+  [/tr]`;
+  }).join('\n');
+
+  return `[table=#282b47]
+  [tr]
+    [td][font=Open Sans][color=#616470][align=justify]
+[float=right][color=transparent][size=4].[/size][/color]
+[align=center]${d.department || 'GSC'}[color=transparent]...[/color]
+${d.position || 'Member'}[color=transparent]...[/color][/align][/float]
+[float=left][color=transparent][size=0].[/size][/color]
+[font=Montserrat][color=transparent].....[/color][size=13][b][color=#968d6e]»[/color][/b] [color=#8b2332]Career Record[/color][/size]
+[color=transparent].......[/color] [color=transparent]»[/color][size=10][color=#878992]${d.name || ''} (${d.subjectId || '-'})[/color][/size][/font][/float]
+
+
+
+[color=transparent][size=5].[/size][/color][/align][/color][/font][/td]
+  [/tr]
+[/table]
+[table=#282b47]
+  [tr]
+    [td][color=transparent][size=2].[/size][/color]
+[font=Open Sans][color=transparent]..[/color][size=10][color=#878992][color=#8b2332]»[/color] Stage[/color][/size][color=transparent]..[/color][/font]
+[color=transparent][size=2].[/size][/color][/td]
+    [td][font=Open Sans][color=transparent]..[/color][size=10][color=#878992][color=#8b2332]»[/color] Track[/color][/size][color=transparent]..[/color][/font][/td]
+    [td][font=Open Sans][color=transparent]..[/color][size=10][color=#878992][color=#8b2332]»[/color] Mission Status[/color][/size][color=transparent]..[/color][/font][/td]
+  [/tr]
+${rows}
+[/table]`;
+}
+
+window.openAllCareersBBCode = function() {
+  if (!state.isAdmin) return;
+  const RANK_ORDER = { 'director': 0, 'deputy director': 1, 'executive': 2, 'coordinator': 3, 'officer': 4, 'apprentice': 5 };
+  const q = (document.getElementById('car-q')?.value || '').trim().toLowerCase();
+  const dept = document.getElementById('car-dept')?.value || 'ALL';
+  const stF = document.getElementById('car-status')?.value || 'Active';
+
+  const items = state.dossiers
+    .filter(x => x.status === 'approved')
+    .filter(x => {
+      const d = x.data;
+      if (dept !== 'ALL' && (d.department || '').toLowerCase() !== dept.toLowerCase()) return false;
+      if (stF !== 'ALL' && d.charStatus !== stF) return false;
+      if (q && !`${d.name} ${d.subjectId} ${d.position}`.toLowerCase().includes(q)) return false;
+      return true;
+    })
+    .sort((a, b) => {
+      const ra = RANK_ORDER[String(a.data?.position || '').toLowerCase()] ?? 99;
+      const rb = RANK_ORDER[String(b.data?.position || '').toLowerCase()] ?? 99;
+      return ra - rb || (a.data?.name || '').localeCompare(b.data?.name || '');
+    });
+
+  if (!items.length) { alert('No personnel match your current filter.'); return; }
+  document.getElementById('bbcode-career-switch')?.classList.add('hidden');
+  document.getElementById('bbcode-pre').textContent = buildCareerSquaresBBCode(
+    items, 'Career Progression', 'Gateway Corporate Service Matrix',
+    dept === 'ALL' ? 'All Depts' : dept, `${items.length} Members`
+  );
+  document.getElementById('bbcode-copy-btn').textContent = 'Copy BBCode';
+  document.getElementById('bbcode-modal').classList.remove('hidden');
+};
+
+window.openIndividualCareerBBCode = function(id) {
+  if (!state.isAdmin) return;
+  const item = state.dossiers.find(x => x.id === id);
+  if (!item) return;
+  const d = item.data;
+  _careerBBPair = {
+    visual: buildCareerSquaresBBCode([item], 'Career Record', `${d.name || ''} (${d.subjectId || '-'})`, d.department || 'GSC', d.position || 'Member'),
+    detail: buildIndividualCareerDetailBBCode(item)
+  };
+  document.getElementById('bbcode-career-switch')?.classList.remove('hidden');
+  switchCareerBBMode('visual');
+  document.getElementById('bbcode-copy-btn').textContent = 'Copy BBCode';
+  document.getElementById('bbcode-modal').classList.remove('hidden');
+};
+
+window.switchCareerBBMode = function(mode) {
+  if (!_careerBBPair) return;
+  document.getElementById('bbcode-pre').textContent = mode === 'detail' ? _careerBBPair.detail : _careerBBPair.visual;
+  document.getElementById('bb-sw-vis').className = mode === 'visual' ? 'btn btn-sm' : 'btn btn-secondary btn-sm';
+  document.getElementById('bb-sw-det').className = mode === 'detail' ? 'btn btn-sm' : 'btn btn-secondary btn-sm';
+};
 const CAL_MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 let _calCtx = null;
 
@@ -1406,11 +2061,12 @@ window.openSiriusCal = function(target, withAS) {
   else curVal = (target.kind === 'internal' ? state.draftInternal : state.draftOutgoing)[target.idx]?.date || '';
 
   let d = 1, m = 0, y = (target.id === 'f-dob') ? 805 : 836;
-  const mt = curVal.match(/^(\d{1,2})\/([A-Z]{3})\/(\d{3,4})/i);
+  const mt = curVal.match(/^(\d{1,2})\/([A-Z]{3}|\d{1,2})\/(\d{3,4})/i);
   if (mt) {
     d = parseInt(mt[1], 10) || 1;
-    const mi = CAL_MONTHS.indexOf(mt[2].toUpperCase());
-    if (mi >= 0) m = mi;
+    const mPart = mt[2].toUpperCase();
+    const mi = /^\d+$/.test(mPart) ? (parseInt(mPart, 10) - 1) : CAL_MONTHS.indexOf(mPart);
+    if (mi >= 0 && mi < 12) m = mi;
     y = parseInt(mt[3], 10) || y;
   }
   _calCtx = { target, withAS, selDay: d, selMonth: m, selYear: y };
@@ -1452,7 +2108,8 @@ window.pickSiriusDay = function(day) {
   const m = parseInt(document.getElementById('cal-month').value, 10);
   const y = parseInt(document.getElementById('cal-year').value, 10);
   const dd = String(day).padStart(2, '0');
-  const formatted = `${dd}/${CAL_MONTHS[m]}/${y}${_calCtx.withAS ? ' AS.' : ''}`;
+  const mm = String(m + 1).padStart(2, '0');
+  const formatted = _calCtx.withAS ? `${dd}/${CAL_MONTHS[m]}/${y} AS.` : `${dd}/${mm}/${y}`;
 
   const t = _calCtx.target;
   if (t.type === 'field') {
@@ -1469,6 +2126,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   renderMsgRows();
   if (loadSavedSession()) {
     await fetchDossiers();
+	await loadCareerConfig();
     generateSubjectId();
   }
   renderAll();
