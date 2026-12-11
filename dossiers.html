@@ -214,7 +214,7 @@
   .mcell.gate, .mcell.s3 { width: 44px; height: 62px; font-size: 12.5px; flex-shrink: 0; }
   .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); background: var(--panel); border: 1px dashed var(--border); border-radius: 8px; }
 
-  /* Instant Career Cell Tooltip Card */
+  /* Cell Tooltip Card */
   .car-tooltip {
     position: fixed;
     z-index: 10000;
@@ -234,7 +234,13 @@
     opacity: 1;
     transform: translateY(0);
   }
-</style>
+  .cfg-section-title { font-size: 11px; text-transform: uppercase; color: var(--gold); font-weight: 700; letter-spacing: 0.6px; margin: 14px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--border); }
+  .cfg-section-title:first-child { margin-top: 0; }
+  .cfg-row { display: grid; grid-template-columns: 140px 1fr; gap: 10px; align-items: center; background: var(--panel2); border: 1px solid var(--border); border-radius: 5px; padding: 8px 12px; margin-bottom: 6px; }
+  .cfg-textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); color: #f8fafc; padding: 6px 9px; border-radius: 4px; font-size: 12px; font-family: inherit; line-height: 1.45; resize: vertical; min-height: 62px; transition: border-color 0.15s; }
+  .cfg-textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 6px rgba(197,179,88,0.25); }
+  @media(max-width: 640px) { .cfg-row { grid-template-columns: 1fr; } }
+  </style>
 </head>
 <body>
 
@@ -599,14 +605,35 @@
 
 <!-- ADMIN CAREER MISSION NAMES MODAL -->
 <div id="career-cfg-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('career-cfg-modal')">
-  <div class="modal-card" style="max-width:740px;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <strong style="color:var(--gold-bright); font-size:14px;">CONFIGURE MISSION TITLES</strong>
-      <button class="btn btn-secondary btn-sm" onclick="closeModal('career-cfg-modal')">Close</button>
+  <div class="modal-card" style="max-width:880px; max-height:92vh;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
+      <div>
+        <strong style="color:var(--gold-bright); font-size:14.5px;">CONFIGURE MISSION REQUIREMENTS</strong>
+        <span class="sub" style="margin:0;">Multi-line view for long mission descriptions</span>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-secondary btn-sm" id="btn-cfg-bulk" onclick="toggleCareerCfgBulk()">Bulk Text Editor</button>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('career-cfg-modal')">Close</button>
+      </div>
     </div>
-    <div id="ccfg-body" class="modal-scroll" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:12px;"></div>
+
+    <!-- Visual Row View -->
+    <div id="ccfg-body" class="modal-scroll" style="display:flex; flex-direction:column; gap:4px;"></div>
+
+    <!-- Bulk Raw Text View -->
+    <div id="ccfg-bulk-wrap" class="hidden" style="flex:1; display:flex; flex-direction:column; gap:6px;">
+      <div style="font-size:11px; color:var(--muted);">
+        Edit or paste all requirements as plain text below. Format: <code>[Section]</code> followed by <code>1. Description</code>.
+      </div>
+      <textarea id="ccfg-bulk-text" style="flex:1; min-height:55vh; background:var(--bg); border:1px solid var(--border); color:#f8fafc; font-family:Consolas, monospace; font-size:12px; padding:10px; border-radius:5px; line-height:1.5; resize:none;"></textarea>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button class="btn btn-sm" onclick="applyBulkTextToInputs()">Apply to Cards</button>
+        <button class="btn btn-secondary btn-sm" onclick="toggleCareerCfgBulk(false)">Cancel</button>
+      </div>
+    </div>
+
     <div style="display:flex; gap:8px; margin-top:12px; align-items:center;">
-      <button class="btn" onclick="saveCareerConfig()">Save Mission Titles</button>
+      <button class="btn" id="btn-save-cfg" onclick="saveCareerConfig()">Save Mission Titles</button>
       <span id="ccfg-msg" style="font-size:12px; color:var(--muted);"></span>
     </div>
   </div>
@@ -1936,35 +1963,107 @@ window.saveCareerCell = async function(newStatus) {
   } catch (e) { alert('Save failed: ' + e.message); }
 };
 
+const CFG_GROUPS = [
+  ['Entry / Orientation (2 Missions)', 'p0'],
+  ['Logistics · Stage 1', 'l1'],
+  ['Security · Stage 1', 's1'],
+  ['Stage 1 → 2 Milestone', 'g1'],
+  ['Logistics · Stage 2', 'l2'],
+  ['Security · Stage 2', 's2'],
+  ['Stage 3 · Final (5 Missions)', 'f3']
+];
+
 window.openCareerCfgModal = function() {
   if (!state.isAdmin) return;
-  const groups = [
-    ['Entry / Orientation (2 Missions)', 'p0'],
-    ['Logistics · Stage 1', 'l1'], ['Security · Stage 1', 's1'],
-    ['Stage 1 → 2 Milestone', 'g1'],
-    ['Logistics · Stage 2', 'l2'], ['Security · Stage 2', 's2'],
-    ['Stage 3 · Final (5 Missions)', 'f3']
-  ];
-  document.getElementById('ccfg-body').innerHTML = groups.map(([lbl, key]) => `
-    <div class="kv-box">
-      <span style="margin-bottom:6px;">${esc(lbl)}</span>
-      ${(careerNames[key] || []).map((nm, i) => `
-        <div class="field" style="margin-bottom:5px;">
-          <input type="text" data-ckey="${key}" data-cidx="${i}" value="${esc(nm)}">
+  toggleCareerCfgBulk(false);
+
+  document.getElementById('ccfg-body').innerHTML = CFG_GROUPS.map(([lbl, key]) => `
+    <div class="cfg-section-title">${esc(lbl)}</div>
+    ${(careerNames[key] || []).map((nm, i) => `
+      <div class="cfg-row">
+        <div style="font-size:11px; font-weight:700; color:var(--gold-bright); font-family:Consolas,monospace;">MISSION #${i + 1}</div>
+        <div>
+          <textarea class="cfg-textarea" data-ckey="${key}" data-cidx="${i}">${esc(nm)}</textarea>
         </div>
-      `).join('')}
-    </div>
+      </div>
+    `).join('')}
   `).join('');
+
   document.getElementById('ccfg-msg').textContent = '';
   document.getElementById('career-cfg-modal').classList.remove('hidden');
 };
 
-window.saveCareerConfig = async function() {
-  const next = { p0: [], l1: [], l2: [], s1: [], s2: [], g1: [], f3: [] };
-  document.querySelectorAll('#ccfg-body input[data-ckey]').forEach(inp => {
-    next[inp.dataset.ckey][Number(inp.dataset.cidx)] = inp.value.trim() || 'Mission';
+window.toggleCareerCfgBulk = function(forceVal) {
+  const bulkWrap = document.getElementById('ccfg-bulk-wrap');
+  const bodyGrid = document.getElementById('ccfg-body');
+  const btn = document.getElementById('btn-cfg-bulk');
+  if (!bulkWrap || !bodyGrid) return;
+
+  const showBulk = forceVal !== undefined ? forceVal : bulkWrap.classList.contains('hidden');
+  bulkWrap.classList.toggle('hidden', !showBulk);
+  bodyGrid.classList.toggle('hidden', showBulk);
+
+  if (showBulk) {
+    btn.textContent = '← Cards View';
+    syncInputsToCareerNames();
+    document.getElementById('ccfg-bulk-text').value = CFG_GROUPS.map(([lbl, key]) => {
+      const items = (careerNames[key] || []).map((t, i) => `${i + 1}. ${t}`).join('\n');
+      return `[${lbl}]\n${items}`;
+    }).join('\n\n');
+  } else {
+    btn.textContent = 'Bulk Text Editor';
+  }
+};
+
+function syncInputsToCareerNames() {
+  document.querySelectorAll('#ccfg-body textarea[data-ckey]').forEach(ta => {
+    const k = ta.dataset.ckey;
+    const i = Number(ta.dataset.cidx);
+    if (careerNames[k]) careerNames[k][i] = ta.value.trim() || 'Mission';
   });
-  careerNames = next;
+}
+
+window.applyBulkTextToInputs = function() {
+  const raw = document.getElementById('ccfg-bulk-text').value;
+  const sections = raw.split(/^\[(.+?)\]/m);
+  const next = { p0: [], l1: [], l2: [], s1: [], s2: [], g1: [], f3: [] };
+
+  const keyForTitle = t => {
+    const low = t.toLowerCase();
+    if (low.includes('entry') || low.includes('orientation')) return 'p0';
+    if (low.includes('logistics') && low.includes('1')) return 'l1';
+    if (low.includes('security') && low.includes('1')) return 's1';
+    if (low.includes('milestone') || low.includes('gate')) return 'g1';
+    if (low.includes('logistics') && low.includes('2')) return 'l2';
+    if (low.includes('security') && low.includes('2')) return 's2';
+    if (low.includes('stage 3') || low.includes('final')) return 'f3';
+    return null;
+  };
+
+  for (let i = 1; i < sections.length; i += 2) {
+    const title = sections[i].trim();
+    const body = sections[i + 1] || '';
+    const key = keyForTitle(title);
+    if (!key) continue;
+    const lines = body.split('\n')
+      .map(ln => ln.replace(/^\s*(?:\d+[\.\)]|[-*•])\s*/, '').trim())
+      .filter(Boolean);
+    next[key] = lines;
+  }
+
+  for (const [_, k] of CFG_GROUPS) {
+    const expLen = (DEFAULT_CAREER_NAMES[k] || []).length;
+    while (next[k].length < expLen) next[k].push(`Mission #${next[k].length + 1}`);
+    next[k] = next[k].slice(0, expLen);
+    careerNames[k] = next[k];
+  }
+
+  openCareerCfgModal();
+  document.getElementById('ccfg-msg').textContent = 'Applied bulk text to fields. Click "Save Mission Titles" to commit!';
+};
+
+window.saveCareerConfig = async function() {
+  syncInputsToCareerNames();
   localStorage.setItem('GatewayCareerNames_v1', JSON.stringify(careerNames));
   const msgEl = document.getElementById('ccfg-msg');
   try {
