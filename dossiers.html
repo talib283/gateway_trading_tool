@@ -1261,19 +1261,20 @@ window.openReader = function(id) {
             const prio = m.priority || (m.title && m.title.includes('Low') ? 'Low Priority' : (m.title && m.title.includes('Medium') ? 'Medium Priority' : 'High Priority'));
             const prioCls = prio.includes('High') ? 'prio-high' : (prio.includes('Low') ? 'prio-low' : 'prio-med');
             return `
-            <div class="trans-item">
-              <div style="min-width:0; flex:1; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                <span class="tag tag-gold" style="font-family:Consolas,monospace;">${esc(fmtMsgDate(m.date))}</span>
-                <span style="color:var(--muted); font-size:11px;">Comms »</span>
-                <strong style="color:#edf1f7;">${esc(target)}</strong>
-                <span class="tag ${prioCls}" style="font-size:10px;">${esc(prio)}</span>
+            <div class="trans-item" style="flex-wrap:nowrap; gap:8px;">
+              <div style="min-width:0; flex:1; display:flex; align-items:center; gap:6px; overflow:hidden;">
+                <span class="tag tag-gold" style="font-family:Consolas,monospace; flex-shrink:0;">${esc(fmtMsgDate(m.date))}</span>
+                <span style="color:var(--muted); font-size:11px; flex-shrink:0;">Comms »</span>
+                <strong style="color:#edf1f7; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${esc(target)}">${esc(target)}</strong>
               </div>
-              ${m.url && m.url !== '##' ? `<a href="${esc(safeHref(m.url))}" target="_blank" class="trans-link">Link ↗</a>` : ''}
+              <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                <span class="tag ${prioCls}" style="font-size:10px;">${esc(prio)}</span>
+                ${m.url && m.url !== '##' ? `<a href="${esc(safeHref(m.url))}" target="_blank" class="trans-link">Link ↗</a>` : ''}
+              </div>
             </div>`;
           }).join('') : '<div style="color:var(--muted); font-size:11.5px; padding:4px 0;">No outgoing comms logged.</div>'}
         </div>
       </div>
-    </div>
   `;
 
   document.getElementById('reader-modal').classList.remove('hidden');
