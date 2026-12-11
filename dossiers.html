@@ -64,7 +64,7 @@
   .dcard-id { font-family: Consolas, monospace; font-size: 11px; color: var(--gold); letter-spacing: 0.6px; }
   .dcard-name { font-size: 15.5px; font-weight: 700; color: #f8fafc; margin: 1px 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  /* Structured 4-Box Spec Grid (Replaces messy bio excerpt) */
+  /* Spec Grid */
   .dcard-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 11px 13px; background: #0b0f16; flex: 1; }
   .dcard-stat-box { background: var(--panel2); border: 1px solid #1c2433; border-radius: 5px; padding: 6px 9px; min-width: 0; }
   .dcard-stat-lbl { font-size: 9.5px; text-transform: uppercase; color: var(--muted); font-weight: 700; letter-spacing: 0.5px; display: block; margin-bottom: 2px; }
@@ -88,7 +88,7 @@
   .form-sec-hdr strong { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--gold); display: flex; align-items: center; gap: 6px; }
   .form-sec-num { font-family: Consolas, monospace; font-size: 10px; color: var(--crimson-bright); background: #261116; border: 1px solid #541923; padding: 1px 6px; border-radius: 3px; }
 
-  /* Modern Photo Badge Frame */
+  /* Photo Badge Frame */
   .filing-badge-box { width: 148px; background: #0a0d13; border: 1px solid var(--border); border-radius: 6px; padding: 8px; text-align: center; display: flex; flex-direction: column; align-items: center; box-shadow: 0 4px 14px rgba(0,0,0,0.4); }
   .filing-badge-lbl { font-size: 9px; text-transform: uppercase; color: var(--gold); font-weight: 700; letter-spacing: 0.6px; margin-bottom: 6px; }
   .filing-badge-img { width: 130px; height: 132px; object-fit: cover; border-radius: 5px; border: 1px solid #2d384c; background: var(--bg); }
@@ -136,7 +136,7 @@
   .modal-scroll { overflow-y: auto; flex: 1; padding-right: 4px; }
   .modal-pre { background: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 12px; font-family: Consolas, monospace; font-size: 11.5px; color: var(--text); white-space: pre-wrap; max-height: 55vh; overflow-y: auto; }
 
-  /* Modern High-Tech Dossier Reader */
+  /* Dossier Reader */
   .dossier-sec-hdr { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #1f2736; padding-bottom: 6px; margin: 16px 0 10px; }
   .dossier-sec-hdr strong { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--gold); display: flex; align-items: center; gap: 6px; }
   .dossier-sec-num { font-family: Consolas, monospace; font-size: 10px; color: var(--crimson-bright); background: #261116; border: 1px solid #541923; padding: 1px 6px; border-radius: 3px; }
@@ -153,7 +153,7 @@
   .dossier-cell-lbl { font-size: 9.5px; text-transform: uppercase; color: var(--muted); font-weight: 700; letter-spacing: 0.5px; display: block; margin-bottom: 2px; }
   .dossier-cell-val { font-size: 12px; color: #e2e8f0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: Consolas, monospace; }
 
-  /* Stylized Terminal Reading Box for Biography */
+  /* Terminal Reading Box for Biography */
   .dossier-bio-box { background: #080b0f; border: 1px solid #1a2230; border-left: 3px solid var(--crimson); border-radius: 6px; padding: 16px 20px; font-size: 13.5px; line-height: 1.65; color: #cbd5e1; box-shadow: inset 0 2px 8px rgba(0,0,0,0.4); }
   .dossier-bio-box p { margin: 0 0 12px; }
   .dossier-bio-box p:last-child { margin-bottom: 0; }
@@ -196,17 +196,17 @@
   .mcell { width: 44px; height: 28px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); font-family: Consolas, monospace; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; user-select: none; transition: all 0.12s; padding: 0 2px; overflow: hidden; flex-shrink: 0; }
   .mcell.adm { cursor: pointer; }
   .mcell.adm:hover { transform: translateY(-1px); border-color: var(--gold-bright); }
-  /* Logistics: Faded -> Rich Gold */
+  /* Logistics: Faded -> Gold */
   .mcell.t-log.s-0 { background: #151209; border-color: #362d14; color: #6e5f32; }
   .mcell.t-log.s-1 { background: #2e2309; border-color: #a17c22; color: #fde047; }
   .mcell.t-log.s-2 { background: #543f10; border-color: #d4b44a; color: #fef9c3; box-shadow: 0 0 8px rgba(212,180,74,0.25); }
 
-  /* Security: Faded -> Rich Crimson */
+  /* Security: Faded -> Crimson */
   .mcell.t-sec.s-0 { background: #170b0f; border-color: #3b1620; color: #753846; }
   .mcell.t-sec.s-1 { background: #3b111b; border-color: #b8283e; color: #fda4af; }
   .mcell.t-sec.s-2 { background: #6e1423; border-color: #e11d48; color: #ffe4e6; box-shadow: 0 0 8px rgba(225,29,72,0.28); }
 
-  /* Gate & Stage 3: Default Slate -> Crisp Steel Platinum */
+  /* Gate & Stage 3: Default Slate -> Platinum */
   .mcell.t-def.s-0 { background: #0c1017; border-color: #222b3a; color: #526075; }
   .mcell.t-def.s-1 { background: #1b2433; border-color: #64748b; color: #cbd5e1; }
   .mcell.t-def.s-2 { background: #2d3c52; border-color: #cbd5e1; color: #ffffff; box-shadow: 0 0 8px rgba(203,213,225,0.22); }
