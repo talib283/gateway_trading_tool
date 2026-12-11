@@ -172,7 +172,7 @@
     </div>
   </div>
 
-  <!-- PROFILES BAR -->
+  
   <div class="profile-bar">
     <div style="display:flex; flex-wrap:wrap; align-items:center; gap:7px; flex:1;">
       <strong style="color:var(--gold); font-size:11px; text-transform:uppercase; letter-spacing:0.6px;">Profile:</strong>
@@ -193,8 +193,8 @@
     </div>
   </div>
 
-  <!-- GLOBAL NAVIGATION / SHIP / REP SETTINGS -->
-  <!-- GLOBAL NAVIGATION / SHIP / REP SETTINGS -->
+  
+  
   <div class="nav-bar">
     <div class="nav-grid">
       <div class="field">
@@ -275,7 +275,7 @@
     </div>
   </div>
   
-  <!-- COLLAPSIBLE PLAYER-OWNED BASES (POBs) -->
+  
   <div id="pob-drawer" class="drawer hidden">
     <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
       <div>
@@ -357,7 +357,7 @@
     <div id="pob-list" style="margin-top:10px; display:flex; flex-direction:column; gap:6px; max-height:360px; overflow-y:auto;"></div>
   </div>
   
-  <!-- COLLAPSIBLE UNSTABLE / BLOCKED JUMPS & CORP EXCLUSIONS -->
+  
   <div id="jmp-drawer" class="drawer hidden">
     <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
       <div>
@@ -421,7 +421,7 @@
     </div>
   </div>
   
-  <!-- COLLAPSIBLE SAVED DISPATCH BOARD (BOOKMARKS) -->
+  
   <div id="bm-drawer" class="drawer hidden">
     <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
       <div>
@@ -437,7 +437,7 @@
     <div id="bm-list" style="margin-top:10px; display:flex; flex-direction:column; gap:6px; max-height:500px; overflow-y:auto;"></div>
   </div>
 
-  <!-- COLLAPSIBLE LORE & TRADE PRIORITIES DRAWER -->
+  
   <div id="pref-drawer" class="drawer hidden">
     <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
       <div>
@@ -491,7 +491,7 @@
     </div>
   </div>
 
-  <!-- COLLAPSIBLE REP SHEET INSPECTOR / EDITOR -->
+  
   <div id="rep-drawer" class="drawer hidden">
     <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
       <div>
@@ -519,7 +519,7 @@
 	<label class="check-field" style="margin-left:auto; color:var(--gold); font-size:11.5px; padding:4px 8px;" title="Show in-system trade lane waypoints (e.g. which way to turn in Cambridge/New York) inside Path pills"><input type="checkbox" id="g-lane-hints"> Lane Hints</label>
   </div>
 
-  <!-- TAB 1: 1-WAY ROUTES -->
+  
   <div id="tab-routes" class="tab-panel">
     <div class="tab-desc">Single hauls routed over allowed Jump Gates / Jump Holes and dockable bases. Click <strong>Path</strong> to see exact Jump Hole grid squares, per-hop times &amp; totals.</div>
     <div class="filters">
@@ -587,7 +587,7 @@
     </div>
   </div>
 
-  <!-- TAB 2: 2-WAY LOOPS -->
+  
   <div id="tab-loops" class="tab-panel hidden">
     <div class="tab-desc">Round-trip loops (A → B → A) hauling profitable cargo in both directions across dockable stations.</div>
     <div class="filters">
@@ -652,7 +652,7 @@
     </div>
   </div>
 
-  <!-- TAB 3: CIRCULAR ROUTE FINDER -->
+  
   <div id="tab-circular" class="tab-panel hidden">
     <div class="tab-desc">Automatically finds profitable 3-leg or 4-leg closed circular loops (e.g. A → B → C → A) across bases you can dock at.</div>
     <div class="filters">
@@ -700,7 +700,7 @@
     <div id="c-results"></div>
   </div>
   
-<!-- TAB 3B: EFFICIENT CIRCUIT OPTIMIZER -->
+
   <div id="tab-optimizer" class="tab-panel hidden">
     <div class="tab-desc">Finds high-efficiency multi-leg loops (3–8 legs), including small "feeder/bridge" legs into powerhouse stations and Focus overrides.</div>
     <div class="filters">
@@ -787,7 +787,7 @@
     <div id="o-results"></div>
   </div>
   
-  <!-- TAB 3C: A -> B JOURNEY CRAFTER -->
+   B JOURNEY CRAFTER -->
   <div id="tab-journey" class="tab-panel hidden">
     <div class="tab-desc">Crafts lucrative, highly-efficient multi-leg trade journeys (2–6 legs) connecting Point A to Point B, weaving through profitable stations and focus cargo along the way.</div>
     <div class="filters">
@@ -891,7 +891,7 @@
     <div id="j-results"></div>
   </div>
 
-  <!-- TAB 4: MULTI-LEG BUILDER -->
+  
   <div id="tab-builder" class="tab-panel hidden">
     <div class="tab-desc">Build custom multi-stop routes leg by leg, with real jump counts and an option to see legs that head back toward your starting base.</div>
     <div class="filters">
@@ -948,7 +948,7 @@
     </div>
   </div>
 
-  <!-- TAB 5: LOOKUP -->
+  
   <div id="tab-lookup" class="tab-panel hidden">
     <div class="tab-desc">Inspect any commodity's market, any station's buy/sell board (including docking status), or any system's gates, jump holes &amp; grid squares.</div>
     <div class="filters">
@@ -1324,7 +1324,7 @@ function importUserData(file) {
       loadPrefs();
       loadBookmarks();
       loadJumpRules();
-      restoreSimpleUIState
+      restoreSimpleUIState();
 	  
 	  if (Array.isArray(data.prefs?.coreFactions)) state.coreFactions = new Set(data.prefs.coreFactions);
       if (Array.isArray(data.prefs?.coreGoods)) state.coreGoods = new Set(data.prefs.coreGoods);
@@ -3384,6 +3384,22 @@ function exportUserData() {
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
+window.toggleFacTier = function(k) {
+  if (state.coreFactions.has(k)) state.coreFactions.delete(k);
+  else state.coreFactions.add(k);
+  savePrefs(); renderPrefDrawer(); renderAll();
+};
+
+window.togglePrefFaction = function(k) {
+  if (state.prefFactions.has(k)) {
+    state.prefFactions.delete(k);
+    state.coreFactions.delete(k);
+  } else {
+    state.prefFactions.add(k);
+  }
+  savePrefs(); renderPrefDrawer(); renderAll();
+};
+
 window.toggleGoodTier = function(k) {
   if (state.coreGoods.has(k)) state.coreGoods.delete(k);
   else state.coreGoods.add(k);
@@ -4886,6 +4902,21 @@ function renderPathHtml(baseA, baseB, customHops = null) {
   pills.push(`<span class="hop-pill">Dock: <strong>${esc(baseB.name)}</strong> ${bBGrid}(${fmtTime(dockSec)}${esc(destNote)})${dockHintHtml}</span>`);
   pills.push(`<span class="hop-pill" style="border-color:var(--gold); color:var(--gold-bright);">Total: <strong>${fmtTime(totalSec)}</strong></span>`);
   return pills.join('');
+}
+
+function buildDiscordPathStr(baseA, baseB, customHops = null) {
+  if (baseA.sysIdx === baseB.sysIdx) {
+    const gA = baseA.grid ? ` [${baseA.grid}]` : '';
+    const gB = baseB.grid ? ` [${baseB.grid}]` : '';
+    return `Same system (${baseA.sysName}${gA} → ${baseB.name}${gB})`;
+  }
+  const hops = customHops || getJumpPath(baseA.sysIdx, baseB.sysIdx);
+  if (!hops.length) return 'Unreachable';
+  return hops.map(h => {
+    const t = getEffectiveJumpType(h.from.key, h.jump).toUpperCase();
+    const g = h.jump?.grid ? ` [${h.jump.grid}]` : '';
+    return `${h.from.name}${g} (${t})`;
+  }).join(' → ') + ` → ${baseB.sysName}`;
 }
 
 function copyTextToClipboard(txt, btnEl) {
