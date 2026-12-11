@@ -213,6 +213,27 @@
   .car-gate-wrap { display: flex; align-items: center; justify-content: flex-start; }
   .mcell.gate, .mcell.s3 { width: 44px; height: 62px; font-size: 12.5px; flex-shrink: 0; }
   .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); background: var(--panel); border: 1px dashed var(--border); border-radius: 8px; }
+
+  /* Instant Career Cell Tooltip Card */
+  .car-tooltip {
+    position: fixed;
+    z-index: 10000;
+    pointer-events: none;
+    background: #0b0f16;
+    border: 1px solid var(--gold);
+    border-radius: 6px;
+    padding: 9px 12px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.85), 0 0 12px rgba(197,179,88,0.2);
+    min-width: 190px;
+    max-width: 290px;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.08s ease, transform 0.08s ease;
+  }
+  .car-tooltip.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
 </style>
 </head>
 <body>
@@ -519,6 +540,9 @@
   </div>
 
 </div>
+
+<!-- INSTANT CAREER HUD TOOLTIP -->
+<div id="car-tooltip" class="car-tooltip hidden"></div>
 
 <!-- DOSSIER READER MODAL -->
 <div id="reader-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('reader-modal')">
@@ -1726,15 +1750,19 @@ function renderCareers() {
   }
 
   const cellHtml = (itemId, track, idx, cell, extraCls = '') => {
-    const title = careerNames[track]?.[idx] || `${track.toUpperCase()} #${idx + 1}`;
-    const stTxt = cell.s === 2 ? 'Complete' : (cell.s === 1 ? 'In Progress' : 'Not Started');
-    const tip = `${title} — ${stTxt}${cell.n ? ' (' + cell.n + ')' : ''}`;
     const tCls = (track === 'l1' || track === 'l2') ? 't-log' : ((track === 's1' || track === 's2') ? 't-sec' : 't-def');
     const fallback = extraCls === 'gate' ? '★' : (idx + 1);
     const label = cell.n ? esc(cell.n.slice(0, 4)) : (cell.s === 2 ? '✓' : fallback);
     const admCls = state.isAdmin ? 'adm' : '';
     const click = state.isAdmin ? `onclick="openCareerCell('${esc(itemId)}','${track}',${idx})"` : '';
-    return `<div class="mcell ${tCls} s-${cell.s} ${extraCls} ${admCls}" title="${esc(tip)}" ${click}>${label}</div>`;
+    return `<div class="mcell ${tCls} s-${cell.s} ${extraCls} ${admCls}" 
+      data-track="${track}" 
+      data-idx="${idx}" 
+      data-s="${cell.s}" 
+      data-n="${esc(cell.n || '')}" 
+      onmouseenter="showCarTip(this)" 
+      onmouseleave="hideCarTip()" 
+      ${click}>${label}</div>`;
   };
 
   let html = `<div class="car-head">
@@ -1800,7 +1828,90 @@ function renderCareers() {
   board.innerHTML = html;
 }
 
+const TRACK_METAS = {
+  p0: { name: 'Entry Phase', col: 'var(--muted)' },
+  l1: { name: 'Logistics · Stage 1', col: 'var(--gold)' },
+  s1: { name: 'Security · Stage 1', col: '#f87171' },
+  g1: { name: 'Stage 1 → 2 Gate', col: 'var(--gold-bright)' },
+  l2: { name: 'Logistics · Stage 2', col: 'var(--gold)' },
+  s2: { name: 'Security · Stage 2', col: '#f87171' },
+  f3: { name: 'Stage 3 · Final Specialization', col: '#cbd5e1' }
+};
+
+window.showCarTip = function(el) {
+  const tip = document.getElementById('car-tooltip');
+  if (!tip) return;
+
+  const track = el.dataset.track;
+  const idx = parseInt(el.dataset.idx, 10);
+  const s = parseInt(el.dataset.s, 10);
+  const n = el.dataset.n || '';
+
+  const meta = TRACK_METAS[track] || { name: track.toUpperCase(), col: 'var(--gold)' };
+  const missionTitle = careerNames[track]?.[idx] || `Mission #${idx + 1}`;
+
+  const stBadge = s === 2
+    ? `<span class="tag tag-active" style="font-size:9.5px; padding:1px 5px;">✓ COMPLETE</span>`
+    : (s === 1
+      ? `<span class="tag tag-pending" style="font-size:9.5px; padding:1px 5px;">● IN PROGRESS</span>`
+      : `<span class="tag" style="font-size:9.5px; padding:1px 5px; background:#161d29; border:1px solid #28374d; color:var(--muted);">○ NOT STARTED</span>`);
+
+  const noteHtml = n
+    ? `<div style="font-size:11px; color:var(--gold-bright); font-family:Consolas,monospace; margin-top:5px; background:rgba(197,179,88,0.1); border-left:2px solid var(--gold); padding:2px 6px; border-radius:2px;">Tag: <strong>${esc(n)}</strong></div>`
+    : '';
+
+  const adminHint = state.isAdmin
+    ? `<div style="font-size:10px; color:var(--muted); margin-top:5px; border-top:1px dashed #1e2634; padding-top:4px;">Click cell to edit progress</div>`
+    : '';
+
+  tip.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:3px;">
+      <span style="font-size:9.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:${meta.col};">${esc(meta.name)}</span>
+      <span style="font-size:9px; font-family:Consolas,monospace; color:var(--muted);">#${idx + 1}</span>
+    </div>
+    <div style="font-size:12.5px; font-weight:700; color:#f8fafc; line-height:1.3; margin-bottom:6px;">${esc(missionTitle)}</div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:4px;">
+      ${stBadge}
+    </div>
+    ${noteHtml}
+    ${adminHint}
+  `;
+
+  tip.classList.remove('hidden');
+  void tip.offsetWidth; // Force layout for instant measurement
+
+  const rect = el.getBoundingClientRect();
+  const tipW = tip.offsetWidth;
+  const tipH = tip.offsetHeight;
+
+  // Center horizontally over the cell, clamped within viewport bounds
+  let left = rect.left + (rect.width / 2) - (tipW / 2);
+  left = Math.max(10, Math.min(window.innerWidth - tipW - 10, left));
+
+  // Default: float above the cell; flip below if too close to viewport top
+  let top = rect.top - tipH - 8;
+  if (top < 10) {
+    top = rect.bottom + 8;
+  }
+
+  tip.style.left = `${Math.round(left)}px`;
+  tip.style.top = `${Math.round(top)}px`;
+  tip.classList.add('visible');
+};
+
+window.hideCarTip = function() {
+  const tip = document.getElementById('car-tooltip');
+  if (!tip) return;
+  tip.classList.remove('visible');
+  tip.classList.add('hidden');
+};
+
+// Dismiss tooltip if the board scrolls or modal opens
+document.getElementById('car-board')?.addEventListener('scroll', hideCarTip);
+window.addEventListener('scroll', hideCarTip);
+
 window.openCareerCell = function(id, track, idx) {
+  hideCarTip();
   if (!state.isAdmin) return;
   const item = state.dossiers.find(x => x.id === id);
   if (!item) return;
