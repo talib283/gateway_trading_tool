@@ -62,9 +62,9 @@
   .dcard:hover { transform: translateY(-3px); border-color: var(--gold); box-shadow: 0 10px 28px rgba(0,0,0,0.55); }
   
   /* Department Edge Indicator */
-  .dcard.dept-logistics { border-left: 3px solid var(--gold); }
-  .dcard.dept-security { border-left: 3px solid #f87171; }
-  .dcard.dept-executive { border-left: 3px solid #93c5fd; }
+  .dcard.dept-logistics { border-left: 2px solid rgba(197,179,88,0.65); }
+  .dcard.dept-security { border-left: 2px solid rgba(248,113,113,0.65); }
+  .dcard.dept-executive { border-left: 2px solid rgba(147,197,253,0.6); }
 
   .dcard-head { display: flex; gap: 13px; padding: 13px 14px; background: linear-gradient(135deg, #131924 0%, #0c0f16 100%); border-bottom: 1px solid var(--border); align-items: center; }
   .dcard-img { width: 72px; height: 74px; border-radius: 6px; object-fit: cover; border: 1px solid #283447; background: var(--bg); flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.4); }
@@ -1275,7 +1275,7 @@ function renderDirectory() {
           <div class="dcard-name">${esc(d.name)}</div>
           <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center;">
             ${statusBadge(d.charStatus)}
-            <span class="tag tag-gold">${esc(d.position || '-')}</span>
+            <span class="tag" style="background:#171f2e; color:#e2e8f0; border:1px solid #29364d;">${esc(d.position || '-')}</span>
             <span class="tag">${esc(d.department || '-')}</span>
           </div>
         </div>
@@ -1296,7 +1296,7 @@ function renderDirectory() {
         </div>
         <div class="dcard-stat-box">
           <span class="dcard-stat-lbl">Career Progress</span>
-          <div class="dcard-stat-val" style="color:var(--gold-bright);">L: ${doneLog}/6 S:${doneSec}/6 ★:${doneS3}/5</div>
+          <div class="dcard-stat-val" style="color:var(--gold);">L ${doneLog}/6 · S ${doneSec}/6 · ★ ${doneS3}/5</div>
         </div>
       </div>
 
