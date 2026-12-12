@@ -584,7 +584,10 @@
 
       <div class="arc-meta-bar">
         <div class="arc-pills" id="arc-stats"></div>
-        <span class="sub">Click any personnel badge to inspect their full dossier</span>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span class="sub">Click any personnel badge to inspect their full dossier</span>
+          <button class="btn btn-sm hidden" id="btn-arc-bbcode" type="button" onclick="openArchiveBBCodeModal()">Generate BBCode</button>
+        </div>
       </div>
 
       <div id="arc-grid" class="arc-grid">
@@ -1460,6 +1463,7 @@ window.openReader = function(id) {
 function renderArchives() {
   const grid = document.getElementById('arc-grid');
   if (!grid) return;
+  document.getElementById('btn-arc-bbcode')?.classList.toggle('hidden', !state.isAdmin);
 
   const approved = state.dossiers.filter(x => x.status === 'approved');
   const personSel = document.getElementById('arc-person');
@@ -1632,6 +1636,70 @@ window.resetArchiveFilters = function() {
   document.getElementById('arc-prio').value = 'ALL';
   document.getElementById('arc-sort').value = 'newest';
   renderArchives();
+};
+
+window.openArchiveBBCodeModal = function() {
+  if (!state.isAdmin) return;
+  const approved = state.dossiers.filter(x => x.status === 'approved');
+  const allInt = [], allOut = [];
+
+  for (const item of approved) {
+    const d = item.data || {};
+    const author = d.name || 'Unknown';
+    for (const m of (d.internalMsgs || [])) {
+      allInt.push({ date: m.date || '', dateSort: parseSiriusDateVal(m.date), title: m.title || '', url: m.url || '##', author });
+    }
+    for (const m of (d.outgoingMsgs || [])) {
+      const { recipient, priority } = parseOutgoingMeta(m);
+      allOut.push({ date: m.date || '', dateSort: parseSiriusDateVal(m.date), recipient, priority, url: m.url || '##', author });
+    }
+  }
+
+  const sortBy = document.getElementById('arc-sort')?.value || 'newest';
+  const sortFn = (a, b) => {
+    if (sortBy === 'oldest') {
+      const va = a.dateSort < 0 ? 99999999 : a.dateSort;
+      const vb = b.dateSort < 0 ? 99999999 : b.dateSort;
+      return va - vb || a.author.localeCompare(b.author);
+    }
+    if (sortBy === 'person') {
+      return a.author.localeCompare(b.author) || b.dateSort - a.dateSort;
+    }
+    return b.dateSort - a.dateSort || a.author.localeCompare(b.author);
+  };
+
+  allInt.sort(sortFn);
+  allOut.sort(sortFn);
+
+  const intLines = allInt.map(m =>
+    `[size=9][url=${m.url || '##'}][color=#968d6e]»[/color] [color=#878992][b][${fmtMsgDate(m.date)}][/b][/color] [color=#616470]${m.title}[/color] [color=#4e525d]— ${m.author}[/color][/url][/size]`
+  ).join('\n');
+
+  const outLines = allOut.map(m =>
+    `[size=9][url=${m.url || '##'}][color=#968d6e]»[/color] [color=#878992][b][${fmtMsgDate(m.date)}][/b][/color] [color=#616470]Outgoing Comms [color=#968d6e]»[/color] ${m.recipient} [i](${m.priority})[/i][/color] [color=#4e525d]— ${m.author}[/color][/url][/size]`
+  ).join('\n');
+
+  const bb = `[float=left][size=small][color=#968d6e]»[/color] [color=#616470][b]Internal Messages[/b][/color][/size][/float][align=right][spoiler="Click to open"][align=justify][font=Open Sans][color=#616470]
+[indent][font=Montserrat][size=12][color=#968d6e]»[/color] [color=#8f2434][b]Internal Messages[/b][/color][/size][/font]
+
+[indent]
+${intLines}
+[/indent][/indent]
+[b][/b]
+[/color][/font][/align][/spoiler][/align]
+[float=left][size=small][color=#968d6e]»[/color] [color=#616470][b]Outgoing Messages[/b][/color][/size][/float][align=right][spoiler="Click to open"][align=justify][font=Open Sans][color=#616470]
+[indent][font=Montserrat][size=12][color=#968d6e]»[/color] [color=#8f2434][b]Outgoing Messages[/b][/color][/size][/font]
+
+[indent]
+${outLines}
+[/indent][/indent]
+[b][/b]
+[/color][/font][/align][/spoiler][/align]`;
+
+  document.getElementById('bbcode-career-switch')?.classList.add('hidden');
+  document.getElementById('bbcode-pre').textContent = bb;
+  document.getElementById('bbcode-copy-btn').textContent = 'Copy BBCode';
+  document.getElementById('bbcode-modal').classList.remove('hidden');
 };
 
 function renderAdmin() {
