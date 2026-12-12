@@ -773,7 +773,7 @@ window.memberPassLogin = async function() {
     generateSubjectId();
     renderAll();
   } catch (e) {
-    errEl.textContent = 'Incorrect passcode (or member account not created in Supabase yet).';
+    errEl.textContent = 'Incorrect passcode.';
   } finally { btn.disabled = false; }
 };
 
@@ -1002,7 +1002,6 @@ ${outLines}
 [/color][/font][/align][/pi]`;
 }
 
-// ---------- SUPABASE API ----------
 async function fetchDossiers(retried = false) {
   setDbError('');
   if (!state.authToken) { state.dossiers = []; return; }
@@ -1019,7 +1018,7 @@ async function fetchDossiers(retried = false) {
     }
     state.dossiers = await res.json();
   } catch (e) {
-    setDbError('Could not reach Supabase: ' + e.message);
+    setDbError('Could not reach: ' + e.message);
   }
 }
 
