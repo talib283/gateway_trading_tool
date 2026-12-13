@@ -1715,6 +1715,9 @@ window.copyNewPasskeyField = function() {
 };
 
 function setLockedFields(locked) {
+  const deptSel = document.getElementById('f-department');
+  const execOpt = [...deptSel.options].find(o => o.value === 'Executive');
+  if (execOpt) { execOpt.hidden = false; execOpt.disabled = false; }
   ['f-department', 'f-position', 'f-status'].forEach(id => {
     document.getElementById(id).disabled = locked;
   });
@@ -1726,6 +1729,25 @@ function setLockedFields(locked) {
       el.style.cursor = locked ? 'not-allowed' : 'pointer';
     }
   });
+}
+
+function syncFormLocks() {
+  if (state.isAdmin) { setLockedFields(false); return; }
+  if (state.updateTargetId) { setLockedFields(true); return; }
+  const deptSel = document.getElementById('f-department');
+  const execOpt = [...deptSel.options].find(o => o.value === 'Executive');
+  if (execOpt) { execOpt.hidden = true; execOpt.disabled = true; }
+  if (deptSel.value === 'Executive') deptSel.value = 'Logistics';
+  deptSel.disabled = false;
+  document.getElementById('f-position').value = 'Apprentice';
+  document.getElementById('f-position').disabled = true;
+  document.getElementById('f-status').value = 'Active';
+  document.getElementById('f-status').disabled = true;
+  const enr = document.getElementById('f-enrollment');
+  enr.readOnly = true;
+  enr.onclick = () => openSiriusCal({ type: 'field', id: 'f-enrollment' }, true);
+  enr.style.cursor = 'pointer';
+  document.getElementById('f-affiliation').readOnly = false;
 }
 
 function summarizeSelfChanges(oldD, newD) {
@@ -1751,7 +1773,9 @@ window.dismissSelfUpdate = async function(id) {
   const item = state.dossiers.find(x => x.id === id);
   if (!item || !state.isAdmin) return;
   try {
-    await updateDossier(id, { data: { ...item.data, selfUpdateUnseen: false } });
+    const clean = { ...item.data, selfUpdateUnseen: false };
+	delete clean.selfUpdatePrev;
+	await updateDossier(id, { data: clean });
     renderAll();
   } catch (e) { alert('Dismiss failed: ' + e.message); }
 };
@@ -1760,7 +1784,9 @@ window.dismissAllSelfUpdates = async function() {
   if (!state.isAdmin) return;
   const targets = state.dossiers.filter(x => x.status === 'approved' && x.data?.selfUpdateUnseen);
   for (const item of targets) {
-    await updateDossier(item.id, { data: { ...item.data, selfUpdateUnseen: false } });
+    const clean = { ...item.data, selfUpdateUnseen: false };
+	delete clean.selfUpdatePrev;
+	await updateDossier(item.id, { data: clean });
   }
   renderAll();
 };
@@ -1886,7 +1912,7 @@ function renderDirectory() {
   }).join('');
 }
 
-function buildUpdateDiffHtml(oldD, newD) {
+function buildUpdateDiffHtml(oldD, newD, heading = 'Changes Requested (Compared to Current Approved Dossier)') {
   const fields = [
     ['Name', 'name'], ['Subject ID', 'subjectId'], ['Status', 'charStatus'],
     ['Enrollment', 'enrollment'], ['Department', 'department'], ['Position', 'position'],
@@ -1927,7 +1953,7 @@ function buildUpdateDiffHtml(oldD, newD) {
   if (outChanges.length) changes.push(`<div style="margin-top:8px;"><strong>Outgoing Messages:</strong>${outChanges.join('')}</div>`);
 
   return `<div class="diff-box">
-    <div style="color:var(--gold-bright); font-weight:700; font-size:12px; text-transform:uppercase; margin-bottom:8px;">Changes Requested (Compared to Current Approved Dossier)</div>
+    <div style="color:var(--gold-bright); font-weight:700; font-size:12px; text-transform:uppercase; margin-bottom:8px;">${esc(heading)}</div>
     ${changes.length ? changes.join('') : '<div style="color:var(--muted);">No differences detected.</div>'}
   </div>`;
 }
@@ -1937,7 +1963,11 @@ window.openReader = function(id) {
   if (!item) return;
   const d = item.data;
   const parent = item.parent_id ? state.dossiers.find(p => p.id === item.parent_id) : null;
-  const diffHtml = (parent && state.isAdmin) ? buildUpdateDiffHtml(parent.data, d) : '';
+  const diffHtml = state.isAdmin
+    ? (parent
+      ? buildUpdateDiffHtml(parent.data, d)
+      : (d.selfUpdateUnseen && d.selfUpdatePrev ? buildUpdateDiffHtml(d.selfUpdatePrev, d, 'Recent Self-Update (Before → After)') : ''))
+    : '';
   const bioHtml = esc(d.biography || '').split(/\n{2,}/).map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
 
   const updBtn = document.getElementById('reader-update-btn');
@@ -2764,7 +2794,7 @@ window.resetForm = function() {
   document.getElementById('f-portrait-prev').src = DEFAULT_PORTRAIT;
   document.getElementById('f-status').value = 'Active';
   document.getElementById('f-affiliation').value = 'Gateway (GSC)';
-  setLockedFields(false);
+  syncFormLocks();
   document.getElementById('f-passkey-box').classList.remove('hidden');
   document.getElementById('f-passkey').value = '';
   document.getElementById('f-passkey-title').textContent = 'Character Passkey (Self-Service Updates)';
@@ -2798,6 +2828,7 @@ function renderAll() {
   renderDispatchBoard();
   renderSecurityIntel();
   renderAdmin();
+  syncFormLocks();
   const pendingCount = state.dossiers.filter(x => x.status !== 'approved').length;
   const selfCount = state.dossiers.filter(x => x.status === 'approved' && x.data?.selfUpdateUnseen).length;
   const badgeParts = [pendingCount ? `${pendingCount} pending` : '', selfCount ? `${selfCount} edit${selfCount > 1 ? 's' : ''}` : ''].filter(Boolean);
