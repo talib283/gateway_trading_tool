@@ -325,7 +325,10 @@
   .db-rate { color: #e2e8f0; font-weight: 600; }
   .db-trip { color: var(--muted); font-size: 11.5px; }
 
-  .db-route-body { border-top: 1px solid #18202f; padding: 12px 15px; background: #090c12; display: flex; flex-direction: column; gap: 8px; }
+  .db-route-wrap { display: grid; grid-template-rows: 0fr; opacity: 0; border-top: 1px solid transparent; transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, border-color 0.2s ease; }
+  .db-route.open .db-route-wrap { grid-template-rows: 1fr; opacity: 1; border-top-color: #18202f; }
+  .db-route-inner { overflow: hidden; }
+  .db-route-body { padding: 12px 15px; background: #090c12; display: flex; flex-direction: column; gap: 8px; }
   .db-note { background: rgba(197,179,88,0.06); border: 1px solid rgba(197,179,88,0.22); border-radius: 5px; padding: 7px 11px; font-size: 12px; color: #e2e8f0; }
   .db-leg { background: #0d121a; border: 1px solid #1a2333; border-radius: 6px; padding: 9px 12px; display: flex; flex-direction: column; gap: 5px; }
   .db-leg-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
@@ -3301,7 +3304,7 @@ function renderDispatchBoard() {
     const refSpec = [r.holdRef ? `${Number(r.holdRef).toLocaleString()}u` : '', r.cruiseRef ? `${r.cruiseRef} m/s` : ''].filter(Boolean).join(' · ');
 
     return `<div class="db-route ${isOpen ? 'open' : ''}">
-      <div class="db-route-head" onclick="toggleDispatchRoute('${esc(r.id)}')">
+      <div class="db-route-head" onclick="toggleDispatchRoute(this, '${esc(r.id)}')">
         <div class="db-route-left" style="flex-wrap:nowrap; align-items:flex-start;">
           <span class="db-chev" style="margin-top:3px; flex-shrink:0;">▸</span>
           <div style="min-width:0; flex:1;">
@@ -3314,7 +3317,7 @@ function renderDispatchBoard() {
           </div>
         </div>
         <div class="db-route-metrics" onclick="event.stopPropagation()">
-          <span class="db-profit" onclick="toggleDispatchRoute('${esc(r.id)}')" style="cursor:pointer;">+${Number(r.totalProfit || 0).toLocaleString()} cr</span>
+          <span class="db-profit" onclick="toggleDispatchRoute(this, '${esc(r.id)}')" style="cursor:pointer;">+${Number(r.totalProfit || 0).toLocaleString()} cr</span>
           <span class="db-rate">${fmtCompactHr(r.crHr)}</span>
           <span class="db-trip">${Number(r.totalJumps || 0)}j · ${esc(r.timeStr || '-')}</span>
           <button type="button" class="btn btn-secondary btn-sm" onclick="copyDispatchRouteDiscord('${esc(r.id)}', this)">Discord</button>
@@ -3326,7 +3329,7 @@ function renderDispatchBoard() {
           ` : ''}
         </div>
       </div>
-      ${isOpen ? `<div class="db-route-body">
+      <div class="db-route-wrap"><div class="db-route-inner"><div class="db-route-body">
         ${(refSpec || r.updatedAt) ? `<div class="sub" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
           <span>${refSpec ? `Calculated for: <strong>${esc(refSpec)}</strong>` : ''}</span>
           <span>${r.updatedAt ? `Updated: ${esc(r.updatedAt)}` : ''}</span>
@@ -3357,7 +3360,7 @@ function renderDispatchBoard() {
           </div>
         `;
         }).join('')}
-      </div>` : ''}
+      </div></div></div>
     </div>`;
   }).join('');
 }
@@ -3373,16 +3376,19 @@ window.toggleDispatchLegPath = (el, routeId, legIdx) => {
   if (hint) hint.textContent = wasOpen ? 'Path ▸' : 'Path ▾';
 };
 
-window.toggleDispatchRoute = id => {
-  if (_dbExpanded.has(id)) _dbExpanded.delete(id); else _dbExpanded.add(id);
-  renderDispatchBoard();
+window.toggleDispatchRoute = (el, id) => {
+  const card = el?.closest ? el.closest('.db-route') : null;
+  const willOpen = !_dbExpanded.has(id);
+  if (willOpen) _dbExpanded.add(id); else _dbExpanded.delete(id);
+  if (card) card.classList.toggle('open', willOpen);
+  else renderDispatchBoard();
 };
 window.toggleAllDispatchRoutes = () => {
   const routes = dispatchBoard.routes || [];
   const allOpen = routes.length > 0 && routes.every(r => _dbExpanded.has(r.id));
   _dbExpanded = allOpen ? new Set() : new Set(routes.map(r => r.id));
   document.getElementById('btn-db-expand-all').textContent = allOpen ? 'Expand All' : 'Collapse All';
-  renderDispatchBoard();
+  document.querySelectorAll('#db-list .db-route').forEach(card => card.classList.toggle('open', !allOpen));
 };
 
 window.copyDispatchRouteDiscord = (id, btn) => {
