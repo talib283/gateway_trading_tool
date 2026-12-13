@@ -731,6 +731,7 @@
           <option value="jumps">Fewest Jumps</option>
         </select>
         <button class="btn btn-secondary btn-sm" type="button" id="btn-db-expand-all" onclick="toggleAllDispatchRoutes()">Expand All</button>
+        <button class="btn btn-secondary btn-sm hidden" id="btn-db-recalc-all" type="button" onclick="openDispatchRecalcModal(null)" title="Recalculate all routes from live discovery_data.json &amp; Corp POBs">Recalc All</button>
         <button class="btn btn-secondary btn-sm hidden" id="btn-db-add-cat" type="button" onclick="openDispatchCatModal()">+ Category</button>
         <button class="btn btn-sm hidden" id="btn-db-add-route" type="button" onclick="openDispatchRouteModal()">+ Import / Add Route</button>
       </div>
@@ -890,6 +891,28 @@
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid #18202f;">
       <button class="btn" onclick="saveDispatchRoute()">Save Route to Board</button>
       <span id="drm-save-msg" style="font-size:12px; color:var(--muted);"></span>
+    </div>
+  </div>
+</div>
+
+<!-- DISPATCH RECALC PREVIEW MODAL (ADMIN) -->
+<div id="dispatch-recalc-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('dispatch-recalc-modal')">
+  <div class="modal-card" style="max-width:860px; max-height:90vh;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
+      <strong style="color:var(--gold-bright); font-size:14px;">RECALCULATE DISPATCH ROUTES FROM LIVE DATA</strong>
+      <button class="btn btn-secondary btn-sm" onclick="closeModal('dispatch-recalc-modal')">Cancel (Esc)</button>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; background:#090d13; border:1px solid #1e2738; border-radius:6px; padding:9px 12px; margin-bottom:10px; font-size:12px;">
+      <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; color:#e2e8f0;">
+        <input type="checkbox" id="drc-fast-dock" onchange="previewDispatchRecalc()" style="accent-color:var(--crimson);">
+        Fast Dock (12s jump / 8s dock instead of 20s / 25s)
+      </label>
+      <span id="drc-status" style="color:var(--muted);">Loading discovery_data.json...</span>
+    </div>
+    <div id="drc-body" class="modal-scroll" style="display:flex; flex-direction:column; gap:8px;"></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid #18202f;">
+      <button class="btn" id="drc-apply-btn" onclick="applyDispatchRecalc()" disabled>Apply &amp; Save to Dispatch Board</button>
+      <span class="sub">Title, category, notes &amp; route order are preserved.</span>
     </div>
   </div>
 </div>
@@ -2451,7 +2474,7 @@ document.getElementById('dir-status').addEventListener('change', renderDirectory
 document.getElementById('f-portrait').addEventListener('input', e => { document.getElementById('f-portrait-prev').src = imgOrDefault(e.target.value); });
 document.getElementById('panel-submit').addEventListener('input', saveFormDraft);
 document.getElementById('panel-submit').addEventListener('change', saveFormDraft);
-window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('reader-modal'); closeModal('bbcode-modal'); closeModal('cal-modal'); closeModal('career-cell-modal'); closeModal('career-cfg-modal'); closeModal('dispatch-cat-modal'); closeModal('dispatch-route-modal'); closeModal('intel-pilot-modal'); closeModal('intel-sector-modal'); } });
+window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('reader-modal'); closeModal('bbcode-modal'); closeModal('cal-modal'); closeModal('career-cell-modal'); closeModal('career-cfg-modal'); closeModal('dispatch-cat-modal');closeModal('dispatch-route-modal'); closeModal('dispatch-recalc-modal'); closeModal('intel-pilot-modal'); closeModal('intel-sector-modal'); } });
 
 // ---------- CAREERS TRACKER ENGINE ----------
 const DEFAULT_CAREER_NAMES = {
@@ -3234,6 +3257,7 @@ function renderDispatchBoard() {
   const list = document.getElementById('db-list');
   if (!rail || !list) return;
 
+  document.getElementById('btn-db-recalc-all')?.classList.toggle('hidden', !state.isAdmin);
   document.getElementById('btn-db-add-cat')?.classList.toggle('hidden', !state.isAdmin);
   document.getElementById('btn-db-add-route')?.classList.toggle('hidden', !state.isAdmin);
 
@@ -3333,6 +3357,8 @@ function renderDispatchBoard() {
           ${state.isAdmin ? `
             <button type="button" class="db-ico-btn" title="Move up" onclick="moveDispatchRoute('${esc(r.id)}',-1)">↑</button>
             <button type="button" class="db-ico-btn" title="Move down" onclick="moveDispatchRoute('${esc(r.id)}',1)">↓</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="openDispatchRecalcModal('${esc(r.id)}')" title="Recalculate times &amp; prices from live data">Recalc</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="openRouteInTerminal('${esc(r.id)}')" title="Open this route in GateStat Builder">Terminal</button>
             <button type="button" class="btn btn-secondary btn-sm" onclick="openDispatchRouteModal('${esc(r.id)}')">Edit</button>
             <button type="button" class="btn btn-secondary btn-sm" style="color:#ff94a4;" onclick="deleteDispatchRoute('${esc(r.id)}')">×</button>
           ` : ''}
@@ -3759,6 +3785,438 @@ window.deleteDispatchRoute = async function(id) {
   if (!state.isAdmin || !confirm('Delete this route from the Dispatch Board?')) return;
   dispatchBoard.routes = dispatchBoard.routes.filter(r => r.id !== id);
   try { await saveDispatchBoardToServer(); renderDispatchBoard(); } catch (e) { alert(e.message); }
+};
+
+window.openRouteInTerminal = function(id) {
+  if (!state.isAdmin) return;
+  const r = (dispatchBoard.routes || []).find(x => x.id === id);
+  if (!r) return;
+  try {
+    localStorage.setItem('GatewayTerminalImport_v1', JSON.stringify({ _gscDispatch: 1, ...r }));
+    const w = window.open('index.html', '_blank');
+    if (!w) location.href = 'index.html';
+  } catch (e) { alert('Could not hand off route: ' + e.message); }
+};
+
+let _drcState = null;
+
+function drcFmtTime(sec) {
+  const s = Math.max(0, Math.round(sec));
+  const m = Math.floor(s / 60), r = s % 60;
+  return m > 0 ? `${m}m ${r}s` : `${r}s`;
+}
+
+async function drcLoadBundleData() {
+  try {
+    const res = await fetch('./discovery_data.json', { cache: 'no-cache' });
+    if (res.ok) return await res.json();
+  } catch (e) {}
+  try {
+    const db = await new Promise((res, rej) => {
+      const req = indexedDB.open('GatewayTradeDB_v2', 1);
+      req.onsuccess = () => res(req.result);
+      req.onerror = () => rej(req.error);
+    });
+    const txt = await new Promise(res => {
+      const r = db.transaction('data', 'readonly').objectStore('data').get('bundle');
+      r.onsuccess = () => res(r.result || null);
+      r.onerror = () => res(null);
+    });
+    if (txt) return JSON.parse(txt);
+  } catch (e) {}
+  throw new Error('Could not load discovery_data.json (or cached Trade Terminal bundle).');
+}
+
+function drcBuildWorld(data, corpPobRows, corpRuleRows) {
+  const sysByKey = new Map();
+  const sysByName = new Map();
+  for (const [k, s] of Object.entries(data.systems || {})) {
+    const key = k.toLowerCase();
+    const obj = {
+      key, nick: (s.nick || k).toLowerCase(), name: s.name || s.nick || k,
+      hasLanes: !!s.hasLanes, avgHopKm: Number(s.avgHopKm) || 80,
+      lanes: Array.isArray(s.lanes) ? s.lanes : [],
+      jumps: (s.jumps || []).map(j => ({
+        to: (j.to || '').toLowerCase(), type: j.type || 'gate',
+        pos: j.pos || null, offLaneKm: j.offLaneKm ?? 999
+      }))
+    };
+    sysByKey.set(key, obj);
+    sysByName.set(obj.name.toLowerCase(), obj);
+    sysByName.set(obj.nick, obj);
+  }
+
+  const jumpRules = new Map();
+  for (const row of (corpRuleRows || [])) {
+    const d = row.data || {};
+    if (d.kind === 'jump' && d.from && d.to) {
+      const rule = d.rule === 'block' ? 'block' : 'unstable';
+      jumpRules.set(d.from + '>' + d.to, rule);
+      if (d.both) jumpRules.set(d.to + '>' + d.from, rule);
+    }
+  }
+
+  const goodsByKey = new Map(), goodsByName = new Map();
+  for (const [k, g] of Object.entries(data.goods || {})) {
+    const key = k.toLowerCase();
+    const obj = { key, name: g.name || g.nick || k, price: Number(g.price) || 0, vol: Number(g.vol) > 0 ? Math.max(0.01, Number(g.vol)) : 1 };
+    goodsByKey.set(key, obj);
+    goodsByName.set(obj.name.toLowerCase(), obj);
+  }
+
+  const bases = new Map();
+  for (const [k, b] of Object.entries(data.bases || {})) {
+    const key = k.toLowerCase();
+    bases.set(key, {
+      key, name: b.name || b.nick || k, sysKey: (b.sys || '').toLowerCase(),
+      grid: (b.grid || '').toUpperCase(), pos: b.pos || null, offLaneKm: b.offLaneKm ?? 999,
+      invis: !!b.invis, isPob: false, markets: new Map()
+    });
+  }
+
+  const schemaVer = Number(data.schemaVersion) || 1;
+  for (const m of (data.markets || [])) {
+    const base = bases.get((m.b || '').toLowerCase());
+    const good = goodsByKey.get((m.g || '').toLowerCase());
+    if (!base || !good) continue;
+    const mult = Number(m.m) || 0;
+    const sells = (schemaVer === 2) ? !m.s : !!m.s;
+    const buyFromBase = Math.round(good.price * mult);
+    const bp = Number(m.bp) || 0;
+    const sellToBase = sells ? (bp > 0 ? Math.min(bp, buyFromBase) : Math.round(good.price * Math.min(1, mult))) : (bp > 0 ? bp : buyFromBase);
+    base.markets.set(good.key, { sells, buyFromBase, sellToBase });
+  }
+
+  const mergePob = raw => {
+    if (!raw || !raw.name || !raw.sysKey) return;
+    const sys = sysByKey.get(String(raw.sysKey).toLowerCase());
+    if (!sys) return;
+    const posKm = Array.isArray(raw.pos) && raw.pos.length >= 3 ? raw.pos.slice(0, 3).map(Number) : null;
+    let off = 999;
+    if (sys.hasLanes && posKm && sys.lanes.length) {
+      let minD = 1e9;
+      for (const ch of sys.lanes) for (const r of ch) {
+        const d = Math.hypot(posKm[0] - r[0], posKm[1] - r[1], posKm[2] - r[2]);
+        if (d < minD) minD = d;
+      }
+      if (minD < 1e8) off = Math.round(minD * 10) / 10;
+    }
+    const bObj = {
+      key: 'pob_' + (raw.id || raw.name.toLowerCase()),
+      name: raw.name, sysKey: sys.key, grid: String(raw.grid || '').toUpperCase(),
+      pos: posKm, offLaneKm: off, invis: false, isPob: true, markets: new Map()
+    };
+    for (const pm of (raw.markets || [])) {
+      const gKey = String(pm.g || '').toLowerCase();
+      if (!goodsByKey.has(gKey)) continue;
+      const price = Math.round(Number(pm.price) || 0);
+      bObj.markets.set(gKey, {
+        sells: pm.mode !== 'buy',
+        buyFromBase: pm.mode !== 'buy' ? price : 0,
+        sellToBase: pm.mode === 'buy' ? price : 0
+      });
+    }
+    bases.set(bObj.key, bObj);
+  };
+
+  for (const row of (corpPobRows || [])) mergePob({ ...(row.data || {}), id: 'sb_' + row.id });
+  try {
+    const localPobs = JSON.parse(localStorage.getItem('GatewayPOBs_v1') || '[]');
+    for (const p of localPobs) if (!p.fromCorp) mergePob(p);
+  } catch (e) {}
+
+  return { sysByKey, sysByName, jumpRules, goodsByName, bases: [...bases.values()], cruiseSpeed: Number(data.cruiseSpeed) || 350 };
+}
+
+function drcFlightSec(sysObj, p1, p2, cruiseKmS) {
+  if (!p1 || !p2) return (sysObj && !sysObj.hasLanes) ? Math.round((sysObj.avgHopKm || 80) / cruiseKmS + 8) : 90;
+  const dist3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const direct = dist3(p1, p2) / cruiseKmS + 8;
+  const lanes = sysObj?.lanes || [];
+  if (!sysObj || !sysObj.hasLanes || !lanes.length) return Math.round(direct);
+
+  const nodes = [{ pos: p1, lane: -1, ring: -1 }, { pos: p2, lane: -1, ring: -1 }];
+  const laneNodeIdx = [];
+  for (let li = 0; li < lanes.length; li++) {
+    const L = lanes[li];
+    if (!Array.isArray(L) || L.length < 2) continue;
+    let b1 = 0, d1 = 1e9, b2 = 0, d2 = 1e9;
+    for (let k = 0; k < L.length; k++) {
+      const x1 = dist3(p1, L[k]), x2 = dist3(p2, L[k]);
+      if (x1 < d1) { d1 = x1; b1 = k; }
+      if (x2 < d2) { d2 = x2; b2 = k; }
+    }
+    const idxs = [];
+    for (const rIdx of [...new Set([0, b1, b2, L.length - 1])].sort((a, b) => a - b)) {
+      idxs.push(nodes.length);
+      nodes.push({ pos: L[rIdx], lane: li, ring: rIdx });
+    }
+    laneNodeIdx.push({ li, L, idxs });
+  }
+  const m = nodes.length, adj = Array.from({ length: m }, () => []);
+  for (const ln of laneNodeIdx) {
+    for (let j = 0; j < ln.idxs.length - 1; j++) {
+      const u = ln.idxs[j], v = ln.idxs[j + 1];
+      let km = 0;
+      for (let r = nodes[u].ring; r < nodes[v].ring; r++) km += dist3(ln.L[r], ln.L[r + 1]);
+      const tL = km / 2.5;
+      adj[u].push({ to: v, w: tL }); adj[v].push({ to: u, w: tL });
+    }
+  }
+  for (let u = 0; u < m; u++) {
+    for (let v = u + 1; v < m; v++) {
+      if (nodes[u].lane !== -1 && nodes[u].lane === nodes[v].lane) continue;
+      const dKm = dist3(nodes[u].pos, nodes[v].pos);
+      const cSec = dKm < 4.5 ? (dKm / 0.20) : (dKm / cruiseKmS + 8);
+      const pUV = (nodes[v].lane !== -1 ? 10 : 0) + (nodes[u].lane !== -1 ? 4 : 0);
+      const pVU = (nodes[u].lane !== -1 ? 10 : 0) + (nodes[v].lane !== -1 ? 4 : 0);
+      adj[u].push({ to: v, w: cSec + pUV }); adj[v].push({ to: u, w: cSec + pVU });
+    }
+  }
+  const dist = new Float64Array(m).fill(1e9), vis = new Uint8Array(m);
+  dist[0] = 0;
+  for (let it = 0; it < m; it++) {
+    let u = -1, best = 1e9;
+    for (let i = 0; i < m; i++) if (!vis[i] && dist[i] < best) { best = dist[i]; u = i; }
+    if (u === -1 || u === 1) break;
+    vis[u] = 1;
+    for (const e of adj[u]) if (dist[u] + e.w < dist[e.to]) dist[e.to] = dist[u] + e.w;
+  }
+  return Math.round(Math.min(direct, dist[1]));
+}
+
+function drcFindBase(world, name, grid) {
+  const low = String(name || '').trim().toLowerCase();
+  const gUp = String(grid || '').trim().toUpperCase();
+  const cands = world.bases.filter(b => b.name.toLowerCase() === low);
+  if (!cands.length) return null;
+  if (gUp) {
+    const exact = cands.find(b => !b.invis && b.grid === gUp) || cands.find(b => b.grid === gUp);
+    if (exact) return exact;
+  }
+  return cands.find(b => !b.invis) || cands[0];
+}
+
+function drcHopsFromPath(world, pathStr) {
+  if (!pathStr || /^Same system/i.test(pathStr)) return null;
+  const parts = String(pathStr).split('→').map(s => s.trim()).filter(Boolean);
+  if (parts.length < 2) return null;
+  const hops = [];
+  for (let i = 0; i < parts.length - 1; i++) {
+    const curRaw = parts[i], nxtRaw = parts[i + 1];
+    const tM = curRaw.match(/\((GATE|HOLE|UNSTABLE)\)/i);
+    const wantType = tM ? tM[1].toLowerCase() : null;
+    const cleanSys = s => s.replace(/\[[A-H][1-8]\]/gi, '').replace(/\((GATE|HOLE|UNSTABLE)\)/gi, '').trim().toLowerCase();
+    const sA = world.sysByName.get(cleanSys(curRaw)), sB = world.sysByName.get(cleanSys(nxtRaw));
+    if (!sA || !sB) return null;
+    const jOut = (wantType && sA.jumps.find(j => j.to === sB.key && j.type === wantType)) || sA.jumps.find(j => j.to === sB.key);
+    if (!jOut) return null;
+    const arrEdge = (wantType && sB.jumps.find(j => j.to === sA.key && j.type === wantType)) || sB.jumps.find(j => j.to === sA.key);
+    hops.push({ from: sA, to: sB, jump: jOut, arrEdge });
+  }
+  return hops.length ? hops : null;
+}
+
+function drcShortestHops(world, bA, bB, shipTag, cruiseKmS, jumpSec) {
+  const mode = shipTag === 'Gates Only' ? 'transport' : (shipTag === 'Jump Holes' ? 'freighter' : 'all');
+  const keys = [...world.sysByKey.keys()];
+  const dist = new Map(), prev = new Map(), vis = new Set();
+  for (const k of keys) dist.set(k, 1e12);
+  dist.set(bA.sysKey, 0);
+
+  for (let it = 0; it < keys.length; it++) {
+    let u = null, best = 1e12;
+    for (const k of keys) if (!vis.has(k) && dist.get(k) < best) { best = dist.get(k); u = k; }
+    if (!u || u === bB.sysKey) break;
+    vis.add(u);
+    const sysU = world.sysByKey.get(u);
+    const pInfo = prev.get(u);
+    for (const j of sysU.jumps) {
+      if (vis.has(j.to)) continue;
+      const rule = world.jumpRules.get(u + '>' + j.to);
+      if (rule === 'block') continue;
+      const eff = rule === 'unstable' ? 'unstable' : j.type;
+      if (mode === 'transport' && eff !== 'gate') continue;
+      if (mode === 'freighter' && eff === 'unstable') continue;
+      const prio = eff === 'gate' ? 0 : (eff === 'hole' ? 8 : 25);
+      const fromPos = pInfo ? pInfo.arrPos : bA.pos;
+      const w = dist.get(u) + 3 + prio + jumpSec + drcFlightSec(sysU, fromPos, j.pos, cruiseKmS);
+      if (w < dist.get(j.to)) {
+        const sysV = world.sysByKey.get(j.to);
+        const arrEdge = sysV?.jumps.find(x => x.to === u && x.type === j.type) || sysV?.jumps.find(x => x.to === u);
+        dist.set(j.to, w);
+        prev.set(j.to, { from: u, jump: j, arrEdge, arrPos: arrEdge?.pos || null });
+      }
+    }
+  }
+  if (!prev.has(bB.sysKey)) return null;
+  const hops = [];
+  let cur = bB.sysKey, guard = 0;
+  while (cur !== bA.sysKey && guard++ < 60) {
+    const p = prev.get(cur);
+    hops.push({ from: world.sysByKey.get(p.from), to: world.sysByKey.get(cur), jump: p.jump, arrEdge: p.arrEdge });
+    cur = p.from;
+  }
+  hops.reverse();
+  return hops;
+}
+
+function drcRecalcRoute(r, world, fastDock) {
+  const holdRef = r.holdRef > 0 ? Number(r.holdRef) : 5000;
+  const cruiseRef = r.cruiseRef >= 50 ? Number(r.cruiseRef) : world.cruiseSpeed;
+  const cruiseKmS = cruiseRef / 1000;
+  const jumpSec = fastDock ? 12 : 20, dockSec = fastDock ? 8 : 25;
+  const warns = [];
+
+  let totProfit = 0, totJumps = 0, totSec = 0;
+  const newLegs = (r.legs || []).map((l, li) => {
+    const nl = { ...l };
+    const bA = drcFindBase(world, l.fromName, l.fromGrid);
+    const bB = drcFindBase(world, l.toName, l.toGrid);
+    if (!bA || !bB) {
+      warns.push(`Leg ${li + 1}: Base "${!bA ? l.fromName : l.toName}" not found (kept old values)`);
+      totProfit += Number(nl.profit || 0);
+      totJumps += Number(nl.jumps || 0);
+      return nl;
+    }
+    if (bA.grid) nl.fromGrid = bA.grid;
+    if (bB.grid) nl.toGrid = bB.grid;
+
+    let legSec = 0, legJumps = 0;
+    if (bA.sysKey === bB.sysKey) {
+      const sys = world.sysByKey.get(bA.sysKey);
+      legSec = Math.max(20, dockSec + drcFlightSec(sys, bA.pos, bB.pos, cruiseKmS));
+      if (!nl.path) nl.path = `Same system (${sys?.name || bA.sysKey}${bA.grid ? ' [' + bA.grid + ']' : ''} → ${bB.name}${bB.grid ? ' [' + bB.grid + ']' : ''})`;
+    } else {
+      const hops = drcHopsFromPath(world, l.path) || drcShortestHops(world, bA, bB, r.shipTag, cruiseKmS, jumpSec);
+      if (hops && hops.length) {
+        legJumps = hops.length;
+        for (let i = 0; i < hops.length; i++) {
+          const h = hops[i];
+          const pStart = i === 0 ? bA.pos : (hops[i - 1].arrEdge?.pos || null);
+          legSec += jumpSec + drcFlightSec(h.from, pStart, h.jump.pos, cruiseKmS);
+        }
+        const sysB = world.sysByKey.get(bB.sysKey);
+        const lastArr = hops[hops.length - 1].arrEdge;
+        legSec += dockSec + drcFlightSec(sysB, lastArr?.pos || null, bB.pos, cruiseKmS);
+        legSec = Math.max(20, Math.round(legSec));
+      } else {
+        warns.push(`Leg ${li + 1}: Path unreachable (kept old time)`);
+        legJumps = Number(nl.jumps || 0);
+      }
+    }
+
+    if (legSec > 0) {
+      nl.jumps = legJumps;
+      nl.timeStr = drcFmtTime(legSec);
+      totSec += legSec;
+    }
+    totJumps += Number(nl.jumps || 0);
+
+    if (!nl.isEmpty && !/empty reposition/i.test(nl.good || '')) {
+      const gObj = world.goodsByName.get(String(nl.good || '').trim().toLowerCase());
+      const mA = gObj ? bA.markets.get(gObj.key) : null;
+      const mB = gObj ? bB.markets.get(gObj.key) : null;
+      if (gObj && mA && mA.sells && mB && mB.sellToBase > 0) {
+        nl.units = Math.floor(holdRef / gObj.vol);
+        nl.buy = mA.buyFromBase;
+        nl.sell = mB.sellToBase;
+        nl.profit = nl.units * (nl.sell - nl.buy);
+      } else {
+        warns.push(`Leg ${li + 1}: Live market for "${nl.good}" not found (kept old price)`);
+      }
+    }
+    totProfit += Number(nl.profit || 0);
+    return nl;
+  });
+
+  const timeOk = totSec > 0 && newLegs.every(l => l.timeStr);
+  const finalSec = timeOk ? totSec : 0;
+  const updated = {
+    ...r,
+    holdRef, cruiseRef,
+    totalProfit: totProfit,
+    totalJumps: totJumps,
+    timeStr: timeOk ? drcFmtTime(finalSec) : r.timeStr,
+    crHr: finalSec > 0 ? Math.round((totProfit / finalSec) * 3600) : r.crHr,
+    legs: newLegs
+  };
+  return { orig: r, updated, warns };
+}
+
+window.openDispatchRecalcModal = async function(routeId = null) {
+  if (!state.isAdmin) return;
+  const targets = routeId ? (dispatchBoard.routes || []).filter(r => r.id === routeId) : (dispatchBoard.routes || []);
+  if (!targets.length) return alert('No routes to recalculate.');
+
+  document.getElementById('drc-status').textContent = 'Loading discovery_data.json & Corp POBs...';
+  document.getElementById('drc-body').innerHTML = '';
+  document.getElementById('drc-apply-btn').disabled = true;
+  document.getElementById('dispatch-recalc-modal').classList.remove('hidden');
+
+  try {
+    const [data, pobRes, ruleRes] = await Promise.all([
+      drcLoadBundleData(),
+      fetch(`${SUPABASE_URL}/rest/v1/corp_pobs?select=*&status=eq.approved`, { headers: sbHeaders(false) }),
+      fetch(`${SUPABASE_URL}/rest/v1/corp_rules?select=*&status=eq.approved`, { headers: sbHeaders(false) })
+    ]);
+    const corpPobs = pobRes.ok ? await pobRes.json() : [];
+    const corpRules = ruleRes.ok ? await ruleRes.json() : [];
+    const world = drcBuildWorld(data, corpPobs, corpRules);
+    _drcState = { targets, world, results: [] };
+    previewDispatchRecalc();
+  } catch (e) {
+    document.getElementById('drc-status').textContent = 'Error: ' + e.message;
+  }
+};
+
+window.previewDispatchRecalc = function() {
+  if (!_drcState) return;
+  const fastDock = !!document.getElementById('drc-fast-dock')?.checked;
+  _drcState.results = _drcState.targets.map(r => drcRecalcRoute(r, _drcState.world, fastDock));
+
+  document.getElementById('drc-status').textContent = `Ready: ${_drcState.results.length} route(s) evaluated`;
+  document.getElementById('drc-apply-btn').disabled = false;
+
+  document.getElementById('drc-body').innerHTML = _drcState.results.map(({ orig, updated, warns }) => {
+    const pDiff = updated.totalProfit - (orig.totalProfit || 0);
+    const rDiff = updated.crHr - (orig.crHr || 0);
+    const diffBadge = (v, sfx = '') => v === 0 ? '' : ` <span style="color:${v > 0 ? 'var(--green-bright)' : 'var(--amber)'};">(${v > 0 ? '+' : ''}${v.toLocaleString()}${sfx})</span>`;
+    return `<div style="background:#090d13; border:1px solid #1e2738; border-radius:6px; padding:10px 12px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-bottom:4px;">
+        <strong style="color:#f8fafc;">${esc(orig.title)}</strong>
+        <span class="sub">${updated.holdRef.toLocaleString()}u · ${updated.cruiseRef} m/s · ${esc(updated.shipTag || 'Any')}</span>
+      </div>
+      <div style="font-family:Consolas, monospace; font-size:12px; display:flex; flex-wrap:wrap; gap:12px;">
+        <span>Profit: <span class="diff-old">+${Number(orig.totalProfit || 0).toLocaleString()}</span> → <span class="diff-new">+${updated.totalProfit.toLocaleString()}</span>${diffBadge(pDiff)}</span>
+        <span>Rate: <span class="diff-old">${fmtCompactHr(orig.crHr)}</span> → <span class="diff-new">${fmtCompactHr(updated.crHr)}</span>${diffBadge(rDiff, '/h')}</span>
+        <span>Trip: <span class="diff-old">${orig.totalJumps || 0}j · ${esc(orig.timeStr || '-')}</span> → <span class="diff-new">${updated.totalJumps}j · ${esc(updated.timeStr)}</span></span>
+      </div>
+      ${warns.length ? `<div style="margin-top:5px; font-size:11px; color:var(--amber);">${warns.map(w => esc(w)).join('<br>')}</div>` : ''}
+    </div>`;
+  }).join('');
+};
+
+window.applyDispatchRecalc = async function() {
+  if (!state.isAdmin || !_drcState?.results?.length) return;
+  const now = new Date();
+  const dd = String(now.getDate()).padStart(2, '0'), mm = String(now.getMonth() + 1).padStart(2, '0');
+  const stamp = `${dd}/${mm}/${now.getFullYear() - 1190} AS`;
+
+  const byId = new Map(_drcState.results.map(x => [x.updated.id, { ...x.updated, updatedAt: stamp }]));
+  dispatchBoard.routes = dispatchBoard.routes.map(r => byId.get(r.id) || r);
+
+  const btn = document.getElementById('drc-apply-btn');
+  btn.disabled = true;
+  try {
+    await saveDispatchBoardToServer();
+    closeModal('dispatch-recalc-modal');
+    renderDispatchBoard();
+  } catch (e) {
+    alert('Save failed: ' + e.message);
+  } finally {
+    btn.disabled = false;
+  }
 };
 
 // ---------- SECURITY INTEL / BOLO ENGINE ----------

@@ -926,6 +926,7 @@
         <strong style="color:var(--gold);">ACTIVE ROUTE CHAIN</strong>
         <div style="display:flex; gap:8px; align-items:center;">
           <span id="b-totals" class="profit" style="font-family:Consolas, monospace;">0 cr total</span>
+          <button class="btn btn-secondary btn-sm" onclick="promptImportDispatchToBuilder()" title="Paste a Dispatch Board JSON export back into Builder">Import JSON</button>
           <button class="btn btn-secondary btn-sm" onclick="copyBuilderDiscord(this)">Copy Discord</button>
 		  <button class="btn btn-sm" onclick="bookmarkBuilder(this)">☆ Save Route</button>
         </div>
@@ -2267,6 +2268,14 @@ function initFromData(data) {
   rebuildGraph();
   populateStaticSelects();
   restoreDynamicUIState();
+  try {
+    const impRaw = localStorage.getItem('GatewayTerminalImport_v1');
+    if (impRaw) {
+      localStorage.removeItem('GatewayTerminalImport_v1');
+      const impObj = JSON.parse(impRaw);
+      setTimeout(() => loadDispatchJsonIntoBuilder(impObj), 0);
+    }
+  } catch (e) {}
   populateJumpRuleSelects();
   populatePobSelects();
   renderPobDrawer();
@@ -5126,6 +5135,112 @@ window.copyBuilderDiscord = function(btn) {
   });
   const closed = state.chainCurBase === state.chainStartBase ? ' (Closed Loop)' : '';
   openDiscordModal(`${legs.length}-Leg Route${closed}`, legs, btn);
+};
+
+function findBaseByDispatchRef(name, grid) {
+  const low = String(name || '').trim().toLowerCase();
+  const gUp = String(grid || '').trim().toUpperCase();
+  const all = [...state.bases.values()];
+  const cands = all.filter(b => b.name.toLowerCase() === low);
+  if (!cands.length) return null;
+  if (gUp) {
+    const exact = cands.find(b => !b.invis && b.grid === gUp) || cands.find(b => b.grid === gUp);
+    if (exact) return exact;
+  }
+  return cands.find(b => !b.invis) || cands[0];
+}
+
+function parseDispatchPathToCustomHops(bFrom, bTo, pathStr) {
+  if (!pathStr || bFrom.sysIdx === bTo.sysIdx || /^Same system/i.test(pathStr)) return null;
+  const parts = String(pathStr).split('→').map(s => s.trim()).filter(Boolean);
+  if (parts.length < 2) return null;
+  const sysByNm = new Map();
+  for (const s of state.sysList) {
+    sysByNm.set(s.name.toLowerCase(), s);
+    sysByNm.set(s.key, s);
+  }
+  const cleanSys = s => s.replace(/\[[A-H][1-8]\]/gi, '').replace(/\((GATE|HOLE|UNSTABLE)\)/gi, '').trim().toLowerCase();
+  const hops = [];
+  for (let i = 0; i < parts.length - 1; i++) {
+    const tM = parts[i].match(/\((GATE|HOLE|UNSTABLE)\)/i);
+    const wantType = tM ? tM[1].toLowerCase() : null;
+    const sA = sysByNm.get(cleanSys(parts[i])), sB = sysByNm.get(cleanSys(parts[i + 1]));
+    if (!sA || !sB) return null;
+    const jOut = (wantType && sA.jumps.find(j => j.to === sB.key && j.type === wantType)) || sA.jumps.find(j => j.to === sB.key);
+    if (!jOut) return null;
+    hops.push({ from: sA, to: sB, jump: jOut, arrEdge: getMatchingArrivalEdge(sB, sA.key, jOut) });
+  }
+  if (!hops.length) return null;
+  const stdSig = getJumpPath(bFrom.sysIdx, bTo.sysIdx).map(h => h.from.key + '>' + h.to.key + ':' + (h.jump?.type || '')).join('|');
+  const curSig = hops.map(h => h.from.key + '>' + h.to.key + ':' + (h.jump?.type || '')).join('|');
+  return curSig === stdSig ? null : hops;
+}
+
+window.loadDispatchJsonIntoBuilder = function(obj) {
+  if (!state.raw || !obj || !Array.isArray(obj.legs) || !obj.legs.length) return;
+  let needRebuild = false;
+  if (Number(obj.holdRef) > 0) document.getElementById('g-cargo').value = Math.round(Number(obj.holdRef));
+  if (Number(obj.cruiseRef) >= 50) {
+    const sp = Math.round(Number(obj.cruiseRef));
+    document.getElementById('g-cruise-speed').value = sp;
+    state.cruiseKmS = sp / 1000;
+    state.intraCache = new Map();
+    state.sysPathCache = new Map();
+    needRebuild = true;
+  }
+  if (obj.shipTag) {
+    const jm = obj.shipTag === 'Gates Only' ? 'transport' : (obj.shipTag === 'Jump Holes' ? 'freighter' : (obj.shipTag === 'Unstable' ? 'all' : null));
+    if (jm && document.getElementById('g-jump-mode').value !== jm) {
+      document.getElementById('g-jump-mode').value = jm;
+      needRebuild = true;
+    }
+  }
+  if (needRebuild) { savePrefs(); rebuildGraph(); }
+
+  const emptyGood = { key: '__EMPTY__', nick: '__EMPTY__', name: 'Empty Reposition', price: 0, vol: 1, cat: 'standard' };
+  const newChain = [];
+  for (let i = 0; i < obj.legs.length; i++) {
+    const l = obj.legs[i];
+    const bFrom = findBaseByDispatchRef(l.fromName, l.fromGrid);
+    const bTo = findBaseByDispatchRef(l.toName, l.toGrid);
+    if (!bFrom || !bTo) {
+      alert(`Could not match base "${!bFrom ? l.fromName : l.toName}" on Leg ${i + 1} in current data.`);
+      return;
+    }
+    const customHops = parseDispatchPathToCustomHops(bFrom, bTo, l.path);
+    const t = customHops ? calcHopsTravelInfo(bFrom, bTo, customHops) : getTravelInfo(bFrom, bTo);
+    if (l.isEmpty || /empty reposition/i.test(l.good || '')) {
+      newChain.push({ good: emptyGood, from: bFrom, to: bTo, buy: 0, sell: 0, profit: 0, profitPerSpace: 0, t, customHops });
+      continue;
+    }
+    const gLow = String(l.good || '').trim().toLowerCase();
+    let r = state.routes.find(x => x.from.key === bFrom.key && x.to.key === bTo.key && x.good.name.toLowerCase() === gLow);
+    if (!r) {
+      const good = [...state.goods.values()].find(g => g.name.toLowerCase() === gLow);
+      if (!good) { alert(`Commodity "${l.good}" on Leg ${i + 1} not found in current data.`); return; }
+      const mA = (state.marketsByBase.get(bFrom.key) || []).find(m => m.good.key === good.key);
+      const mB = (state.marketsByBase.get(bTo.key) || []).find(m => m.good.key === good.key);
+      const buy = mA ? mA.buyFromBase : (Number(l.buy) || 0);
+      const sell = mB ? mB.sellToBase : (Number(l.sell) || 0);
+      r = { good, from: bFrom, to: bTo, buy, sell, profit: sell - buy, profitPerSpace: (sell - buy) / good.vol };
+    }
+    newChain.push({ ...r, t, customHops });
+  }
+  state.chain = newChain;
+  state.chainStartBase = newChain[0].from.key;
+  state.chainCurBase = newChain[newChain.length - 1].to.key;
+  document.querySelector('[data-tab="builder"]').click();
+  renderAll();
+};
+
+window.promptImportDispatchToBuilder = function() {
+  if (!state.raw) { alert('Load discovery_data.json first.'); return; }
+  const txt = prompt('Paste Dispatch Board JSON (from "Copy for Dispatch Board"):');
+  if (!txt || !txt.trim()) return;
+  try {
+    const obj = JSON.parse(txt.trim());
+    loadDispatchJsonIntoBuilder(Array.isArray(obj) ? obj[0] : obj);
+  } catch (e) { alert('Invalid Dispatch JSON: ' + e.message); }
 };
 
 const BM_KEY = 'GatewayBookmarks_v1';
