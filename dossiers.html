@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GSC - Personnel Dossiers</title>
+<title>GSC - Operations Center</title>
 <style>
   :root {
     --bg: #07090d; --panel: #0f131a; --panel2: #141a24; --border: #212a3b;
@@ -294,13 +294,92 @@
   .cfg-textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); color: #f8fafc; padding: 6px 9px; border-radius: 4px; font-size: 12px; font-family: inherit; line-height: 1.45; resize: vertical; min-height: 62px; transition: border-color 0.15s; }
   .cfg-textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 6px rgba(197,179,88,0.25); }
   @media(max-width: 640px) { .cfg-row { grid-template-columns: 1fr; } }
+
+  /* Dispatch Board */
+  .db-layout { display: grid; grid-template-columns: 245px minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 900px) { .db-layout { grid-template-columns: 1fr; } }
+  .db-rail { background: var(--panel); border: 1px solid #1e2738; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 82px; }
+  @media (max-width: 900px) { .db-rail { position: static; flex-direction: row; flex-wrap: wrap; } }
+  .db-rail-hdr { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px 8px; margin-bottom: 4px; border-bottom: 1px solid #18202f; width: 100%; }
+  .db-rail-hdr strong { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); }
+  .db-cat-btn { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; background: transparent; border: 1px solid transparent; color: #94a3b8; padding: 7px 10px; border-radius: 6px; cursor: pointer; font-size: 12.5px; font-weight: 600; text-align: left; transition: all 0.12s; }
+  .db-cat-btn:hover { background: #131924; color: #f8fafc; }
+  .db-cat-btn.active { background: #161d2b; border-color: rgba(197,179,88,0.55); color: var(--gold-bright); }
+  @media (max-width: 900px) { .db-cat-btn { width: auto; } }
+  .db-cat-row { display: flex; align-items: center; gap: 4px; }
+  .db-cat-tools { display: inline-flex; gap: 2px; flex-shrink: 0; }
+  .db-ico-btn { background: none; border: 1px solid transparent; color: var(--muted); cursor: pointer; padding: 2px 5px; border-radius: 4px; font-size: 11px; line-height: 1.2; }
+  .db-ico-btn:hover { color: #fff; border-color: #2f3c52; background: #141a24; }
+
+  .db-list { display: flex; flex-direction: column; gap: 8px; }
+  .db-route { background: var(--panel); border: 1px solid #1e2738; border-radius: 8px; overflow: hidden; transition: border-color 0.14s; }
+  .db-route:hover { border-color: #324059; }
+  .db-route-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 14px; padding: 12px 15px; cursor: pointer; background: #0c1017; user-select: none; }
+  .db-route-head:hover { background: #111621; }
+  .db-route-left { display: flex; align-items: center; gap: 9px; min-width: 240px; flex: 1; flex-wrap: wrap; }
+  .db-chev { font-family: Consolas, monospace; font-size: 12px; color: var(--gold); width: 14px; text-align: center; transition: transform 0.14s; }
+  .db-route.open .db-chev { transform: rotate(90deg); }
+  .db-route-title { font-size: 14px; font-weight: 700; color: #f8fafc; }
+  .db-route-metrics { display: flex; align-items: center; gap: 12px; font-family: Consolas, monospace; font-size: 12px; flex-wrap: wrap; }
+  .db-profit { color: var(--green-bright); font-weight: 700; }
+  .db-rate { color: #e2e8f0; font-weight: 600; }
+  .db-trip { color: var(--muted); font-size: 11.5px; }
+
+  .db-route-body { border-top: 1px solid #18202f; padding: 12px 15px; background: #090c12; display: flex; flex-direction: column; gap: 8px; }
+  .db-note { background: rgba(197,179,88,0.06); border: 1px solid rgba(197,179,88,0.22); border-radius: 5px; padding: 7px 11px; font-size: 12px; color: #e2e8f0; }
+  .db-leg { background: #0d121a; border: 1px solid #1a2333; border-radius: 6px; padding: 9px 12px; display: flex; flex-direction: column; gap: 5px; }
+  .db-leg-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .db-leg.has-path { cursor: pointer; transition: border-color 0.14s, background 0.14s; }
+  .db-leg.has-path:hover { border-color: #2f3d57; background: #111722; }
+  .db-leg-path-hint { font-family: Consolas, monospace; font-size: 10px; color: #8b9bb4; border: 1px solid #222d40; background: #090d14; padding: 1px 6px; border-radius: 3px; margin-left: 6px; transition: all 0.14s; }
+  .db-leg.has-path:hover .db-leg-path-hint, .db-leg.open .db-leg-path-hint { color: var(--gold-bright); border-color: rgba(197,179,88,0.55); }
+  .db-leg-path-wrap { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.22s ease, opacity 0.18s ease; }
+  .db-leg.open .db-leg-path-wrap { grid-template-rows: 1fr; opacity: 1; }
+  .db-leg-path-inner { overflow: hidden; }
+  .db-leg-path { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 11.5px; color: var(--muted); padding-top: 6px; margin-top: 5px; border-top: 1px dashed #18202f; }
+  .db-hop { display: inline-flex; align-items: center; gap: 4px; background: #080b10; border: 1px solid #1d2636; padding: 2px 7px; border-radius: 4px; color: #cbd5e1; }
+  .tag-grid { background: #112233; color: #93c5fd; border: 1px solid #1e3a60; font-family: Consolas, monospace; }
+  .tag-hole { background: #451a03; color: #fde047; border: 1px solid #78350f; }
+  .db-leg-edit-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; background: #090d13; border: 1px solid #1b2333; border-radius: 6px; padding: 8px 10px; margin-bottom: 6px; }
+  .db-leg-edit-row input { background: #07090d; border: 1px solid #1f293a; color: #f1f5f9; padding: 5px 7px; border-radius: 4px; font-size: 12px; width: 100%; }
+  .tag-gate { background: #064e3b; color: #6ee7b7; border: 1px solid #065f46; }
+  .tag-unstable { background: #451a24; color: #fca5a5; border: 1px solid #7f1d2d; }
+
+  /* Security Intel */
+  .sec-corridors { background: var(--panel); border: 1px solid #1e2738; border-radius: 8px; padding: 11px 14px; margin-bottom: 14px; }
+  .sec-corridors-hdr { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 9px; padding-bottom: 7px; border-bottom: 1px solid #18202f; flex-wrap: wrap; }
+  .sec-corridors-hdr strong { font-size: 11px; text-transform: uppercase; letter-spacing: 0.75px; color: #e2e8f0; }
+  .sec-corridor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 8px; }
+  .sec-sector { background: #0a0e14; border: 1px solid #1c2433; border-radius: 6px; padding: 8px 11px; display: flex; flex-direction: column; gap: 4px; }
+  .sec-sector.st-clear { border-left: 2px solid var(--green); }
+  .sec-sector.st-caution { border-left: 2px solid var(--amber); }
+  .sec-sector.st-pirate { border-left: 2px solid var(--crimson-bright); }
+  .sec-sector.st-lockdown { border-left: 2px solid #ef4444; background: rgba(69,26,36,0.22); }
+  .sec-sector-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .sec-sector-name { font-weight: 700; color: #f8fafc; font-size: 13px; }
+
+  .bolo-card { background: var(--panel); border: 1px solid #1e2738; border-radius: 8px; padding: 12px 15px; display: flex; flex-direction: column; gap: 7px; transition: border-color 0.14s; }
+  .bolo-card:hover { border-color: #324059; }
+  .bolo-card.thr-kos { border-left: 2px solid #e11d48; }
+  .bolo-card.thr-hostile { border-left: 2px solid var(--amber); }
+  .bolo-card.thr-monitor { border-left: 2px solid #64748b; }
+  .bolo-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 14px; }
+  .bolo-id-row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; min-width: 240px; flex: 1; }
+  .bolo-name { font-size: 15px; font-weight: 700; color: #f8fafc; }
+  .bolo-ship-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: #cbd5e1; }
+  .bolo-ship-name { font-family: Consolas, monospace; color: var(--gold); font-size: 11.5px; }
+  .bolo-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: Consolas, monospace; font-size: 11.5px; }
+  .bolo-notes { font-size: 12.5px; color: #94a3b8; background: #090c12; border: 1px solid #18202f; border-radius: 5px; padding: 7px 10px; line-height: 1.5; }
+  .thr-badge-kos { background: #451a24; color: #fca5a5; border: 1px solid #991b2b; }
+  .thr-badge-hostile { background: #422006; color: #fcd34d; border: 1px solid #92400e; }
+  .thr-badge-monitor { background: #161d29; color: #cbd5e1; border: 1px solid #334155; }
 </style>
 </head>
 <body>
 
 <header>
   <div class="brand">
-    <h1>GSC - Personnel Dossiers</h1>
+    <h1>GSC - Operations Center</h1>
     <span>Biographies &amp; Service Records</span>
     <div class="hdr-meta">Restricted Registry · Member Submissions &amp; Admin Review</div>
   </div>
@@ -308,7 +387,7 @@
     <nav class="top-nav">
       <a href="index.html">Trade Terminal</a>
       <a href="pob.html">POB</a>
-      <a href="dossiers.html" class="active">Dossiers</a>
+      <a href="dossiers.html" class="active">Operations</a>
     </nav>
     <div class="hdr-tools">
       <span id="modeBadge" class="tag tag-gold">LOCKED</span>
@@ -325,7 +404,7 @@
   <div id="auth-gate" class="form-card" style="max-width:440px; margin-top:28px;">
     <h2 style="margin:0 0 6px; font-size:17px; color:var(--gold-bright);">Gateway Personnel Access</h2>
     <div style="color:var(--muted); font-size:12.5px; margin-bottom:14px;">
-      Enter the corporate access code to view and submit personnel dossiers.
+      RP repository for the company's needs.
     </div>
 
     <div id="gate-member-box">
@@ -365,6 +444,8 @@
         <button class="tab" data-tab="submit">Submit Dossier</button>
         <button class="tab" data-tab="careers">Careers</button>
         <button class="tab" data-tab="archives">Comms Archive</button>
+        <button class="tab" data-tab="dispatch">Dispatch Board</button>
+        <button class="tab" data-tab="intel">Security Intel</button>
         <button class="tab" data-tab="admin" id="tab-btn-admin">Admin Panel</button>
       </div>
       <div id="topStats" style="color:var(--muted); font-size:12px;"></div>
@@ -621,6 +702,70 @@
         </div>
       </div>
     </div>
+	
+	<!-- TAB 4B: DISPATCH BOARD -->
+    <div id="panel-dispatch" class="hidden">
+      <div class="search-row" style="margin-bottom:12px;">
+        <input type="text" id="db-q" style="min-width:200px;" placeholder="Search route, base, commodity, faction, or note..." oninput="renderDispatchBoard()">
+        <select id="db-ship" onchange="renderDispatchBoard()">
+          <option value="ALL">All Ship Types</option>
+          <option value="Gates Only">Gates Only (Trains)</option>
+          <option value="Jump Holes">Jump Holes (Freighters)</option>
+          <option value="Unstable">Unstable / Smuggle</option>
+        </select>
+        <select id="db-sort" onchange="renderDispatchBoard()">
+          <option value="curated">Curated Order</option>
+          <option value="rate">Best cr/hr</option>
+          <option value="profit">Highest Profit</option>
+          <option value="jumps">Fewest Jumps</option>
+        </select>
+        <button class="btn btn-secondary btn-sm" type="button" id="btn-db-expand-all" onclick="toggleAllDispatchRoutes()">Expand All</button>
+        <button class="btn btn-secondary btn-sm hidden" id="btn-db-add-cat" type="button" onclick="openDispatchCatModal()">+ Category</button>
+        <button class="btn btn-sm hidden" id="btn-db-add-route" type="button" onclick="openDispatchRouteModal()">+ Import / Add Route</button>
+      </div>
+
+      <div class="db-layout">
+        <aside id="db-rail" class="db-rail"></aside>
+        <div id="db-list" class="db-list"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4C: SECURITY INTEL & WATCHLIST -->
+    <div id="panel-intel" class="hidden">
+      <!-- ACTIVE THREAT CORRIDORS -->
+      <div class="sec-corridors">
+        <div class="sec-corridors-hdr">
+          <strong>Active Threat Corridors &amp; Sector Advisories</strong>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button class="btn btn-secondary btn-sm" type="button" onclick="loadSecurityIntel().then(renderSecurityIntel)">Refresh</button>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="openIntelSectorModal()">+ Sector Advisory</button>
+          </div>
+        </div>
+        <div id="sec-corridor-grid" class="sec-corridor-grid"></div>
+      </div>
+
+      <!-- WATCHLIST TOOLBAR -->
+      <div class="search-row" style="margin-bottom:12px;">
+        <input type="text" id="sec-q" style="min-width:200px;" placeholder="Search ship name, affiliation, model, reporter, system, or notes..." oninput="renderSecurityIntel()">
+        <select id="sec-threat" onchange="renderSecurityIntel()">
+          <option value="ALL">All Threat Levels</option>
+          <option value="KOS">KOS Only</option>
+          <option value="HOSTILE">Hostile Only</option>
+          <option value="MONITOR">Monitor Only</option>
+        </select>
+        <select id="sec-sort" onchange="renderSecurityIntel()">
+          <option value="threat">Highest Threat First</option>
+          <option value="recent">Recently Spotted (AS)</option>
+          <option value="name">Ship Name (A–Z)</option>
+        </select>
+        <button class="btn btn-sm" type="button" onclick="openIntelPilotModal()">+ Log Hostile Vessel</button>
+      </div>
+
+      <div class="db-layout">
+        <aside id="sec-rail" class="db-rail"></aside>
+        <div id="sec-list" class="db-list"></div>
+      </div>
+    </div>
 
     <!-- TAB 5: ADMIN PANEL -->
     <div id="panel-admin" class="hidden">
@@ -661,7 +806,163 @@
 
 </div>
 
-<!-- INSTANT CAREER HUD TOOLTIP -->
+<!-- DISPATCH CATEGORY MODAL (ADMIN) -->
+<div id="dispatch-cat-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('dispatch-cat-modal')">
+  <div class="modal-card" style="max-width:440px; padding:18px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <strong id="dcm-title" style="color:#f1f5f9; font-size:13.5px;">NEW DISPATCH CATEGORY</strong>
+      <button class="btn btn-secondary btn-sm" onclick="closeModal('dispatch-cat-modal')">Cancel</button>
+    </div>
+    <div class="field" style="margin-bottom:10px;">
+      <label>Category Name *</label>
+      <input type="text" id="dcm-name" placeholder="e.g. Mission Board Runs">
+    </div>
+    <div class="field" style="margin-bottom:14px;">
+      <label>Short Description (Optional)</label>
+      <input type="text" id="dcm-desc" placeholder="e.g. High-priority daily corporate contracts">
+    </div>
+    <button class="btn" onclick="saveDispatchCategory()">Save Category</button>
+  </div>
+</div>
+
+<!-- DISPATCH ROUTE IMPORT / EDITOR MODAL (ADMIN) -->
+<div id="dispatch-route-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('dispatch-route-modal')">
+  <div class="modal-card" style="max-width:900px; max-height:92vh;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px;">
+      <strong id="drm-title" style="color:#f1f5f9; font-size:14px;">IMPORT / ADD DISPATCH ROUTE</strong>
+      <button class="btn btn-secondary btn-sm" onclick="closeModal('dispatch-route-modal')">Close (Esc)</button>
+    </div>
+    <div class="modal-scroll">
+      <div style="background:#090d13; border:1px solid #1e2738; border-radius:6px; padding:10px 12px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+          <strong style="font-size:11px; text-transform:uppercase; color:var(--gold); letter-spacing:0.6px;">Quick Import from GateStat (Paste Discord Text or Dispatch JSON)</strong>
+          <button class="btn btn-sm" type="button" onclick="parseDispatchIntoModal()">Parse &amp; Fill Form ↓</button>
+        </div>
+        <textarea id="drm-paste" style="width:100%; min-height:84px; background:#07090d; border:1px solid #1f293a; color:#cbd5e1; padding:8px; border-radius:5px; font-family:Consolas, monospace; font-size:11.5px; resize:vertical;" placeholder="Paste either 'Copy for Dispatch Board (JSON)' or Discord text (### 📦 ... or **📦 ...) from index.html..."></textarea>
+        <div id="drm-parse-msg" style="font-size:11.5px; margin-top:4px; color:var(--muted);"></div>
+      </div>
+
+      <div class="fgrid" style="margin-bottom:12px;">
+        <div class="field"><label>Route Title *</label><input type="text" id="drm-r-title" placeholder="e.g. Bretonia Triangle"></div>
+        <div class="field"><label>Category</label><select id="drm-r-cat"></select></div>
+        <div class="field"><label>Ship Capability</label>
+          <select id="drm-r-ship">
+            <option value="Gates Only">Gates Only (Trains)</option>
+            <option value="Jump Holes">Jump Holes (Freighters)</option>
+            <option value="Unstable">Unstable / Smuggle</option>
+            <option value="Any">Any Ship</option>
+          </select>
+        </div>
+        <div class="field"><label>Status Badge</label>
+          <select id="drm-r-status">
+            <option value="VERIFIED">VERIFIED</option>
+            <option value="HIGH RISK">HIGH RISK</option>
+            <option value="OUTDATED">OUTDATED</option>
+            <option value="">None</option>
+          </select>
+        </div>
+        <div class="field"><label>Total Profit (cr)</label><input type="number" id="drm-r-profit" placeholder="1420000"></div>
+        <div class="field"><label>Credits / Hour</label><input type="number" id="drm-r-crhr" placeholder="4800000"></div>
+        <div class="field"><label>Total Jumps</label><input type="number" id="drm-r-jumps" placeholder="11"></div>
+        <div class="field"><label>Est. Time</label><input type="text" id="drm-r-time" placeholder="e.g. 17m 40s"></div>
+        <div class="field"><label>Ref Hold (m³)</label><input type="number" id="drm-r-hold" placeholder="5000"></div>
+        <div class="field"><label>Ref Cruise (m/s)</label><input type="number" id="drm-r-cruise" placeholder="350"></div>
+        <div class="field" style="grid-column:1/-1;"><label>Dispatch Note (Optional)</label><input type="text" id="drm-r-note" placeholder="e.g. Safe for trains, watch for pirates in Dublin..."></div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong style="font-size:11px; text-transform:uppercase; color:#cbd5e1; letter-spacing:0.6px;">Route Legs</strong>
+        <button class="btn btn-secondary btn-sm" type="button" onclick="addDispatchDraftLeg()">+ Add Leg</button>
+      </div>
+      <div id="drm-legs-box"></div>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid #18202f;">
+      <button class="btn" onclick="saveDispatchRoute()">Save Route to Board</button>
+      <span id="drm-save-msg" style="font-size:12px; color:var(--muted);"></span>
+    </div>
+  </div>
+</div>
+
+<!-- SECURITY INTEL: ADD/EDIT HOSTILE PILOT MODAL -->
+<div id="intel-pilot-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('intel-pilot-modal')">
+  <div class="modal-card" style="max-width:740px; max-height:92vh;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid #18202f;">
+      <strong id="ipm-title" style="color:#f1f5f9; font-size:13.5px; letter-spacing:0.7px;">LOG HOSTILE PILOT / BOLO</strong>
+      <button class="btn btn-secondary btn-sm" onclick="closeModal('intel-pilot-modal')">Cancel (Esc)</button>
+    </div>
+    <div class="modal-scroll">
+      <div class="fgrid" style="margin-bottom:12px;">
+        <div class="field"><label>Ship Name / Callsign *</label><input type="text" id="ipm-name" placeholder="e.g. [RH]Kessler or Red-Reaper"></div>
+        <div class="field"><label>Affiliation / Faction</label><input type="text" id="ipm-aff" placeholder="e.g. Red Hessians, Corsairs, Freelance"></div>
+        <div class="field"><label>Threat Level</label>
+          <select id="ipm-threat">
+            <option value="KOS">KOS (Kill on Sight)</option>
+            <option value="HOSTILE" selected>HOSTILE</option>
+            <option value="MONITOR">MONITOR</option>
+          </select>
+        </div>
+        <div class="field"><label>Attitude / Behavior</label>
+          <select id="ipm-attitude">
+            <option value="KOS / Aggressive">KOS / Aggressive</option>
+            <option value="Taxer / Extorts">Taxer / Extorts</option>
+            <option value="Ambush / Hole Camper">Ambush / Hole Camper</option>
+            <option value="Opportunist">Opportunist</option>
+            <option value="Recon / Scout">Recon / Scout</option>
+            <option value="Unknown">Unknown</option>
+          </select>
+        </div>
+        <div class="field"><label>Ship Class (Category)</label>
+          <select id="ipm-ship-class">
+            <option value="Snub">Snub (LF / HF / VHF / Bomber)</option>
+            <option value="Transport">Transport (Freighter / Train / Liner)</option>
+            <option value="Gunboat">Gunboat</option>
+            <option value="Cruiser+">Cruiser+ (Cruiser / BC / BS)</option>
+            <option value="Unknown">Unknown</option>
+          </select>
+        </div>
+        <div class="field"><label>Ship Model / Type</label><input type="text" id="ipm-ship-model" placeholder="e.g. Sabre, Odin, Corsair Gunboat"></div>
+        <div class="field"><label>Reported By (Character Name)</label><input type="text" id="ipm-ship-name" placeholder="e.g. Craig Palmer"></div>
+        <div class="field"><label>Last Seen System / Grid</label><input type="text" id="ipm-last-seen" placeholder="e.g. Dublin (C4) or Omega-5"></div>
+        <div class="field" style="grid-column:1/-1;"><label>Last Spotted Date (AS)</label>
+          <input type="text" id="ipm-date" class="date-pick" readonly placeholder="Click to pick Sirius date..." onclick="openSiriusCal({type:'field', id:'ipm-date'}, true)">
+        </div>
+        <div class="field" style="grid-column:1/-1;"><label>Intel Notes / Tactics / Loadout</label>
+          <textarea id="ipm-notes" style="min-height:110px;" placeholder="Known tactics, preferred camp spots, wingmates, demands, or bounty notes..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid #18202f;">
+      <button class="btn" id="ipm-save-btn" onclick="saveIntelPilot()">Save Intel Entry</button>
+      <span id="ipm-err" style="font-size:12px; color:#ff8093;"></span>
+    </div>
+  </div>
+</div>
+
+<!-- SECURITY INTEL: ADD/EDIT SECTOR ADVISORY MODAL -->
+<div id="intel-sector-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('intel-sector-modal')">
+  <div class="modal-card" style="max-width:460px; padding:18px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <strong id="ism-title" style="color:#f1f5f9; font-size:13.5px;">SECTOR THREAT ADVISORY</strong>
+      <button class="btn btn-secondary btn-sm" onclick="closeModal('intel-sector-modal')">Cancel</button>
+    </div>
+    <div class="field" style="margin-bottom:10px;"><label>System / Corridor *</label><input type="text" id="ism-system" placeholder="e.g. Dublin, Tau-23, Leeds-Dublin Hole"></div>
+    <div class="field" style="margin-bottom:10px;"><label>Threat Status</label>
+      <select id="ism-status">
+        <option value="PIRATE ACTIVITY">PIRATE ACTIVITY</option>
+        <option value="CAUTION">CAUTION</option>
+        <option value="LOCKDOWN">LOCKDOWN / DO NOT TRANSIT</option>
+        <option value="CLEAR">CLEAR</option>
+      </select>
+    </div>
+    <div class="field" style="margin-bottom:14px;"><label>Advisory Note</label><input type="text" id="ism-note" placeholder="e.g. 2x Hessian gunboats near Essex"></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <button class="btn" id="ism-save-btn" onclick="saveIntelSector()">Save Advisory</button>
+      <span id="ism-err" style="font-size:12px; color:#ff8093;"></span>
+    </div>
+  </div>
+</div>
+
+<!-- CAREER TOOLTIP -->
 <div id="car-tooltip" class="car-tooltip hidden"></div>
 
 <!-- DOSSIER READER MODAL -->
@@ -885,7 +1186,7 @@ window.memberPassLogin = async function() {
     applySession(json.access_token, json.refresh_token, json.user?.email || MEMBER_EMAIL, false);
     document.getElementById('gate-code').value = '';
     await fetchDossiers();
-    await loadCareerConfig();
+    await loadCareerConfig(); await loadDispatchBoard(); await loadSecurityIntel();
     if (!document.getElementById('f-subject-id').value.trim()) generateSubjectId();
     renderAll();
   } catch (e) {
@@ -905,7 +1206,7 @@ window.gateAdminLogin = async function() {
     applySession(json.access_token, json.refresh_token, actualEmail, true);
     document.getElementById('gate-adm-pass').value = '';
     await fetchDossiers();
-    await loadCareerConfig();
+    await loadCareerConfig(); await loadDispatchBoard(); await loadSecurityIntel();
     if (!document.getElementById('f-subject-id').value.trim()) generateSubjectId();
     renderAll();
   } catch (e) { errEl.textContent = e.message; }
@@ -923,7 +1224,7 @@ window.adminLogin = async function() {
     applySession(json.access_token, json.refresh_token, actualEmail, true);
     document.getElementById('adm-pass').value = '';
     await fetchDossiers();
-    await loadCareerConfig();
+    await loadCareerConfig(); await loadDispatchBoard(); await loadSecurityIntel();
     renderAll();
     if (state.editId) switchTab('submit');
   } catch (e) { errEl.textContent = e.message; }
@@ -936,7 +1237,7 @@ window.adminLogout = function(reason = '') {
   state.refreshToken = '';
   state.userEmail = '';
   if (loadSavedSession()) {
-    fetchDossiers().then(() => loadCareerConfig().then(() => {
+    fetchDossiers().then(() => Promise.all([loadCareerConfig(), loadDispatchBoard(), loadSecurityIntel()]).then(() => {
       renderAll();
       if (reason) {
         switchTab('admin');
@@ -2111,7 +2412,7 @@ window.resetForm = function() {
 
 function switchTab(name) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
-  ['dir', 'submit', 'careers', 'archives', 'admin'].forEach(p => document.getElementById('panel-' + p).classList.toggle('hidden', p !== name));
+  ['dir', 'submit', 'careers', 'archives', 'dispatch', 'intel', 'admin'].forEach(p => document.getElementById('panel-' + p).classList.toggle('hidden', p !== name));
 }
 
 function renderAll() {
@@ -2125,6 +2426,8 @@ function renderAll() {
   renderDirectory();
   renderCareers();
   renderArchives();
+  renderDispatchBoard();
+  renderSecurityIntel();
   renderAdmin();
   const pendingCount = state.dossiers.filter(x => x.status !== 'approved').length;
   document.getElementById('tab-btn-admin').textContent = state.isAdmin && pendingCount > 0 ? `Admin Panel (${pendingCount})` : 'Admin Panel';
@@ -2137,7 +2440,7 @@ document.getElementById('dir-status').addEventListener('change', renderDirectory
 document.getElementById('f-portrait').addEventListener('input', e => { document.getElementById('f-portrait-prev').src = imgOrDefault(e.target.value); });
 document.getElementById('panel-submit').addEventListener('input', saveFormDraft);
 document.getElementById('panel-submit').addEventListener('change', saveFormDraft);
-window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('reader-modal'); closeModal('bbcode-modal'); closeModal('cal-modal'); closeModal('career-cell-modal'); closeModal('career-cfg-modal'); } });
+window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('reader-modal'); closeModal('bbcode-modal'); closeModal('cal-modal'); closeModal('career-cell-modal'); closeModal('career-cfg-modal'); closeModal('dispatch-cat-modal'); closeModal('dispatch-route-modal'); closeModal('intel-pilot-modal'); closeModal('intel-sector-modal'); } });
 
 // ---------- CAREERS TRACKER ENGINE ----------
 const DEFAULT_CAREER_NAMES = {
@@ -2841,12 +3144,860 @@ window.pickSiriusDay = function(day) {
   closeModal('cal-modal');
 };
 
+// ---------- DISPATCH BOARD ENGINE ----------
+const DISPATCH_LOCAL_KEY = 'GatewayDispatchBoard_v1';
+let dispatchBoard = JSON.parse(localStorage.getItem(DISPATCH_LOCAL_KEY) || 'null') || {
+  categories: [{ id: 'cat_mission', name: 'Mission Board Runs', desc: 'Priority corporate hauls' }],
+  routes: []
+};
+let _dbActiveCat = 'ALL';
+let _dbExpanded = new Set();
+let _dbExpandedLegs = new Set();
+let _dbEditCatId = null;
+let _dbEditRouteId = null;
+let _dbDraftLegs = [];
+
+async function loadDispatchBoard(retried = false) {
+  if (!state.authToken) return;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/dispatch_board?id=eq.1&select=board`, { headers: sbHeaders(false) });
+    if (res.status === 401 && !retried && await refreshSession()) return loadDispatchBoard(true);
+    if (res.status === 401) { logoutAll(); return; }
+    if (!res.ok) return;
+    const rows = await res.json();
+    if (rows[0]?.board) {
+      dispatchBoard = {
+        categories: Array.isArray(rows[0].board.categories) ? rows[0].board.categories : [],
+        routes: Array.isArray(rows[0].board.routes) ? rows[0].board.routes : []
+      };
+      localStorage.setItem(DISPATCH_LOCAL_KEY, JSON.stringify(dispatchBoard));
+    }
+  } catch (e) {}
+}
+
+async function saveDispatchBoardToServer(retried = false) {
+  localStorage.setItem(DISPATCH_LOCAL_KEY, JSON.stringify(dispatchBoard));
+  if (!state.isAdmin) return true;
+  let res = await fetch(`${SUPABASE_URL}/rest/v1/dispatch_board?on_conflict=id`, {
+    method: 'POST',
+    headers: { ...sbHeaders(true), Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify({ id: 1, board: dispatchBoard })
+  });
+  if (res.status === 401 && !retried && await refreshSession()) {
+    res = await fetch(`${SUPABASE_URL}/rest/v1/dispatch_board?on_conflict=id`, {
+      method: 'POST',
+      headers: { ...sbHeaders(true), Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({ id: 1, board: dispatchBoard })
+    });
+  }
+  if (res.status === 401) {
+    adminLogout('Admin session expired — please log in again.');
+    throw new Error('Admin session expired.');
+  }
+  if (!res.ok) throw new Error(await res.text());
+  return true;
+}
+
+function fmtCompactHr(v) {
+  const n = Math.round(Number(v) || 0);
+  if (n >= 1000000) return (n / 1000000).toFixed(2) + 'M/hr';
+  if (n >= 10000) return Math.round(n / 1000).toLocaleString() + 'k/hr';
+  return n.toLocaleString() + '/hr';
+}
+
+function renderDispatchPathHtml(pathStr) {
+  if (!pathStr || !String(pathStr).trim()) return '';
+  const parts = String(pathStr).split('→').map(s => s.trim()).filter(Boolean);
+  return parts.map(part => {
+    const html = esc(part)
+      .replace(/\[([A-H][1-8])\]/g, '<span class="tag tag-grid" style="margin:0;">$1</span>')
+      .replace(/\(GATE\)/gi, '<span class="tag tag-gate" style="margin:0;">GATE</span>')
+      .replace(/\(HOLE\)/gi, '<span class="tag tag-hole" style="margin:0;">HOLE</span>')
+      .replace(/\(UNSTABLE\)/gi, '<span class="tag tag-unstable" style="margin:0;">UNSTABLE</span>');
+    return `<span class="db-hop">${html}</span>`;
+  }).join('<span style="color:var(--muted);">→</span>');
+}
+
+function renderDispatchBoard() {
+  const rail = document.getElementById('db-rail');
+  const list = document.getElementById('db-list');
+  if (!rail || !list) return;
+
+  document.getElementById('btn-db-add-cat')?.classList.toggle('hidden', !state.isAdmin);
+  document.getElementById('btn-db-add-route')?.classList.toggle('hidden', !state.isAdmin);
+
+  const cats = dispatchBoard.categories || [];
+  const routes = dispatchBoard.routes || [];
+  if (_dbActiveCat !== 'ALL' && !cats.some(c => c.id === _dbActiveCat)) _dbActiveCat = 'ALL';
+
+  const counts = new Map();
+  for (const r of routes) counts.set(r.catId, (counts.get(r.catId) || 0) + 1);
+
+  rail.innerHTML = `
+    <div class="db-rail-hdr">
+      <strong>Categories</strong>
+      <span class="sub">${cats.length}</span>
+    </div>
+    <button type="button" class="db-cat-btn ${_dbActiveCat === 'ALL' ? 'active' : ''}" onclick="setDispatchCat('ALL')">
+      <span>All Routes</span>
+      <span class="arc-cnt">${routes.length}</span>
+    </button>
+    ${cats.map((c, idx) => `
+      <div class="db-cat-row">
+        <button type="button" class="db-cat-btn ${_dbActiveCat === c.id ? 'active' : ''}" title="${esc(c.desc || '')}" onclick="setDispatchCat('${esc(c.id)}')">
+          <span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(c.name)}</span>
+          <span class="arc-cnt">${counts.get(c.id) || 0}</span>
+        </button>
+        ${state.isAdmin ? `<div class="db-cat-tools">
+          ${idx > 0 ? `<button type="button" class="db-ico-btn" title="Move up" onclick="moveDispatchCat(${idx},-1)">↑</button>` : ''}
+          <button type="button" class="db-ico-btn" title="Edit category" onclick="openDispatchCatModal('${esc(c.id)}')">✎</button>
+          <button type="button" class="db-ico-btn" style="color:#ff94a4;" title="Delete category" onclick="deleteDispatchCat('${esc(c.id)}')">×</button>
+        </div>` : ''}
+      </div>
+    `).join('')}
+  `;
+
+  const q = (document.getElementById('db-q')?.value || '').trim().toLowerCase();
+  const shipF = document.getElementById('db-ship')?.value || 'ALL';
+  const sortBy = document.getElementById('db-sort')?.value || 'curated';
+  const catNameById = new Map(cats.map(c => [c.id, c.name]));
+
+  let filtered = routes.filter(r => {
+    if (_dbActiveCat !== 'ALL' && r.catId !== _dbActiveCat) return false;
+    if (shipF !== 'ALL' && (r.shipTag || 'Any') !== shipF) return false;
+    if (q) {
+      const legHay = (r.legs || []).map(l => `${l.fromName} ${l.toName} ${l.fromFaction} ${l.toFaction} ${l.good} ${l.path}`).join(' ');
+      const hay = `${r.title} ${r.note || ''} ${catNameById.get(r.catId) || ''} ${legHay}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (sortBy === 'rate') filtered = filtered.slice().sort((a, b) => (b.crHr || 0) - (a.crHr || 0));
+  else if (sortBy === 'profit') filtered = filtered.slice().sort((a, b) => (b.totalProfit || 0) - (a.totalProfit || 0));
+  else if (sortBy === 'jumps') filtered = filtered.slice().sort((a, b) => (a.totalJumps || 999) - (b.totalJumps || 999));
+
+  if (!filtered.length) {
+    list.innerHTML = `<div class="empty-state">${routes.length ? 'No routes match your current filter.' : (state.isAdmin ? 'No dispatch routes yet. Click "+ Import / Add Route" to add your first run.' : 'No corporate dispatch routes published yet.')}</div>`;
+    return;
+  }
+
+  const shipBadge = t => {
+    if (t === 'Gates Only') return '<span class="tag tag-gate">GATES ONLY</span>';
+    if (t === 'Jump Holes') return '<span class="tag tag-hole">JUMP HOLES</span>';
+    if (t === 'Unstable') return '<span class="tag tag-unstable">UNSTABLE</span>';
+    return '';
+  };
+  const statusBadgeDb = s => {
+    if (s === 'HIGH RISK') return '<span class="tag tag-illegal">HIGH RISK</span>';
+    if (s === 'OUTDATED') return '<span class="tag tag-pending">OUTDATED</span>';
+    if (s === 'VERIFIED') return '<span class="tag tag-active">VERIFIED</span>';
+    return '';
+  };
+
+  list.innerHTML = filtered.map(r => {
+    const isOpen = _dbExpanded.has(r.id);
+    const catNm = catNameById.get(r.catId) || 'Uncategorized';
+    const refSpec = [r.holdRef ? `${Number(r.holdRef).toLocaleString()}u` : '', r.cruiseRef ? `${r.cruiseRef} m/s` : ''].filter(Boolean).join(' · ');
+
+    return `<div class="db-route ${isOpen ? 'open' : ''}">
+      <div class="db-route-head" onclick="toggleDispatchRoute('${esc(r.id)}')">
+        <div class="db-route-left" style="flex-wrap:nowrap; align-items:flex-start;">
+          <span class="db-chev" style="margin-top:3px; flex-shrink:0;">▸</span>
+          <div style="min-width:0; flex:1;">
+            <div class="db-route-title">${esc(r.title)}</div>
+            <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:4px;">
+              ${_dbActiveCat === 'ALL' ? `<span class="tag">${esc(catNm)}</span>` : ''}
+              ${shipBadge(r.shipTag)}
+              ${statusBadgeDb(r.statusTag)}
+            </div>
+          </div>
+        </div>
+        <div class="db-route-metrics" onclick="event.stopPropagation()">
+          <span class="db-profit" onclick="toggleDispatchRoute('${esc(r.id)}')" style="cursor:pointer;">+${Number(r.totalProfit || 0).toLocaleString()} cr</span>
+          <span class="db-rate">${fmtCompactHr(r.crHr)}</span>
+          <span class="db-trip">${Number(r.totalJumps || 0)}j · ${esc(r.timeStr || '-')}</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="copyDispatchRouteDiscord('${esc(r.id)}', this)">Discord</button>
+          ${state.isAdmin ? `
+            <button type="button" class="db-ico-btn" title="Move up" onclick="moveDispatchRoute('${esc(r.id)}',-1)">↑</button>
+            <button type="button" class="db-ico-btn" title="Move down" onclick="moveDispatchRoute('${esc(r.id)}',1)">↓</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="openDispatchRouteModal('${esc(r.id)}')">Edit</button>
+            <button type="button" class="btn btn-secondary btn-sm" style="color:#ff94a4;" onclick="deleteDispatchRoute('${esc(r.id)}')">×</button>
+          ` : ''}
+        </div>
+      </div>
+      ${isOpen ? `<div class="db-route-body">
+        ${(refSpec || r.updatedAt) ? `<div class="sub" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <span>${refSpec ? `Calculated for: <strong>${esc(refSpec)}</strong>` : ''}</span>
+          <span>${r.updatedAt ? `Updated: ${esc(r.updatedAt)}` : ''}</span>
+        </div>` : ''}
+        ${r.note ? `<div class="db-note"><strong>Note:</strong> ${esc(r.note)}</div>` : ''}
+        ${(r.legs || []).map((l, li) => {
+          const legOpen = _dbExpandedLegs.has(`${r.id}:${li}`);
+          return `
+          <div class="db-leg ${l.path ? 'has-path' : ''} ${legOpen ? 'open' : ''}" ${l.path ? `onclick="toggleDispatchLegPath(this, '${esc(r.id)}', ${li})"` : ''}>
+            <div class="db-leg-top">
+              <div>
+                <span class="arc-date" style="margin-right:6px;">LEG ${li + 1}</span>
+                ${l.fromGrid ? `<span class="tag tag-grid">${esc(l.fromGrid)}</span>` : ''}<strong>${esc(l.fromName)}</strong>
+                ${l.fromFaction ? `<span class="sub" style="display:inline;">(${esc(l.fromFaction)})</span>` : ''}
+                <span style="color:var(--muted); margin:0 4px;">→</span>
+                ${l.toGrid ? `<span class="tag tag-grid">${esc(l.toGrid)}</span>` : ''}<strong>${esc(l.toName)}</strong>
+                ${l.toFaction ? `<span class="sub" style="display:inline;">(${esc(l.toFaction)})</span>` : ''}
+              </div>
+              <div style="text-align:right; font-family:Consolas, monospace; font-size:12px;">
+                ${l.isEmpty
+                  ? `<span class="tag tag-pending">EMPTY REPOSITION</span> <span class="sub" style="display:inline;">${l.jumps || 0}j · ${esc(l.timeStr || '')}</span>`
+                  : `<strong style="color:#f1f5f9;">${esc(l.good)}</strong>${l.units ? ` (${Number(l.units).toLocaleString()}u)` : ''} · ${l.buy ? `${Number(l.buy).toLocaleString()}→${Number(l.sell).toLocaleString()} · ` : ''}<span class="db-profit">+${Number(l.profit || 0).toLocaleString()} cr</span> <span class="sub" style="display:inline;">(${l.jumps || 0}j${l.timeStr ? ' · ' + esc(l.timeStr) : ''})</span>`
+                }
+                ${l.path ? `<span class="db-leg-path-hint">${legOpen ? 'Path ▾' : 'Path ▸'}</span>` : ''}
+              </div>
+            </div>
+            ${l.path ? `<div class="db-leg-path-wrap"><div class="db-leg-path-inner"><div class="db-leg-path">${renderDispatchPathHtml(l.path)}</div></div></div>` : ''}
+          </div>
+        `;
+        }).join('')}
+      </div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+window.setDispatchCat = id => { _dbActiveCat = id; renderDispatchBoard(); };
+window.toggleDispatchLegPath = (el, routeId, legIdx) => {
+  const k = `${routeId}:${legIdx}`;
+  const wasOpen = _dbExpandedLegs.has(k);
+  if (wasOpen) _dbExpandedLegs.delete(k);
+  else _dbExpandedLegs.add(k);
+  el.classList.toggle('open', !wasOpen);
+  const hint = el.querySelector('.db-leg-path-hint');
+  if (hint) hint.textContent = wasOpen ? 'Path ▸' : 'Path ▾';
+};
+
+window.toggleDispatchRoute = id => {
+  if (_dbExpanded.has(id)) _dbExpanded.delete(id); else _dbExpanded.add(id);
+  renderDispatchBoard();
+};
+window.toggleAllDispatchRoutes = () => {
+  const routes = dispatchBoard.routes || [];
+  const allOpen = routes.length > 0 && routes.every(r => _dbExpanded.has(r.id));
+  _dbExpanded = allOpen ? new Set() : new Set(routes.map(r => r.id));
+  document.getElementById('btn-db-expand-all').textContent = allOpen ? 'Expand All' : 'Collapse All';
+  renderDispatchBoard();
+};
+
+window.copyDispatchRouteDiscord = (id, btn) => {
+  const r = (dispatchBoard.routes || []).find(x => x.id === id);
+  if (!r) return;
+  const crMin = r.crHr ? Math.round(r.crHr / 60) : 0;
+  const spec = [r.shipTag, r.holdRef ? `${Number(r.holdRef).toLocaleString()} hold` : '', r.cruiseRef ? `${r.cruiseRef} m/s` : ''].filter(Boolean).join(' · ');
+  const lines = [
+    `### 📦 ${r.title}`,
+    `> **Profit:** \`+${Number(r.totalProfit || 0).toLocaleString()} cr\` · **Rate:** \`${fmtCompactHr(r.crHr).replace('/hr', '/h')}\` (\`${crMin.toLocaleString()} cr/min\`)`,
+    `> **Trip:** \`${r.totalJumps || 0} jumps\` · \`${r.timeStr || '-'}\`${spec ? ` *(${spec})*` : ''}`
+  ];
+  if (r.note) lines.push(`> **Note:** ${r.note}`);
+  lines.push('');
+  (r.legs || []).forEach((l, i) => {
+    const gA = l.fromGrid ? ` \`${l.fromGrid}\`` : '', gB = l.toGrid ? ` \`${l.toGrid}\`` : '';
+    const fA = l.fromFaction ? ` *(${l.fromFaction})*` : '', fB = l.toFaction ? ` *(${l.toFaction})*` : '';
+    const jStr = `${l.jumps || 0}j${l.timeStr ? ' · ' + l.timeStr : ''}`;
+    lines.push(`**${i + 1}.** **${l.fromName}**${gA}${fA} → **${l.toName}**${gB}${fB}`);
+    lines.push(l.isEmpty
+      ? `- **Transit:** Empty Reposition · \`0 cr\` (\`${jStr}\`)`
+      : `- **Cargo:** ${l.good}${l.units ? ` (\`${Number(l.units).toLocaleString()}u\`)` : ''}${l.buy ? ` · \`${Number(l.buy).toLocaleString()} → ${Number(l.sell).toLocaleString()} cr\`` : ''} · **\`+${Number(l.profit || 0).toLocaleString()} cr\`** (\`${jStr}\`)`);
+    if (l.path) lines.push(`- **Path:** ${l.path}`);
+    lines.push('');
+  });
+  lines.push(`-# Gateway Shipping Dispatch Board`);
+  navigator.clipboard?.writeText(lines.join('\n')).then(() => {
+    const orig = btn.textContent; btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = orig, 1400);
+  });
+};
+
+// --- Admin Category CRUD ---
+window.openDispatchCatModal = function(catId = null) {
+  if (!state.isAdmin) return;
+  _dbEditCatId = catId;
+  const cat = catId ? dispatchBoard.categories.find(c => c.id === catId) : null;
+  document.getElementById('dcm-title').textContent = cat ? 'EDIT CATEGORY' : 'NEW DISPATCH CATEGORY';
+  document.getElementById('dcm-name').value = cat?.name || '';
+  document.getElementById('dcm-desc').value = cat?.desc || '';
+  document.getElementById('dispatch-cat-modal').classList.remove('hidden');
+};
+
+window.saveDispatchCategory = async function() {
+  if (!state.isAdmin) return;
+  const name = document.getElementById('dcm-name').value.trim();
+  const desc = document.getElementById('dcm-desc').value.trim();
+  if (!name) return alert('Category name is required.');
+  if (_dbEditCatId) {
+    const c = dispatchBoard.categories.find(x => x.id === _dbEditCatId);
+    if (c) { c.name = name; c.desc = desc; }
+  } else {
+    dispatchBoard.categories.push({ id: 'cat_' + Date.now(), name, desc });
+  }
+  try {
+    await saveDispatchBoardToServer();
+    closeModal('dispatch-cat-modal');
+    renderDispatchBoard();
+  } catch (e) { alert('Save failed: ' + e.message); }
+};
+
+window.moveDispatchCat = async function(idx, delta) {
+  if (!state.isAdmin) return;
+  const to = idx + delta;
+  if (to < 0 || to >= dispatchBoard.categories.length) return;
+  const arr = dispatchBoard.categories;
+  [arr[idx], arr[to]] = [arr[to], arr[idx]];
+  try { await saveDispatchBoardToServer(); renderDispatchBoard(); } catch (e) { alert(e.message); }
+};
+
+window.deleteDispatchCat = async function(catId) {
+  if (!state.isAdmin) return;
+  const c = dispatchBoard.categories.find(x => x.id === catId);
+  const cnt = dispatchBoard.routes.filter(r => r.catId === catId).length;
+  if (!confirm(`Delete category "${c?.name || catId}"${cnt ? ` and its ${cnt} route(s)` : ''}?`)) return;
+  dispatchBoard.categories = dispatchBoard.categories.filter(x => x.id !== catId);
+  dispatchBoard.routes = dispatchBoard.routes.filter(r => r.catId !== catId);
+  try { await saveDispatchBoardToServer(); renderDispatchBoard(); } catch (e) { alert(e.message); }
+};
+
+// --- Admin Route Import, Parse & CRUD ---
+function parseRateStr(s) {
+  const m = String(s || '').match(/([\d.,]+)\s*(M|K)?/i);
+  if (!m) return 0;
+  let v = parseFloat(m[1].replace(/,/g, '')) || 0;
+  if (/m/i.test(m[2] || '')) v *= 1000000;
+  else if (/k/i.test(m[2] || '')) v *= 1000;
+  return Math.round(v);
+}
+
+function parseDispatchTextOrJson(raw) {
+  const txt = String(raw || '').trim();
+  if (!txt) throw new Error('Paste JSON or Discord route text first.');
+
+  if (txt.startsWith('{') || txt.startsWith('[')) {
+    const obj = JSON.parse(txt);
+    const r = Array.isArray(obj) ? obj[0] : obj;
+    if (!r || !Array.isArray(r.legs)) throw new Error('JSON must be a Dispatch Board export from index.html.');
+    return r;
+  }
+
+  // Parse Discord Full or Compact format
+  const titleM = txt.match(/^(?:###\s*📦\s*(.+)|\*\*📦\s*(.+?)\*\*)/m);
+  if (!titleM) throw new Error('Could not recognize Discord format (expected ### 📦 or **📦 header).');
+  const title = (titleM[1] || titleM[2]).trim();
+  const profitM = txt.match(/\*\*Profit:\*\*\s*`?\+?([\d,]+)\s*cr`?|\*\*\+([\d,]+)\s*cr\*\*/i);
+  const totalProfit = parseInt((profitM?.[1] || profitM?.[2] || '0').replace(/,/g, ''), 10) || 0;
+  const rateM = txt.match(/\*\*Rate:\*\*\s*`([^`]+)`|•\s*\*\*([\d.,]+[MK]?\/hr)\*\*/i);
+  const crHr = parseRateStr(rateM?.[1] || rateM?.[2] || '0');
+  const jumpM = txt.match(/(\d+)\s*jumps?/i);
+  const totalJumps = parseInt(jumpM?.[1] || '0', 10) || 0;
+  const timeM = txt.match(/(?:`(\d+m\s*\d+s|\d+s)`|\((\d+m\s*\d+s|\d+s)\))/i);
+  const timeStr = timeM?.[1] || timeM?.[2] || '';
+  const holdM = txt.match(/([\d,]+)\s*hold/i);
+  const cruiseM = txt.match(/(\d+)\s*m\/s/i);
+  const noteM = txt.match(/^>\s*(?:\*\*Note:\*\*|\*Note:)\s*(.+?)\*?$/m);
+
+  const legs = [];
+  const lines = txt.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const ln = lines[i].trim();
+    // Full leg header: **1.** **New London** `D4` *(Fac)* → **Leeds** `F5` *(Fac)*
+    const fullM = ln.match(/^\*\*\d+\.\*\*\s*\*\*(.+?)\*\*(?:\s*`([^`]+)`)?(?:\s*\*\(([^)]+)\)\*)?\s*→\s*\*\*(.+?)\*\*(?:\s*`([^`]+)`)?(?:\s*\*\(([^)]+)\)\*)?/);
+    if (fullM) {
+      const leg = {
+        fromName: fullM[1].trim(), fromGrid: fullM[2] || '', fromFaction: fullM[3] || '',
+        toName: fullM[4].trim(), toGrid: fullM[5] || '', toFaction: fullM[6] || '',
+        good: '', isEmpty: false, units: 0, buy: 0, sell: 0, profit: 0, jumps: 0, timeStr: '', path: ''
+      };
+      for (let k = i + 1; k < Math.min(lines.length, i + 4); k++) {
+        const sub = lines[k].trim();
+        if (sub.startsWith('- **Cargo:**')) {
+          const cm = sub.match(/- \*\*Cargo:\*\*\s*(.+?)\s*\(`([\d,]+)u`\)\s*·\s*`([\d,]+)\s*→\s*([\d,]+)\s*cr`\s*·\s*\*\*`\+?([\d,]+)\s*cr`\*\*\s*\(`([^`]+)`\)/);
+          if (cm) {
+            leg.good = cm[1].trim();
+            leg.units = parseInt(cm[2].replace(/,/g, ''), 10) || 0;
+            leg.buy = parseInt(cm[3].replace(/,/g, ''), 10) || 0;
+            leg.sell = parseInt(cm[4].replace(/,/g, ''), 10) || 0;
+            leg.profit = parseInt(cm[5].replace(/,/g, ''), 10) || 0;
+            const jt = cm[6].split('·').map(x => x.trim());
+            leg.jumps = parseInt(jt[0], 10) || 0;
+            leg.timeStr = jt[1] || '';
+          }
+        } else if (sub.startsWith('- **Transit:**')) {
+          leg.isEmpty = true; leg.good = 'Empty Reposition';
+          const tm = sub.match(/\(`([^`]+)`\)/);
+          if (tm) { const jt = tm[1].split('·').map(x => x.trim()); leg.jumps = parseInt(jt[0], 10) || 0; leg.timeStr = jt[1] || ''; }
+        } else if (sub.startsWith('- **Path:**')) {
+          leg.path = sub.replace(/^- \*\*Path:\*\*\s*/, '').trim();
+        }
+      }
+      legs.push(leg);
+      continue;
+    }
+    // Compact leg line: - **BaseA** (D4) → **BaseB** (F5): Niobium (+2,600,000 cr)
+    const compM = ln.match(/^- \*\*(.+?)\*\*(?:\s*\(([A-H][1-8])\))?\s*→\s*\*\*(.+?)\*\*(?:\s*\(([A-H][1-8])\))?:\s*(.+)$/);
+    if (compM) {
+      const rest = compM[5].trim();
+      const empty = /Empty Reposition/i.test(rest);
+      const gm = rest.match(/^(.+?)\s*\(\+?([\d,]+)\s*cr\)$/);
+      legs.push({
+        fromName: compM[1].trim(), fromGrid: compM[2] || '', fromFaction: '',
+        toName: compM[3].trim(), toGrid: compM[4] || '', toFaction: '',
+        good: empty ? 'Empty Reposition' : (gm ? gm[1].trim() : rest),
+        isEmpty: empty, units: 0, buy: 0, sell: 0,
+        profit: gm ? (parseInt(gm[2].replace(/,/g, ''), 10) || 0) : 0,
+        jumps: 0, timeStr: '', path: ''
+      });
+    }
+  }
+
+  const allPaths = legs.map(l => l.path || '').join(' ');
+  const shipTag = /\(UNSTABLE\)/i.test(allPaths) || /Unstable/i.test(txt) ? 'Unstable'
+    : (/\(HOLE\)/i.test(allPaths) || /Jump Holes/i.test(txt) ? 'Jump Holes'
+    : (/\(GATE\)|Same system/i.test(allPaths) || /Jump Gates Only/i.test(txt) ? 'Gates Only' : 'Any'));
+
+  return {
+    title, note: noteM ? noteM[1].trim() : '', shipTag,
+    holdRef: holdM ? parseInt(holdM[1].replace(/,/g, ''), 10) : 0,
+    cruiseRef: cruiseM ? parseInt(cruiseM[1], 10) : 0,
+    totalProfit, crHr, totalJumps, timeStr, legs
+  };
+}
+
+window.parseDispatchIntoModal = function() {
+  const msg = document.getElementById('drm-parse-msg');
+  try {
+    const r = parseDispatchTextOrJson(document.getElementById('drm-paste').value);
+    document.getElementById('drm-r-title').value = r.title || '';
+    document.getElementById('drm-r-ship').value = r.shipTag || 'Any';
+    document.getElementById('drm-r-profit').value = r.totalProfit || 0;
+    document.getElementById('drm-r-crhr').value = r.crHr || 0;
+    document.getElementById('drm-r-jumps').value = r.totalJumps || 0;
+    document.getElementById('drm-r-time').value = r.timeStr || '';
+    document.getElementById('drm-r-hold').value = r.holdRef || '';
+    document.getElementById('drm-r-cruise').value = r.cruiseRef || '';
+    document.getElementById('drm-r-note').value = r.note || '';
+    _dbDraftLegs = (r.legs || []).map(l => ({ ...l }));
+    renderDispatchDraftLegs();
+    msg.style.color = 'var(--green-bright)';
+    msg.textContent = `Parsed "${r.title}" with ${_dbDraftLegs.length} leg(s)! Review below and click Save.`;
+  } catch (e) {
+    msg.style.color = '#ff8093';
+    msg.textContent = e.message;
+  }
+};
+
+function renderDispatchDraftLegs() {
+  const box = document.getElementById('drm-legs-box');
+  if (!box) return;
+  box.innerHTML = _dbDraftLegs.map((l, i) => `
+    <div class="db-leg-edit-row">
+      <input type="text" placeholder="From Base" value="${esc(l.fromName || '')}" oninput="_dbDraftLegs[${i}].fromName=this.value">
+      <input type="text" placeholder="From Grid (D4)" value="${esc(l.fromGrid || '')}" oninput="_dbDraftLegs[${i}].fromGrid=this.value">
+      <input type="text" placeholder="To Base" value="${esc(l.toName || '')}" oninput="_dbDraftLegs[${i}].toName=this.value">
+      <input type="text" placeholder="To Grid (F5)" value="${esc(l.toGrid || '')}" oninput="_dbDraftLegs[${i}].toGrid=this.value">
+      <input type="text" placeholder="Commodity" value="${esc(l.good || '')}" oninput="_dbDraftLegs[${i}].good=this.value">
+      <input type="number" placeholder="Leg Profit" value="${l.profit || 0}" oninput="_dbDraftLegs[${i}].profit=Number(this.value)||0">
+      <input type="text" style="grid-column:1/-2;" placeholder="Path (optional)" value="${esc(l.path || '')}" oninput="_dbDraftLegs[${i}].path=this.value">
+      <button type="button" class="btn btn-secondary btn-sm" style="color:#ff94a4;" onclick="_dbDraftLegs.splice(${i},1); renderDispatchDraftLegs();">Remove</button>
+    </div>
+  `).join('') || '<div class="sub">No legs yet — paste a route above or click "+ Add Leg".</div>';
+}
+
+window.addDispatchDraftLeg = () => {
+  _dbDraftLegs.push({ fromName: '', fromGrid: '', fromFaction: '', toName: '', toGrid: '', toFaction: '', good: '', isEmpty: false, units: 0, buy: 0, sell: 0, profit: 0, jumps: 0, timeStr: '', path: '' });
+  renderDispatchDraftLegs();
+};
+
+window.openDispatchRouteModal = function(routeId = null) {
+  if (!state.isAdmin) return;
+  if (!dispatchBoard.categories.length) {
+    dispatchBoard.categories.push({ id: 'cat_mission', name: 'Mission Board Runs', desc: '' });
+  }
+  _dbEditRouteId = routeId;
+  const r = routeId ? dispatchBoard.routes.find(x => x.id === routeId) : null;
+  document.getElementById('drm-title').textContent = r ? `EDIT ROUTE: ${r.title}` : 'IMPORT / ADD DISPATCH ROUTE';
+  document.getElementById('drm-paste').value = '';
+  document.getElementById('drm-parse-msg').textContent = '';
+  document.getElementById('drm-save-msg').textContent = '';
+
+  const catSel = document.getElementById('drm-r-cat');
+  catSel.innerHTML = dispatchBoard.categories.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  catSel.value = r?.catId || (_dbActiveCat !== 'ALL' ? _dbActiveCat : dispatchBoard.categories[0].id);
+
+  document.getElementById('drm-r-title').value = r?.title || '';
+  document.getElementById('drm-r-ship').value = r?.shipTag || 'Gates Only';
+  document.getElementById('drm-r-status').value = r?.statusTag ?? 'VERIFIED';
+  document.getElementById('drm-r-profit').value = r?.totalProfit ?? '';
+  document.getElementById('drm-r-crhr').value = r?.crHr ?? '';
+  document.getElementById('drm-r-jumps').value = r?.totalJumps ?? '';
+  document.getElementById('drm-r-time').value = r?.timeStr || '';
+  document.getElementById('drm-r-hold').value = r?.holdRef || '';
+  document.getElementById('drm-r-cruise').value = r?.cruiseRef || '';
+  document.getElementById('drm-r-note').value = r?.note || '';
+  _dbDraftLegs = r ? (r.legs || []).map(l => ({ ...l })) : [];
+  renderDispatchDraftLegs();
+  document.getElementById('dispatch-route-modal').classList.remove('hidden');
+};
+
+window.saveDispatchRoute = async function() {
+  if (!state.isAdmin) return;
+  const title = document.getElementById('drm-r-title').value.trim();
+  if (!title) return alert('Route Title is required.');
+  const now = new Date();
+  const dd = String(now.getDate()).padStart(2, '0'), mm = String(now.getMonth() + 1).padStart(2, '0');
+  const obj = {
+    id: _dbEditRouteId || ('rt_' + Date.now()),
+    catId: document.getElementById('drm-r-cat').value,
+    title,
+    shipTag: document.getElementById('drm-r-ship').value,
+    statusTag: document.getElementById('drm-r-status').value,
+    totalProfit: Number(document.getElementById('drm-r-profit').value) || 0,
+    crHr: Number(document.getElementById('drm-r-crhr').value) || 0,
+    totalJumps: Number(document.getElementById('drm-r-jumps').value) || 0,
+    timeStr: document.getElementById('drm-r-time').value.trim(),
+    holdRef: Number(document.getElementById('drm-r-hold').value) || 0,
+    cruiseRef: Number(document.getElementById('drm-r-cruise').value) || 0,
+    note: document.getElementById('drm-r-note').value.trim(),
+    updatedAt: `${dd}/${mm}/${now.getFullYear() - 1190} AS`,
+    legs: _dbDraftLegs.filter(l => (l.fromName || '').trim() || (l.toName || '').trim())
+  };
+  if (_dbEditRouteId) {
+    const idx = dispatchBoard.routes.findIndex(x => x.id === _dbEditRouteId);
+    if (idx >= 0) dispatchBoard.routes[idx] = obj;
+  } else {
+    dispatchBoard.routes.push(obj);
+  }
+  try {
+    await saveDispatchBoardToServer();
+    closeModal('dispatch-route-modal');
+    renderDispatchBoard();
+  } catch (e) { document.getElementById('drm-save-msg').textContent = e.message; }
+};
+
+window.moveDispatchRoute = async function(id, delta) {
+  if (!state.isAdmin) return;
+  const idx = dispatchBoard.routes.findIndex(r => r.id === id);
+  const to = idx + delta;
+  if (idx < 0 || to < 0 || to >= dispatchBoard.routes.length) return;
+  [dispatchBoard.routes[idx], dispatchBoard.routes[to]] = [dispatchBoard.routes[to], dispatchBoard.routes[idx]];
+  try { await saveDispatchBoardToServer(); renderDispatchBoard(); } catch (e) { alert(e.message); }
+};
+
+window.deleteDispatchRoute = async function(id) {
+  if (!state.isAdmin || !confirm('Delete this route from the Dispatch Board?')) return;
+  dispatchBoard.routes = dispatchBoard.routes.filter(r => r.id !== id);
+  try { await saveDispatchBoardToServer(); renderDispatchBoard(); } catch (e) { alert(e.message); }
+};
+
+// ---------- SECURITY INTEL / BOLO ENGINE ----------
+const INTEL_SHIP_CLASSES = ['Snub', 'Transport', 'Gunboat', 'Cruiser+', 'Unknown'];
+let securityIntelRows = [];
+let _secActiveClass = 'ALL';
+let _secEditPilotId = null;
+let _secEditSectorId = null;
+
+async function loadSecurityIntel(retried = false) {
+  if (!state.authToken) { securityIntelRows = []; return; }
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/security_intel?select=*&order=updated_at.desc`, { headers: sbHeaders(false) });
+    if (res.status === 401 && !retried && await refreshSession()) return loadSecurityIntel(true);
+    if (res.status === 401) { logoutAll(); return; }
+    if (!res.ok) return;
+    securityIntelRows = await res.json();
+  } catch (e) {}
+}
+
+function todaySiriusStr() {
+  const now = new Date();
+  const dd = String(now.getDate()).padStart(2, '0');
+  const yr = Math.min(860, Math.max(750, now.getFullYear() - 1190));
+  return `${dd}/${CAL_MONTHS[now.getMonth()]}/${yr} AS.`;
+}
+
+function renderSecurityIntel() {
+  const corGrid = document.getElementById('sec-corridor-grid');
+  const rail = document.getElementById('sec-rail');
+  const list = document.getElementById('sec-list');
+  if (!corGrid || !rail || !list) return;
+
+  // 1. Sector Advisories
+  const sectors = securityIntelRows.filter(r => r.kind === 'sector');
+  const secBadgeCls = st => st === 'CLEAR' ? 'tag-active' : (st === 'CAUTION' ? 'tag-pending' : 'tag-inactive');
+  const secCardCls = st => st === 'CLEAR' ? 'st-clear' : (st === 'CAUTION' ? 'st-caution' : (st === 'LOCKDOWN' ? 'st-lockdown' : 'st-pirate'));
+
+  corGrid.innerHTML = sectors.length ? sectors.map(r => {
+    const d = r.data || {};
+    const st = d.status || 'PIRATE ACTIVITY';
+    return `<div class="sec-sector ${secCardCls(st)}">
+      <div class="sec-sector-top">
+        <span class="sec-sector-name">${esc(d.system || 'Unknown')}</span>
+        <span class="tag ${secBadgeCls(st)}">${esc(st)}</span>
+      </div>
+      ${d.note ? `<div style="font-size:11.5px; color:#cbd5e1;">${esc(d.note)}</div>` : ''}
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:2px; font-size:10.5px; color:var(--muted);">
+        <span>${esc(d.updatedAS || '')}</span>
+        <div style="display:flex; gap:4px;">
+          <button type="button" class="db-ico-btn" onclick="openIntelSectorModal('${esc(r.id)}')">Edit</button>
+          ${state.isAdmin ? `<button type="button" class="db-ico-btn" style="color:#ff94a4;" onclick="deleteIntelRow('${esc(r.id)}')">×</button>` : ''}
+        </div>
+      </div>
+    </div>`;
+  }).join('') : '<div style="color:var(--muted); font-size:12px; grid-column:1/-1;">No sector advisories posted. Click "+ Sector Advisory" to report hot corridors or clear lanes.</div>';
+
+  // 2. Ship-Class Sidebar
+  const pilots = securityIntelRows.filter(r => r.kind === 'pilot');
+  const counts = new Map();
+  for (const r of pilots) {
+    const sc = INTEL_SHIP_CLASSES.includes(r.data?.shipClass) ? r.data.shipClass : 'Unknown';
+    counts.set(sc, (counts.get(sc) || 0) + 1);
+  }
+
+  rail.innerHTML = `
+    <div class="db-rail-hdr">
+      <strong>Ship Class</strong>
+      <span class="sub">${pilots.length} BOLO</span>
+    </div>
+    <button type="button" class="db-cat-btn ${_secActiveClass === 'ALL' ? 'active' : ''}" onclick="setIntelShipClass('ALL')">
+      <span>All Targets</span>
+      <span class="arc-cnt">${pilots.length}</span>
+    </button>
+    ${INTEL_SHIP_CLASSES.map(sc => `
+      <button type="button" class="db-cat-btn ${_secActiveClass === sc ? 'active' : ''}" onclick="setIntelShipClass('${esc(sc)}')">
+        <span>${esc(sc)}</span>
+        <span class="arc-cnt">${counts.get(sc) || 0}</span>
+      </button>
+    `).join('')}
+  `;
+
+  // 3. Filter & Sort Pilots
+  const q = (document.getElementById('sec-q')?.value || '').trim().toLowerCase();
+  const thrF = document.getElementById('sec-threat')?.value || 'ALL';
+  const sortBy = document.getElementById('sec-sort')?.value || 'threat';
+  const THR_RANK = { 'KOS': 0, 'HOSTILE': 1, 'MONITOR': 2 };
+
+  let filtered = pilots.filter(r => {
+    const d = r.data || {};
+    const sc = INTEL_SHIP_CLASSES.includes(d.shipClass) ? d.shipClass : 'Unknown';
+    if (_secActiveClass !== 'ALL' && sc !== _secActiveClass) return false;
+    if (thrF !== 'ALL' && (d.threat || 'HOSTILE') !== thrF) return false;
+    if (q) {
+      const hay = `${d.name} ${d.affiliation} ${d.threat} ${d.attitude} ${d.shipClass} ${d.shipModel} ${d.reportedBy || ''} ${d.lastSeen} ${d.notes}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (sortBy === 'recent') {
+    filtered.sort((a, b) => parseSiriusDateVal(b.data?.spottedDate) - parseSiriusDateVal(a.data?.spottedDate));
+  } else if (sortBy === 'name') {
+    filtered.sort((a, b) => (a.data?.name || '').localeCompare(b.data?.name || ''));
+  } else {
+    filtered.sort((a, b) => (THR_RANK[a.data?.threat] ?? 9) - (THR_RANK[b.data?.threat] ?? 9) || parseSiriusDateVal(b.data?.spottedDate) - parseSiriusDateVal(a.data?.spottedDate));
+  }
+
+  if (!filtered.length) {
+    list.innerHTML = `<div class="empty-state">${pilots.length ? 'No hostile pilots match your filters.' : 'Watchlist is empty. Click "+ Log Hostile / Pirate" to add a target.'}</div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(r => {
+    const d = r.data || {};
+    const thr = d.threat || 'HOSTILE';
+    const cardCls = thr === 'KOS' ? 'thr-kos' : (thr === 'HOSTILE' ? 'thr-hostile' : 'thr-monitor');
+    const badgeCls = thr === 'KOS' ? 'thr-badge-kos' : (thr === 'HOSTILE' ? 'thr-badge-hostile' : 'thr-badge-monitor');
+    const sc = INTEL_SHIP_CLASSES.includes(d.shipClass) ? d.shipClass : 'Unknown';
+
+    return `<div class="bolo-card ${cardCls}">
+      <div class="bolo-top">
+        <div style="flex:1; min-width:250px;">
+          <div class="bolo-id-row">
+            <span class="tag ${badgeCls}">${esc(thr)}</span>
+            <span class="bolo-name">${esc(d.name || 'Unknown')}</span>
+            ${d.affiliation ? `<span class="tag">${esc(d.affiliation)}</span>` : ''}
+            ${d.attitude ? `<span class="tag" style="background:transparent; border:1px solid #283447; color:#94a3b8;">${esc(d.attitude)}</span>` : ''}
+          </div>
+          <div class="bolo-ship-line" style="margin-top:5px;">
+            <span class="tag tag-grid" style="margin:0;">${esc(sc)}</span>
+            ${d.shipModel ? `<strong>${esc(d.shipModel)}</strong>` : '<span class="sub" style="display:inline;">Model unknown</span>'}
+            ${d.reportedBy ? `<span class="sub" style="display:inline; margin-left:4px;">· Reported by: <strong style="color:#cbd5e1;">${esc(d.reportedBy)}</strong></span>` : ''}
+            ${d.shipName ? `<span class="bolo-ship-name">"${esc(d.shipName)}"</span>` : ''}
+          </div>
+        </div>
+
+        <div class="bolo-meta">
+          ${d.lastSeen ? `<span class="tag tag-hole" style="margin:0;">Last Seen: ${esc(d.lastSeen)}</span>` : ''}
+          ${d.spottedDate ? `<span class="arc-date">[${esc(fmtMsgDate(d.spottedDate))}]</span>` : ''}
+          <button type="button" class="btn btn-secondary btn-sm" onclick="copyIntelBoloDiscord('${esc(r.id)}', this)">Discord</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="openIntelPilotModal('${esc(r.id)}')">Edit</button>
+          ${state.isAdmin ? `<button type="button" class="btn btn-secondary btn-sm" style="color:#ff94a4;" onclick="deleteIntelRow('${esc(r.id)}')">×</button>` : ''}
+        </div>
+      </div>
+      ${d.notes ? `<div class="bolo-notes">${esc(d.notes)}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+window.setIntelShipClass = sc => { _secActiveClass = sc; renderSecurityIntel(); };
+
+window.copyIntelBoloDiscord = (id, btn) => {
+  const r = securityIntelRows.find(x => x.id === id);
+  if (!r) return;
+  const d = r.data || {};
+  const ship = [d.shipClass, d.shipModel].filter(Boolean).join(' · ');
+  const lines = [
+    `### 🚨 GSC BOLO // ${d.threat || 'HOSTILE'}: ${d.name || 'Unknown'}`,
+    `> **Affiliation:** ${d.affiliation || 'Unknown'} · **Attitude:** ${d.attitude || 'Unknown'}`,
+    `> **Vessel:** ${ship || 'Unknown'}`,
+    `> **Last Seen:** ${d.lastSeen || 'Unknown'} (${d.spottedDate || 'Undated'})${d.reportedBy ? ` · **Reported by:** ${d.reportedBy}` : ''}`
+  ];
+  if (d.notes) lines.push(`> **Notes:** ${d.notes}`);
+  navigator.clipboard?.writeText(lines.join('\n')).then(() => {
+    const orig = btn.textContent; btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = orig, 1400);
+  });
+};
+
+async function upsertIntelRow(editId, kind, dataObj, retried = false) {
+  const url = editId
+    ? `${SUPABASE_URL}/rest/v1/security_intel?id=eq.${encodeURIComponent(editId)}`
+    : `${SUPABASE_URL}/rest/v1/security_intel`;
+  const method = editId ? 'PATCH' : 'POST';
+  const body = editId
+    ? JSON.stringify({ data: dataObj, updated_at: new Date().toISOString() })
+    : JSON.stringify({ kind, data: dataObj });
+
+  const res = await fetch(url, {
+    method,
+    headers: { ...sbHeaders(true), Prefer: 'return=minimal' },
+    body
+  });
+  if (res.status === 401 && !retried && await refreshSession()) {
+    return upsertIntelRow(editId, kind, dataObj, true);
+  }
+  if (res.status === 401) {
+    logoutAll('Session expired — please log back in.');
+    throw new Error('Session expired — please log in again.');
+  }
+  if (!res.ok) throw new Error(await res.text());
+  await loadSecurityIntel();
+}
+
+window.openIntelPilotModal = function(rowId = null) {
+  _secEditPilotId = rowId;
+  const row = rowId ? securityIntelRows.find(x => x.id === rowId) : null;
+  const d = row?.data || {};
+  document.getElementById('ipm-title').textContent = row ? `EDIT BOLO: ${d.name || ''}` : 'LOG HOSTILE VESSEL / BOLO';
+  document.getElementById('ipm-name').value = d.name || '';
+  document.getElementById('ipm-aff').value = d.affiliation || '';
+  document.getElementById('ipm-threat').value = d.threat || 'HOSTILE';
+  document.getElementById('ipm-attitude').value = d.attitude || 'KOS / Aggressive';
+  document.getElementById('ipm-ship-class').value = INTEL_SHIP_CLASSES.includes(d.shipClass) ? d.shipClass : 'Snub';
+  document.getElementById('ipm-ship-model').value = d.shipModel || '';
+  document.getElementById('ipm-ship-name').value = d.reportedBy || '';
+  document.getElementById('ipm-last-seen').value = d.lastSeen || '';
+  document.getElementById('ipm-date').value = d.spottedDate || todaySiriusStr();
+  document.getElementById('ipm-notes').value = d.notes || '';
+  document.getElementById('ipm-err').textContent = '';
+  document.getElementById('intel-pilot-modal').classList.remove('hidden');
+};
+
+window.saveIntelPilot = async function() {
+  const name = document.getElementById('ipm-name').value.trim();
+  const errEl = document.getElementById('ipm-err');
+  if (!name) { errEl.textContent = 'Ship Name is required.'; return; }
+
+  const dataObj = {
+    name,
+    affiliation: document.getElementById('ipm-aff').value.trim(),
+    threat: document.getElementById('ipm-threat').value,
+    attitude: document.getElementById('ipm-attitude').value,
+    shipClass: document.getElementById('ipm-ship-class').value,
+    shipModel: document.getElementById('ipm-ship-model').value.trim(),
+    reportedBy: document.getElementById('ipm-ship-name').value.trim(),
+    lastSeen: document.getElementById('ipm-last-seen').value.trim(),
+    spottedDate: document.getElementById('ipm-date').value.trim(),
+    notes: document.getElementById('ipm-notes').value.trim()
+  };
+
+  const btn = document.getElementById('ipm-save-btn');
+  btn.disabled = true; errEl.textContent = '';
+  try {
+    await upsertIntelRow(_secEditPilotId, 'pilot', dataObj);
+    closeModal('intel-pilot-modal');
+    renderSecurityIntel();
+  } catch (e) {
+    errEl.textContent = e.message;
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+window.openIntelSectorModal = function(rowId = null) {
+  _secEditSectorId = rowId;
+  const row = rowId ? securityIntelRows.find(x => x.id === rowId) : null;
+  const d = row?.data || {};
+  document.getElementById('ism-title').textContent = row ? `EDIT ADVISORY: ${d.system || ''}` : 'SECTOR THREAT ADVISORY';
+  document.getElementById('ism-system').value = d.system || '';
+  document.getElementById('ism-status').value = d.status || 'PIRATE ACTIVITY';
+  document.getElementById('ism-note').value = d.note || '';
+  document.getElementById('ism-err').textContent = '';
+  document.getElementById('intel-sector-modal').classList.remove('hidden');
+};
+
+window.saveIntelSector = async function() {
+  const system = document.getElementById('ism-system').value.trim();
+  const errEl = document.getElementById('ism-err');
+  if (!system) { errEl.textContent = 'System / Corridor is required.'; return; }
+
+  const dataObj = {
+    system,
+    status: document.getElementById('ism-status').value,
+    note: document.getElementById('ism-note').value.trim(),
+    updatedAS: todaySiriusStr()
+  };
+
+  const btn = document.getElementById('ism-save-btn');
+  btn.disabled = true; errEl.textContent = '';
+  try {
+    await upsertIntelRow(_secEditSectorId, 'sector', dataObj);
+    closeModal('intel-sector-modal');
+    renderSecurityIntel();
+  } catch (e) {
+    errEl.textContent = e.message;
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+window.deleteIntelRow = async function(rowId) {
+  if (!state.isAdmin || !confirm('Delete this Security Intel entry permanently?')) return;
+  try {
+    let res = await fetch(`${SUPABASE_URL}/rest/v1/security_intel?id=eq.${encodeURIComponent(rowId)}`, {
+      method: 'DELETE',
+      headers: sbHeaders(false)
+    });
+    if (res.status === 401 && await refreshSession()) {
+      res = await fetch(`${SUPABASE_URL}/rest/v1/security_intel?id=eq.${encodeURIComponent(rowId)}`, {
+        method: 'DELETE',
+        headers: sbHeaders(false)
+      });
+    }
+    if (!res.ok) throw new Error(await res.text());
+    await loadSecurityIntel();
+    renderSecurityIntel();
+  } catch (e) { alert('Delete failed: ' + e.message); }
+};
+
 window.addEventListener('DOMContentLoaded', async () => {
   renderMsgRows();
   const restored = loadFormDraft();
   if (loadSavedSession()) {
     await fetchDossiers();
-    await loadCareerConfig();
+    await loadCareerConfig(); await loadDispatchBoard(); await loadSecurityIntel();
     if (!restored && !document.getElementById('f-subject-id').value.trim()) {
       generateSubjectId();
     }

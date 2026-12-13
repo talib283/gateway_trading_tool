@@ -149,7 +149,7 @@
     <nav class="top-nav">
       <a href="index.html" class="active">Trade Terminal</a>
       <a href="pob.html">POB</a>
-      <a href="dossiers.html">Dossiers</a>
+      <a href="dossiers.html">Operations</a>
     </nav>
     <div class="hdr-tools">
       <button class="btn btn-secondary btn-sm" id="btnShowLoader" style="display:none;" onclick="toggleDropzone()" title="Load a custom discovery_data.json or switch back to hosted data">Data Source</button>
@@ -1077,9 +1077,12 @@
 
 <div id="discord-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeDiscordModal()">
   <div class="modal-card">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
       <strong style="color:var(--gold-bright); font-size:14px;">COPY ROUTE TO DISCORD</strong>
-      <button class="btn btn-secondary btn-sm" onclick="closeDiscordModal()">Cancel (Esc)</button>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-secondary btn-sm" onclick="copyDispatchBoardJson(this)">Copy for Dispatch Board</button>
+        <button class="btn btn-secondary btn-sm" onclick="closeDiscordModal()">Cancel (Esc)</button>
+      </div>
     </div>
 
     <div class="field" style="margin-bottom:10px;">
@@ -5037,6 +5040,48 @@ function openDiscordModal(title, legs, btnEl, defaultNote = '') {
 
 window.closeDiscordModal = function() {
   document.getElementById('discord-modal').classList.add('hidden');
+};
+
+window.copyDispatchBoardJson = function(btnEl) {
+  const ctx = state._discordCtx;
+  if (!ctx) return;
+  const cargo = Math.max(1, parseInt(document.getElementById('g-cargo').value, 10) || 1);
+  const cruise = Math.round((state.cruiseKmS || 0.35) * 1000);
+  const note = document.getElementById('dm-note').value.trim();
+
+  let totalProfit = 0, totalJumps = 0, totalSec = 0, hasHoles = false, hasUnstable = false;
+  const legs = ctx.legs.map(l => {
+    totalProfit += l.total;
+    if (l.t) {
+      totalJumps += l.t.jumps; totalSec += l.t.sec;
+      if (l.t.holes > 0) hasHoles = true;
+      if (l.t.unstable > 0) hasUnstable = true;
+    }
+    return {
+      fromName: l.from.name, fromGrid: l.from.grid || '', fromFaction: l.from.factionName || '',
+      toName: l.to.name, toGrid: l.to.grid || '', toFaction: l.to.factionName || '',
+      good: l.good.key === '__EMPTY__' ? 'Empty Reposition' : l.good.name,
+      isEmpty: l.good.key === '__EMPTY__',
+      units: l.units || 0, buy: l.buy || 0, sell: l.sell || 0, profit: l.total || 0,
+      jumps: l.t?.jumps || 0, timeStr: l.t ? fmtTime(l.t.sec) : '?',
+      path: buildDiscordPathStr(l.from, l.to, l.customHops || null)
+    };
+  });
+
+  const payload = {
+    _gscDispatch: 1,
+    title: ctx.title,
+    note,
+    shipTag: hasUnstable ? 'Unstable' : (hasHoles ? 'Jump Holes' : 'Gates Only'),
+    holdRef: cargo,
+    cruiseRef: cruise,
+    totalProfit,
+    crHr: totalSec > 0 ? Math.round((totalProfit / totalSec) * 3600) : 0,
+    totalJumps,
+    timeStr: fmtTime(totalSec),
+    legs
+  };
+  copyTextToClipboard(JSON.stringify(payload), btnEl);
 };
 
 window.confirmDiscordCopy = function(mode) {
