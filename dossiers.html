@@ -617,6 +617,30 @@
             </div>
           </div>
         </div>
+		
+		<!-- PASSKEY ACCESS -->
+        <div id="f-passkey-box" class="trans-section" style="margin-top:18px;">
+          <div class="trans-title">
+            <strong id="f-passkey-title">Character Passkey (Self-Service Updates)</strong>
+            <button class="btn btn-secondary btn-sm hidden" type="button" id="btn-toggle-new-key" onclick="toggleNewPasskeyWrap()">Change Passkey</button>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <input type="text" id="f-passkey" autocomplete="off" style="flex:1; min-width:210px; background:#080b10; border:1px solid #1f293a; color:var(--gold-bright); font-family:Consolas,monospace; padding:8px 11px; border-radius:6px; font-size:13px;" placeholder="Type custom passkey or click Generate...">
+            <button class="btn btn-secondary btn-sm" type="button" id="btn-gen-passkey" onclick="generatePasskeyField()">Generate Key</button>
+            <button class="btn btn-secondary btn-sm" type="button" id="btn-copy-passkey" onclick="copyPasskeyField()">Copy</button>
+          </div>
+          <div id="f-new-passkey-wrap" class="hidden" style="margin-top:10px; padding-top:10px; border-top:1px dashed #1f293a;">
+            <div class="sub" style="margin-bottom:6px; color:#cbd5e1;">New Passkey (leave blank to keep your current one):</div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <input type="text" id="f-new-passkey" autocomplete="off" style="flex:1; min-width:210px; background:#080b10; border:1px solid #1f293a; color:var(--green-bright); font-family:Consolas,monospace; padding:8px 11px; border-radius:6px; font-size:13px;" placeholder="Enter new passkey or click Generate...">
+              <button class="btn btn-secondary btn-sm" type="button" onclick="document.getElementById('f-new-passkey').value = randomPasskeyStr()">Generate Key</button>
+              <button class="btn btn-secondary btn-sm" type="button" id="btn-copy-new-passkey" onclick="copyNewPasskeyField()">Copy</button>
+            </div>
+          </div>
+          <div id="f-passkey-hint" class="sub" style="margin-top:6px;">
+            Optional, but recommended. Once approved, you can update your bio and comms anytime without Admin approval.
+          </div>
+        </div>
 
         <!-- DOCKED ACTION FOOTER -->
         <div class="form-dock">
@@ -805,6 +829,13 @@
             <input type="file" id="adm-restore-file" accept=".json" style="display:none;" onchange="restoreDossiersJson(this.files[0])">
             <button class="btn btn-secondary btn-sm" onclick="adminLogout()">Log Out Admin</button>
           </div>
+        </div>
+		<div id="adm-self-updates-wrap" class="hidden" style="margin-bottom:20px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+            <strong style="color:var(--amber); font-size:13.5px;">RECENT SELF-UPDATES (<span id="adm-self-cnt">0</span>)</strong>
+            <button class="btn btn-secondary btn-sm" onclick="dismissAllSelfUpdates()">Dismiss All</button>
+          </div>
+          <div id="adm-self-updates-list"></div>
         </div>
         <div id="adm-pending-list" style="margin-bottom:22px;"></div>
 
@@ -1005,7 +1036,7 @@
     <div class="dossier-modal-head">
       <strong>PERSONNEL DOSSIER</strong>
       <div style="display:flex; gap:8px;">
-        <button class="btn btn-secondary btn-sm hidden" id="reader-update-btn">Request Update</button>
+        <button class="btn btn-secondary btn-sm hidden" id="reader-update-btn">Update Dossier</button>
         <button class="btn btn-secondary btn-sm" onclick="closeModal('reader-modal')">Close (Esc)</button>
       </div>
     </div>
@@ -1084,6 +1115,26 @@
     <div style="display:flex; gap:8px; margin-top:12px; align-items:center;">
       <button class="btn" id="btn-save-cfg" onclick="saveCareerConfig()">Save Mission Titles</button>
       <span id="ccfg-msg" style="font-size:12px; color:var(--muted);"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN PASSKEY RESET MODAL -->
+<div id="passkey-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('passkey-modal')">
+  <div class="modal-card" style="max-width:440px; padding:18px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong id="pkm-title" style="color:var(--gold-bright); font-size:13.5px;">SET / RESET CHARACTER PASSKEY</strong>
+      <button class="btn btn-secondary btn-sm" onclick="closeModal('passkey-modal')">Cancel</button>
+    </div>
+    <div class="sub" style="margin-bottom:10px;">Enter a new passkey or generate one, save it, then copy and send it to the player.</div>
+    <div style="display:flex; gap:6px; margin-bottom:12px;">
+      <input type="text" id="pkm-input" style="flex:1; background:var(--bg); border:1px solid var(--border); color:var(--gold-bright); font-family:Consolas,monospace; padding:8px 10px; border-radius:5px;" placeholder="New passkey...">
+      <button class="btn btn-secondary btn-sm" type="button" onclick="document.getElementById('pkm-input').value = randomPasskeyStr()">Generate</button>
+      <button class="btn btn-secondary btn-sm" type="button" onclick="navigator.clipboard?.writeText(document.getElementById('pkm-input').value)">Copy</button>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <button class="btn" id="pkm-save-btn" onclick="saveAdminPasskeyReset()">Save Passkey</button>
+      <span id="pkm-msg" style="font-size:12px;"></span>
     </div>
   </div>
 </div>
@@ -1553,6 +1604,198 @@ async function deleteDossierById(id) {
   await fetchDossiers();
   await loadCareerConfig();
 }
+
+// ---------- PASSKEY & RPC HELPERS ----------
+function randomPasskeyStr() {
+  const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const pick = n => Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+  return `GSC-${pick(4)}-${pick(4)}`;
+}
+
+async function sha256Hex(str) {
+  const bytes = new TextEncoder().encode(str);
+  if (window.crypto?.subtle) {
+    const buf = await crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  const K = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ];
+  const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+  const bitLen = bytes.length * 8;
+  const padLen = ((bytes.length + 9 + 63) >> 6) << 6;
+  const buf = new Uint8Array(padLen);
+  buf.set(bytes); buf[bytes.length] = 0x80;
+  new DataView(buf.buffer).setUint32(padLen - 4, bitLen, false);
+  const w = new Uint32Array(64);
+  for (let i = 0; i < padLen; i += 64) {
+    const dv = new DataView(buf.buffer, i, 64);
+    for (let t = 0; t < 16; t++) w[t] = dv.getUint32(t * 4, false);
+    for (let t = 16; t < 64; t++) {
+      const s0 = rotr(w[t-15],7) ^ rotr(w[t-15],18) ^ (w[t-15]>>>3);
+      const s1 = rotr(w[t-2],17) ^ rotr(w[t-2],19) ^ (w[t-2]>>>10);
+      w[t] = (w[t-16] + s0 + w[t-7] + s1) | 0;
+    }
+    let [a,b,c,d,e,f,g,h] = H;
+    for (let t = 0; t < 64; t++) {
+      const S1 = rotr(e,6) ^ rotr(e,11) ^ rotr(e,25);
+      const ch = (e & f) ^ ((~e) & g);
+      const t1 = (h + S1 + ch + K[t] + w[t]) | 0;
+      const S0 = rotr(a,2) ^ rotr(a,13) ^ rotr(a,22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) | 0;
+      h=g; g=f; f=e; e=(d+t1)|0; d=c; c=b; b=a; a=(t1+t2)|0;
+    }
+    H[0]=(H[0]+a)|0; H[1]=(H[1]+b)|0; H[2]=(H[2]+c)|0; H[3]=(H[3]+d)|0;
+    H[4]=(H[4]+e)|0; H[5]=(H[5]+f)|0; H[6]=(H[6]+g)|0; H[7]=(H[7]+h)|0;
+  }
+  return H.map(v => (v >>> 0).toString(16).padStart(8, '0')).join('');
+}
+
+async function callRpc(fnName, payload, retried = false) {
+  let res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fnName}`, {
+    method: 'POST',
+    headers: sbHeaders(true),
+    body: JSON.stringify(payload)
+  });
+  if (res.status === 401 && !retried && await refreshSession()) {
+    return callRpc(fnName, payload, true);
+  }
+  if (res.status === 401) {
+    saveFormDraft();
+    logoutAll('Session expired. Your draft was saved — log back in.');
+    throw new Error('Session expired.');
+  }
+  if (!res.ok) {
+    let msg = await res.text();
+    try { msg = JSON.parse(msg).message || msg; } catch (e) {}
+    throw new Error(msg);
+  }
+}
+
+window.generatePasskeyField = function() {
+  document.getElementById('f-passkey').value = randomPasskeyStr();
+};
+
+window.copyPasskeyField = function() {
+  const val = document.getElementById('f-passkey').value.trim();
+  if (!val) return;
+  navigator.clipboard?.writeText(val).then(() => {
+    const b = document.getElementById('btn-copy-passkey');
+    b.textContent = 'Copied!';
+    setTimeout(() => b.textContent = 'Copy', 1200);
+  });
+};
+
+window.toggleNewPasskeyWrap = function(forceOpen) {
+  const wrap = document.getElementById('f-new-passkey-wrap');
+  const btn = document.getElementById('btn-toggle-new-key');
+  const show = forceOpen !== undefined ? forceOpen : wrap.classList.contains('hidden');
+  wrap.classList.toggle('hidden', !show);
+  if (!show) document.getElementById('f-new-passkey').value = '';
+  btn.textContent = show ? 'Cancel Key Change' : 'Change Passkey';
+};
+
+window.copyNewPasskeyField = function() {
+  const val = document.getElementById('f-new-passkey').value.trim();
+  if (!val) return;
+  navigator.clipboard?.writeText(val).then(() => {
+    const b = document.getElementById('btn-copy-new-passkey');
+    b.textContent = 'Copied!';
+    setTimeout(() => b.textContent = 'Copy', 1200);
+  });
+};
+
+function setLockedFields(locked) {
+  ['f-department', 'f-position', 'f-status'].forEach(id => {
+    document.getElementById(id).disabled = locked;
+  });
+  ['f-enrollment', 'f-affiliation'].forEach(id => {
+    const el = document.getElementById(id);
+    el.readOnly = locked;
+    if (id === 'f-enrollment') {
+      el.onclick = locked ? null : () => openSiriusCal({ type: 'field', id: 'f-enrollment' }, true);
+      el.style.cursor = locked ? 'not-allowed' : 'pointer';
+    }
+  });
+}
+
+function summarizeSelfChanges(oldD, newD) {
+  const parts = [];
+  if ((oldD.name || '') !== (newD.name || '')) parts.push('Name');
+  if ((oldD.dob || '') !== (newD.dob || '')) parts.push('DOB');
+  if ((oldD.nationality || '') !== (newD.nationality || '')) parts.push('Nationality');
+  if ((oldD.eyeColor || '') !== (newD.eyeColor || '')) parts.push('Eye Color');
+  if ((oldD.portraitUrl || '') !== (newD.portraitUrl || '')) parts.push('Portrait');
+  if ((oldD.biography || '').trim() !== (newD.biography || '').trim()) parts.push('Biography');
+  const oi = (oldD.internalMsgs || []).length, ni = (newD.internalMsgs || []).length;
+  if (JSON.stringify(oldD.internalMsgs || []) !== JSON.stringify(newD.internalMsgs || [])) {
+    parts.push(oi === ni ? 'Internal Msgs' : `Internal Msgs (${oi}→${ni})`);
+  }
+  const oo = (oldD.outgoingMsgs || []).length, no = (newD.outgoingMsgs || []).length;
+  if (JSON.stringify(oldD.outgoingMsgs || []) !== JSON.stringify(newD.outgoingMsgs || [])) {
+    parts.push(oo === no ? 'Outgoing Msgs' : `Outgoing Msgs (${oo}→${no})`);
+  }
+  return parts.length ? parts.join(', ') : 'Minor formatting';
+}
+
+window.dismissSelfUpdate = async function(id) {
+  const item = state.dossiers.find(x => x.id === id);
+  if (!item || !state.isAdmin) return;
+  try {
+    await updateDossier(id, { data: { ...item.data, selfUpdateUnseen: false } });
+    renderAll();
+  } catch (e) { alert('Dismiss failed: ' + e.message); }
+};
+
+window.dismissAllSelfUpdates = async function() {
+  if (!state.isAdmin) return;
+  const targets = state.dossiers.filter(x => x.status === 'approved' && x.data?.selfUpdateUnseen);
+  for (const item of targets) {
+    await updateDossier(item.id, { data: { ...item.data, selfUpdateUnseen: false } });
+  }
+  renderAll();
+};
+
+let _pkmTargetId = null;
+window.openAdminPasskeyModal = function(id) {
+  if (!state.isAdmin) return;
+  const item = state.dossiers.find(x => x.id === id);
+  if (!item) return;
+  _pkmTargetId = id;
+  document.getElementById('pkm-title').textContent = `${item.data.hasPasskey ? 'RESET' : 'SET'} PASSKEY: ${item.data.name}`;
+  document.getElementById('pkm-input').value = '';
+  document.getElementById('pkm-msg').textContent = '';
+  document.getElementById('passkey-modal').classList.remove('hidden');
+};
+
+window.saveAdminPasskeyReset = async function() {
+  if (!state.isAdmin || !_pkmTargetId) return;
+  const raw = document.getElementById('pkm-input').value.trim();
+  const msgEl = document.getElementById('pkm-msg');
+  if (!raw) { msgEl.style.color = '#ff8093'; msgEl.textContent = 'Enter or generate a passkey.'; return; }
+  const btn = document.getElementById('pkm-save-btn');
+  btn.disabled = true;
+  try {
+    const hash = await sha256Hex(raw);
+    await callRpc('admin_set_dossier_passkey', { p_id: _pkmTargetId, p_key_hash: hash });
+    await fetchDossiers();
+    renderAll();
+    msgEl.style.color = 'var(--green-bright)';
+    msgEl.textContent = 'Saved! Copy and send to player.';
+  } catch (e) {
+    msgEl.style.color = '#ff8093';
+    msgEl.textContent = e.message;
+  } finally { btn.disabled = false; }
+};
 
 // ---------- RENDERING ----------
 function statusBadge(st) {
@@ -2068,14 +2311,33 @@ function renderAdmin() {
   document.getElementById('adm-pend-cnt').textContent = pending.length;
   document.getElementById('adm-app-cnt').textContent = approved.length;
 
+  const selfUpdated = approved.filter(x => x.data?.selfUpdateUnseen);
+  document.getElementById('adm-self-updates-wrap').classList.toggle('hidden', !selfUpdated.length);
+  document.getElementById('adm-self-cnt').textContent = selfUpdated.length;
+  document.getElementById('adm-self-updates-list').innerHTML = selfUpdated.map(item => {
+    const d = item.data;
+    return `<div class="admin-row" style="border-left:2px solid var(--amber);">
+      <div>
+        <span class="tag tag-pending">SELF-UPDATED</span>
+        <strong>${esc(d.name)}</strong> <span style="color:var(--gold); font-family:Consolas,monospace; font-size:11.5px;">[${esc(d.subjectId || '-')}]</span>
+        <div style="color:var(--muted); font-size:12px;">Changed: <strong style="color:#e2e8f0;">${esc(d.selfUpdateSummary || 'Updated')}</strong> · ${esc((d.selfUpdatedAt || '').replace('T', ' ').replace('Z', ' UTC'))}</div>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-secondary btn-sm" onclick="openReader('${esc(item.id)}')">Inspect</button>
+        <button class="btn btn-secondary btn-sm" onclick="dismissSelfUpdate('${esc(item.id)}')">Dismiss</button>
+      </div>
+    </div>`;
+  }).join('');
+
   const rowHtml = (item, isPend) => {
     const d = item.data;
     const parent = item.parent_id ? state.dossiers.find(p => p.id === item.parent_id) : null;
     const updTag = item.parent_id ? `<span class="tag tag-gold">UPDATE${parent ? ': ' + esc(parent.data.name) : ''}</span>` : '';
+    const noKeyTag = (!isPend && !d.hasPasskey) ? `<span class="tag tag-inactive">NO KEY</span>` : '';
     return `<div class="admin-row">
       <div>
         <span class="tag ${isPend ? 'tag-pending' : 'tag-active'}">${isPend ? 'PENDING' : 'APPROVED'}</span>
-        ${updTag}
+        ${updTag}${noKeyTag}
         <strong>${esc(d.name)}</strong> <span style="color:var(--gold); font-family:Consolas,monospace; font-size:11.5px;">[${esc(d.subjectId || '-')}]</span>
         <div style="color:var(--muted); font-size:12px;">${esc(d.department || '-')} · ${esc(d.position || '-')} · ${esc(d.nationality || '-')}</div>
       </div>
@@ -2083,6 +2345,7 @@ function renderAdmin() {
         <button class="btn btn-secondary btn-sm" onclick="openReader('${esc(item.id)}')">${parent ? 'Compare Changes' : 'Inspect'}</button>
         ${isPend ? `<button class="btn btn-sm" style="background:var(--green); border-color:var(--green-bright);" onclick="approveDossier('${esc(item.id)}')">${parent ? 'Approve Update' : 'Approve'}</button>` : ''}
         <button class="btn btn-secondary btn-sm" onclick="editDossier('${esc(item.id)}')">Edit</button>
+        ${!isPend ? `<button class="btn btn-secondary btn-sm" onclick="openAdminPasskeyModal('${esc(item.id)}')">${d.hasPasskey ? 'Reset Passkey' : 'Set Passkey'}</button>` : ''}
         <button class="btn btn-sm" onclick="openBBCodeModal('${esc(item.id)}')">Generate BBCode</button>
         <button class="btn btn-secondary btn-sm" style="color:#ff94a4;" onclick="removeDossier('${esc(item.id)}')">Delete</button>
       </div>
@@ -2102,14 +2365,24 @@ window.approveDossier = async function(id) {
   const item = state.dossiers.find(x => x.id === id);
   if (!item) return;
   try {
+    const pendingHash = item.data?._pendingKeyHash || '';
+    const cleanData = { ...item.data };
+    delete cleanData._pendingKeyHash;
+
     const parent = item.parent_id ? state.dossiers.find(p => p.id === item.parent_id) : null;
     if (parent) {
-      const mergedData = { ...item.data, career: parent.data?.career || null };
-      await updateDossier(parent.id, { data: mergedData });
+      cleanData.career = parent.data?.career || null;
+      cleanData.hasPasskey = !!(pendingHash || parent.data?.hasPasskey);
+      cleanData.selfUpdateUnseen = false;
+      await updateDossier(parent.id, { data: cleanData });
       await deleteDossierById(item.id);
+      if (pendingHash) await callRpc('admin_set_dossier_passkey', { p_id: parent.id, p_key_hash: pendingHash });
     } else {
-      await updateDossier(id, { status: 'approved', parent_id: null });
+      cleanData.hasPasskey = !!pendingHash;
+      await updateDossier(id, { status: 'approved', parent_id: null, data: cleanData });
+      if (pendingHash) await callRpc('admin_set_dossier_passkey', { p_id: id, p_key_hash: pendingHash });
     }
+    await fetchDossiers();
     renderAll();
   } catch (e) { alert('Approve failed: ' + e.message); }
 };
@@ -2308,6 +2581,7 @@ function readFormData() {
   const existingItem = existingId ? state.dossiers.find(x => x.id === existingId) : null;
   return {
     career: existingItem?.data?.career || null,
+    hasPasskey: !!existingItem?.data?.hasPasskey,
     enrollment: document.getElementById('f-enrollment').value.trim(),
     department: document.getElementById('f-department').value,
     position: document.getElementById('f-position').value,
@@ -2365,6 +2639,7 @@ window.submitDossier = async function() {
     return;
   }
 
+  const rawKey = (document.getElementById('f-passkey')?.value || '').trim();
   const btn = document.getElementById('btn-submit-dossier');
   btn.disabled = true;
   try {
@@ -2374,14 +2649,42 @@ window.submitDossier = async function() {
       msgEl.style.color = 'var(--green-bright)';
       msgEl.textContent = 'Dossier updated!';
       switchTab('admin');
+    } else if (state.updateTargetId) {
+      const target = state.dossiers.find(x => x.id === state.updateTargetId);
+      if (target?.data?.hasPasskey && rawKey) {
+        const rawNewKey = (document.getElementById('f-new-passkey')?.value || '').trim();
+        const keyHash = await sha256Hex(rawKey);
+        const newKeyHash = rawNewKey ? await sha256Hex(rawNewKey) : null;
+        let summary = summarizeSelfChanges(target.data, data);
+        if (rawNewKey) summary = summary === 'Minor formatting' ? 'Passkey changed' : `${summary}, Passkey`;
+        await callRpc('self_update_dossier', {
+          p_id: state.updateTargetId,
+          p_key_hash: keyHash,
+          p_data: data,
+          p_summary: summary,
+          p_new_key_hash: newKeyHash
+        });
+        await fetchDossiers();
+        cancelEdit();
+        msgEl.style.color = 'var(--green-bright)';
+        msgEl.textContent = rawNewKey
+          ? 'Saved live & passkey updated! Make sure you saved your new key.'
+          : 'Saved live! Your dossier has been updated immediately.';
+      } else {
+        if (!target?.data?.hasPasskey && rawKey) {
+          data._pendingKeyHash = await sha256Hex(rawKey);
+        }
+        await createSubmission(data, state.updateTargetId);
+        cancelEdit();
+        msgEl.style.color = 'var(--green-bright)';
+        msgEl.textContent = 'Update submitted! An administrator will review and apply it.';
+      }
     } else {
-      const targetId = state.updateTargetId;
-      await createSubmission(data, targetId);
+      if (rawKey) data._pendingKeyHash = await sha256Hex(rawKey);
+      await createSubmission(data, null);
       cancelEdit();
       msgEl.style.color = 'var(--green-bright)';
-      msgEl.textContent = targetId
-        ? 'Update request submitted! An administrator will review and apply it.'
-        : 'Submitted! An administrator will review and approve it shortly.';
+      msgEl.textContent = 'Submitted! An administrator will review and approve it shortly.';
     }
     renderAll();
   } catch (e) {
@@ -2397,12 +2700,32 @@ window.requestDossierUpdate = function(id) {
   if (!item) return;
   state.editId = null;
   state.updateTargetId = id;
-  document.getElementById('form-title').textContent = `Request Update for: ${item.data.name}`;
-  document.getElementById('btn-submit-dossier').textContent = 'Submit Update for Approval';
+  document.getElementById('form-title').textContent = `Update Dossier: ${item.data.name}`;
   document.getElementById('btn-cancel-edit').classList.remove('hidden');
   document.getElementById('submit-msg').textContent = '';
   document.getElementById('btn-gen-id').classList.add('hidden');
   populateFormFields(item.data);
+  setLockedFields(!state.isAdmin);
+
+  const hasKey = !!item.data?.hasPasskey;
+  document.getElementById('f-passkey-box').classList.remove('hidden');
+  document.getElementById('f-passkey').value = '';
+  document.getElementById('btn-gen-passkey').classList.toggle('hidden', hasKey);
+  document.getElementById('btn-copy-passkey').classList.toggle('hidden', hasKey);
+  document.getElementById('btn-toggle-new-key').classList.toggle('hidden', !hasKey);
+  toggleNewPasskeyWrap(false);
+
+  if (hasKey) {
+    document.getElementById('f-passkey-title').textContent = 'Character Passkey (Required for Instant Save)';
+    document.getElementById('f-passkey').placeholder = 'Enter your character passkey...';
+    document.getElementById('f-passkey-hint').textContent = 'Enter your passkey to save immediately. Forgot it? Leave blank to send to Admin review. (Rank, Department & Status are Admin-only.)';
+    document.getElementById('btn-submit-dossier').textContent = 'Save Update (Passkey / Queue)';
+  } else {
+    document.getElementById('f-passkey-title').textContent = 'Claim Dossier with a New Passkey (Optional)';
+    document.getElementById('f-passkey').placeholder = 'Type or generate a passkey for future edits...';
+    document.getElementById('f-passkey-hint').textContent = 'This legacy dossier has no passkey yet. Set one now — once an Admin approves this update once, your passkey becomes active.';
+    document.getElementById('btn-submit-dossier').textContent = 'Submit Update for Approval';
+  }
   switchTab('submit');
 };
 
@@ -2415,6 +2738,8 @@ window.editDossier = function(id) {
   document.getElementById('btn-submit-dossier').textContent = 'Save Admin Changes';
   document.getElementById('btn-cancel-edit').classList.remove('hidden');
   populateFormFields(item.data);
+  setLockedFields(false);
+  document.getElementById('f-passkey-box').classList.add('hidden');
   switchTab('submit');
 };
 
@@ -2439,6 +2764,16 @@ window.resetForm = function() {
   document.getElementById('f-portrait-prev').src = DEFAULT_PORTRAIT;
   document.getElementById('f-status').value = 'Active';
   document.getElementById('f-affiliation').value = 'Gateway (GSC)';
+  setLockedFields(false);
+  document.getElementById('f-passkey-box').classList.remove('hidden');
+  document.getElementById('f-passkey').value = '';
+  document.getElementById('f-passkey-title').textContent = 'Character Passkey (Self-Service Updates)';
+  document.getElementById('f-passkey').placeholder = 'Type custom passkey or click Generate...';
+  document.getElementById('f-passkey-hint').textContent = 'Optional, but recommended. Once approved, you can update your bio and comms anytime without Admin approval.';
+  document.getElementById('btn-gen-passkey').classList.remove('hidden');
+  document.getElementById('btn-copy-passkey').classList.remove('hidden');
+  document.getElementById('btn-toggle-new-key').classList.add('hidden');
+  toggleNewPasskeyWrap(false);
   state.draftInternal = [];
   state.draftOutgoing = [];
   renderMsgRows();
@@ -2464,7 +2799,9 @@ function renderAll() {
   renderSecurityIntel();
   renderAdmin();
   const pendingCount = state.dossiers.filter(x => x.status !== 'approved').length;
-  document.getElementById('tab-btn-admin').textContent = state.isAdmin && pendingCount > 0 ? `Admin Panel (${pendingCount})` : 'Admin Panel';
+  const selfCount = state.dossiers.filter(x => x.status === 'approved' && x.data?.selfUpdateUnseen).length;
+  const badgeParts = [pendingCount ? `${pendingCount} pending` : '', selfCount ? `${selfCount} edit${selfCount > 1 ? 's' : ''}` : ''].filter(Boolean);
+  document.getElementById('tab-btn-admin').textContent = state.isAdmin && badgeParts.length ? `Admin Panel (${badgeParts.join(' · ')})` : 'Admin Panel';
 }
 
 document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
@@ -2474,7 +2811,7 @@ document.getElementById('dir-status').addEventListener('change', renderDirectory
 document.getElementById('f-portrait').addEventListener('input', e => { document.getElementById('f-portrait-prev').src = imgOrDefault(e.target.value); });
 document.getElementById('panel-submit').addEventListener('input', saveFormDraft);
 document.getElementById('panel-submit').addEventListener('change', saveFormDraft);
-window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('reader-modal'); closeModal('bbcode-modal'); closeModal('cal-modal'); closeModal('career-cell-modal'); closeModal('career-cfg-modal'); closeModal('dispatch-cat-modal');closeModal('dispatch-route-modal'); closeModal('dispatch-recalc-modal'); closeModal('intel-pilot-modal'); closeModal('intel-sector-modal'); } });
+window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('reader-modal'); closeModal('bbcode-modal'); closeModal('cal-modal'); closeModal('career-cell-modal'); closeModal('career-cfg-modal'); closeModal('dispatch-cat-modal');closeModal('dispatch-route-modal'); closeModal('dispatch-recalc-modal'); closeModal('intel-pilot-modal'); closeModal('intel-sector-modal'); closeModal('passkey-modal'); } });
 
 // ---------- CAREERS TRACKER ENGINE ----------
 const DEFAULT_CAREER_NAMES = {
