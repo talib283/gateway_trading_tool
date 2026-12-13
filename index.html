@@ -3684,7 +3684,7 @@ function flightSecBetween(sysObj, p1, off1, p2, off2) {
       const u = ln.idxs[j], v = ln.idxs[j + 1];
       let laneKm = 0;
       for (let r = nodes[u].ring; r < nodes[v].ring; r++) laneKm += dist3(ln.L[r], ln.L[r + 1]);
-      const tLane = laneKm / 2.25;
+      const tLane = laneKm / 2.5;
       adj[u].push({ to: v, w: tLane });
       adj[v].push({ to: u, w: tLane });
     }
@@ -4668,7 +4668,7 @@ function getIntraRouteHint(sysObj, p1, p2) {
       const u = ln.idxs[j], v = ln.idxs[j + 1];
       let laneKm = 0;
       for (let r = nodes[u].ring; r < nodes[v].ring; r++) laneKm += dist3(ln.L[r], ln.L[r + 1]);
-      const tLane = laneKm / 2.25;
+      const tLane = laneKm / 2.5;
       adj[u].push({ to: v, w: tLane });
       adj[v].push({ to: u, w: tLane });
     }
@@ -4772,7 +4772,7 @@ function getIntraRouteHint(sysObj, p1, p2) {
       const u = ln.idxs[j], v = ln.idxs[j + 1];
       let laneKm = 0;
       for (let r = nodes[u].ring; r < nodes[v].ring; r++) laneKm += dist3(ln.L[r], ln.L[r + 1]);
-      const tLane = laneKm / 2.25;
+      const tLane = laneKm / 2.5;
       adj[u].push({ to: v, w: tLane });
       adj[v].push({ to: u, w: tLane });
     }
