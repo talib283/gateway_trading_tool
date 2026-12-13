@@ -928,7 +928,9 @@
           <span id="b-totals" class="profit" style="font-family:Consolas, monospace;">0 cr total</span>
           <button class="btn btn-secondary btn-sm" onclick="promptImportDispatchToBuilder()" title="Paste a Dispatch Board JSON export back into Builder">Import JSON</button>
           <button class="btn btn-secondary btn-sm" onclick="copyBuilderDiscord(this)">Copy Discord</button>
-		  <button class="btn btn-sm" onclick="bookmarkBuilder(this)">☆ Save Route</button>
+          <button class="btn btn-sm" onclick="bookmarkBuilder(this)">☆ Save Route</button>
+          <button class="btn btn-sm hidden" id="btn-push-dispatch" onclick="adminPushBuilderToDispatch()" style="background:var(--green); border-color:var(--green-bright);" title="Save/Update this route directly to the Corp Dispatch Board in Supabase">↑ Push to Dispatch</button>
+          <button class="btn btn-secondary btn-sm hidden" id="btn-recalc-dispatch-all" onclick="adminRecalcAllDispatchRoutes()" title="Recalculate ALL Dispatch Board routes in Supabase using this terminal's live math">Recalc All Dispatch</button>
         </div>
       </div>
       <div id="b-chain-list" style="color:var(--muted);">Pick a starting base above and click "Start Here", or click "Chain" on any route.</div>
@@ -2738,6 +2740,7 @@ function updatePobAuthUI() {
   if (gBtn) gBtn.textContent = txt;
   const allJBtn = document.getElementById('rule-push-all-jumps');
   if (allJBtn) allJBtn.textContent = sb.isAdmin ? '↑ Publish All Jumps' : '↑ Submit All Jumps';
+  updateDispatchAdminButtons();
 }
 
 function applySbSession(access, refresh, email, isAdm) {
@@ -5243,6 +5246,201 @@ window.promptImportDispatchToBuilder = function() {
   } catch (e) { alert('Invalid Dispatch JSON: ' + e.message); }
 };
 
+// --- DIRECT DISPATCH BOARD SYNC (SINGLE SOURCE OF TRUTH) ---
+function updateDispatchAdminButtons() {
+  const isAdm = !!sb.isAdmin;
+  document.getElementById('btn-push-dispatch')?.classList.toggle('hidden', !isAdm || !state.chain.length);
+  document.getElementById('btn-recalc-dispatch-all')?.classList.toggle('hidden', !isAdm);
+}
+
+window.adminRecalcAllDispatchRoutes = async function() {
+  if (!sb.isAdmin) {
+    openSbAuthModal(adminRecalcAllDispatchRoutes);
+    return;
+  }
+  if (!state.raw) { alert('Load discovery_data.json first.'); return; }
+
+  const btn = document.getElementById('btn-recalc-dispatch-all');
+  btn.disabled = true;
+  btn.textContent = 'Recalculating...';
+
+  try {
+    const getRes = await sbFetch('dispatch_board?id=eq.1&select=board');
+    if (!getRes.ok) throw new Error('Could not fetch dispatch_board from Supabase: ' + await getRes.text());
+    const rows = await getRes.json();
+    const board = rows[0]?.board;
+    if (!board || !Array.isArray(board.routes) || !board.routes.length) {
+      alert('No routes found on the Dispatch Board in Supabase.');
+      return;
+    }
+
+    const now = new Date();
+    const dd = String(now.getDate()).padStart(2, '0'), mm = String(now.getMonth() + 1).padStart(2, '0');
+    const stamp = `${dd}/${mm}/${now.getFullYear() - 1190} AS`;
+
+    let totalRecalced = 0;
+    const updatedRoutes = board.routes.map(r => {
+      const hold = Number(r.holdRef) > 0 ? Number(r.holdRef) : 5000;
+      let totProfit = 0, totJumps = 0, totSec = 0;
+
+      const newLegs = (r.legs || []).map(l => {
+        const nl = { ...l };
+        const bFrom = findBaseByDispatchRef(l.fromName, l.fromGrid);
+        const bTo = findBaseByDispatchRef(l.toName, l.toGrid);
+        if (!bFrom || !bTo) {
+          totProfit += Number(nl.profit || 0);
+          totJumps += Number(nl.jumps || 0);
+          return nl;
+        }
+
+        const customHops = parseDispatchPathToCustomHops(bFrom, bTo, l.path);
+        const t = customHops ? calcHopsTravelInfo(bFrom, bTo, customHops) : getTravelInfo(bFrom, bTo);
+        if (t) {
+          nl.jumps = t.jumps;
+          nl.timeStr = fmtTime(t.sec);
+          totJumps += t.jumps;
+          totSec += t.sec;
+        } else {
+          totJumps += Number(nl.jumps || 0);
+        }
+
+        if (!nl.isEmpty && !/empty reposition/i.test(nl.good || '')) {
+          const gLow = String(nl.good || '').trim().toLowerCase();
+          const good = [...state.goods.values()].find(g => g.name.toLowerCase() === gLow);
+          if (good) {
+            const mA = (state.marketsByBase.get(bFrom.key) || []).find(m => m.good.key === good.key);
+            const mB = (state.marketsByBase.get(bTo.key) || []).find(m => m.good.key === good.key);
+            if (mA && mA.sells && mB && mB.sellToBase > 0) {
+              nl.units = Math.floor(hold / good.vol);
+              nl.buy = mA.buyFromBase;
+              nl.sell = mB.sellToBase;
+              nl.profit = nl.units * (nl.sell - nl.buy);
+            }
+          }
+        }
+        totProfit += Number(nl.profit || 0);
+        return nl;
+      });
+
+      totalRecalced++;
+      return {
+        ...r,
+        totalProfit: totProfit,
+        totalJumps: totJumps,
+        timeStr: totSec > 0 ? fmtTime(totSec) : r.timeStr,
+        crHr: totSec > 0 ? Math.round((totProfit / totSec) * 3600) : r.crHr,
+        updatedAt: stamp,
+        legs: newLegs
+      };
+    });
+
+    board.routes = updatedRoutes;
+    const postRes = await sbFetch('dispatch_board?on_conflict=id', {
+      method: 'POST',
+      headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({ id: 1, board })
+    });
+    if (!postRes.ok) throw new Error('Could not save to Supabase: ' + await postRes.text());
+
+    alert(`Successfully recalculated ${totalRecalced} Dispatch Board routes in Supabase using Index math!`);
+  } catch (e) {
+    alert('Recalculate failed: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Recalc All Dispatch';
+  }
+};
+
+window.adminPushBuilderToDispatch = async function() {
+  if (!sb.isAdmin) {
+    openSbAuthModal(adminPushBuilderToDispatch);
+    return;
+  }
+  if (!state.chain.length) { alert('Build a route in Builder first.'); return; }
+
+  const btn = document.getElementById('btn-push-dispatch');
+  btn.disabled = true;
+  btn.textContent = 'Saving...';
+
+  try {
+    const getRes = await sbFetch('dispatch_board?id=eq.1&select=board');
+    if (!getRes.ok) throw new Error('Could not fetch dispatch_board: ' + await getRes.text());
+    const rows = await getRes.json();
+    const board = rows[0]?.board || { categories: [{ id: 'cat_mission', name: 'Mission Board Runs' }], routes: [] };
+
+    const cargo = Math.max(1, parseInt(document.getElementById('g-cargo').value, 10) || 1);
+    const cruise = Math.round((state.cruiseKmS || 0.35) * 1000);
+    const closed = state.chainCurBase === state.chainStartBase ? ' (Closed Loop)' : '';
+    const defTitle = `${state.chain.length}-Leg Route${closed}: ${state.chain[0].from.name} → ${state.chain[state.chain.length - 1].to.name}`;
+
+    const title = prompt('Enter title for this Dispatch Board route:', defTitle);
+    if (!title || !title.trim()) { btn.disabled = false; btn.textContent = '↑ Push to Dispatch'; return; }
+
+    let totalProfit = 0, totalJumps = 0, totalSec = 0, hasHoles = false, hasUnstable = false;
+    const legs = state.chain.map(leg => {
+      const units = leg.good.key === '__EMPTY__' ? 0 : Math.floor(cargo / leg.good.vol);
+      const profit = units * leg.profit;
+      const t = leg.customHops ? calcHopsTravelInfo(leg.from, leg.to, leg.customHops) : getTravelInfo(leg.from, leg.to);
+      totalProfit += profit;
+      if (t) {
+        totalJumps += t.jumps; totalSec += t.sec;
+        if (t.holes > 0) hasHoles = true;
+        if (t.unstable > 0) hasUnstable = true;
+      }
+      return {
+        fromName: leg.from.name, fromGrid: leg.from.grid || '', fromFaction: leg.from.factionName || '',
+        toName: leg.to.name, toGrid: leg.to.grid || '', toFaction: leg.to.factionName || '',
+        good: leg.good.key === '__EMPTY__' ? 'Empty Reposition' : leg.good.name,
+        isEmpty: leg.good.key === '__EMPTY__',
+        units, buy: leg.buy || 0, sell: leg.sell || 0, profit,
+        jumps: t ? t.jumps : 0, timeStr: t ? fmtTime(t.sec) : '',
+        path: buildDiscordPathStr(leg.from, leg.to, leg.customHops || null)
+      };
+    });
+
+    const now = new Date();
+    const dd = String(now.getDate()).padStart(2, '0'), mm = String(now.getMonth() + 1).padStart(2, '0');
+    const stamp = `${dd}/${mm}/${now.getFullYear() - 1190} AS`;
+
+    const shipTag = hasUnstable ? 'Unstable' : (hasHoles ? 'Jump Holes' : 'Gates Only');
+    const existingIdx = board.routes.findIndex(r => r.title.toLowerCase() === title.trim().toLowerCase());
+
+    const newRouteObj = {
+      id: existingIdx >= 0 ? board.routes[existingIdx].id : ('rt_' + Date.now()),
+      catId: existingIdx >= 0 ? board.routes[existingIdx].catId : (board.categories[0]?.id || 'cat_mission'),
+      title: title.trim(),
+      shipTag,
+      statusTag: 'VERIFIED',
+      totalProfit,
+      crHr: totalSec > 0 ? Math.round((totalProfit / totalSec) * 3600) : 0,
+      totalJumps,
+      timeStr: fmtTime(totalSec),
+      holdRef: cargo,
+      cruiseRef: cruise,
+      note: existingIdx >= 0 ? (board.routes[existingIdx].note || '') : '',
+      updatedAt: stamp,
+      legs
+    };
+
+    if (existingIdx >= 0) board.routes[existingIdx] = newRouteObj;
+    else board.routes.push(newRouteObj);
+
+    const postRes = await sbFetch('dispatch_board?on_conflict=id', {
+      method: 'POST',
+      headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({ id: 1, board })
+    });
+    if (!postRes.ok) throw new Error('Could not save route to Supabase: ' + await postRes.text());
+
+    alert(`Saved "${title.trim()}" to the Dispatch Board in Supabase!`);
+  } catch (e) {
+    alert('Push failed: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '↑ Push to Dispatch';
+  }
+};
+
 const BM_KEY = 'GatewayBookmarks_v1';
 state.bookmarks = [];
 
@@ -7128,6 +7326,7 @@ function renderBuilder() {
   }
   
   if (state.raw) saveUIState();	
+  updateDispatchAdminButtons();
   const tbody = document.getElementById('b-next-tbody');
   if (!state.chainCurBase || !state.apsp) { tbody.innerHTML = '<tr><td colspan="7" class="empty-state">Choose a starting base and click "Start Here".</td></tr>'; return; }
 
