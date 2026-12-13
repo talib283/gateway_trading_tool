@@ -3321,6 +3321,7 @@ function renderDispatchBoard() {
           <span class="db-rate">${fmtCompactHr(r.crHr)}</span>
           <span class="db-trip">${Number(r.totalJumps || 0)}j · ${esc(r.timeStr || '-')}</span>
           <button type="button" class="btn btn-secondary btn-sm" onclick="copyDispatchRouteDiscord('${esc(r.id)}', this)">Discord</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="openDispatchManifestBBCode('${esc(r.id)}')">Manifest BBCode</button>
           ${state.isAdmin ? `
             <button type="button" class="db-ico-btn" title="Move up" onclick="moveDispatchRoute('${esc(r.id)}',-1)">↑</button>
             <button type="button" class="db-ico-btn" title="Move down" onclick="moveDispatchRoute('${esc(r.id)}',1)">↓</button>
@@ -3419,6 +3420,59 @@ window.copyDispatchRouteDiscord = (id, btn) => {
     const orig = btn.textContent; btn.textContent = 'Copied!';
     setTimeout(() => btn.textContent = orig, 1400);
   });
+};
+
+function generateManifestBBCode(r) {
+  const legs = r.legs || [];
+  const rows = legs.map((l, i) => {
+    const good = l.isEmpty ? 'Empty Reposition' : (l.good || 'General Cargo');
+    const from = l.fromName || 'Unknown';
+    const to = l.toName || 'Unknown';
+    return `[tr]
+  [td][font=Open Sans][color=transparent][/color][size=10][color=#878992]${i + 1}[/color][/size][/font][/td]
+  [td][font=Open Sans][color=transparent].. » [/color][size=10][color=#878992]${good}[/color][/size][/font][/td]
+  [td][font=Open Sans][color=transparent].. » [/color][size=10][color=#616470]${from}[url=##]*[/url][/color][/size][/font][/td]
+  [td][font=Open Sans][color=transparent].. » [/color][size=10][color=#616470]${to}[url=##]*[/url][/color][/size][/font][/td]
+[/tr]`;
+  }).join('\n');
+
+  const subtitle = r.title || 'Details of the Circuit';
+
+  return `[table=#282b47]
+[tr]
+  [td][font=Open Sans][color=#616470][align=justify]
+[float=right][color=transparent][size=4].[/size][/color]
+[align=center]Department[color=transparent]...[/color]
+02[color=transparent]...[/color][/align][/float]
+[float=left][color=transparent][size=0].[/size][/color]
+[font=Montserrat][color=transparent].....[/color][size=13][b][color=#968d6e]»[/color][/b] [color=#8b2332]Manifest Order[/color][/size]
+[color=transparent].......[/color] [color=transparent]»[/color][size=10][color=#878992]${subtitle}[/color][/size][/font][/float]
+
+
+
+[color=transparent][size=5].[/size][/color][/align][/color][/font][/td]
+[/tr]
+[/table]
+[table=#282b47]
+[tr]
+  [td][font=Open Sans][color=transparent][/color][size=10][color=#878992]#[/color][/size][/font][/td]
+  [td][color=transparent][size=2].[/size][/color]
+[font=Open Sans][color=transparent]..[/color][size=10][color=#878992] [color=#8b2332]»[/color] Commodity[/color][/size][/font]
+[color=transparent][size=2].[/size][/color][/td]
+  [td][font=Open Sans][color=transparent]..[/color][size=10][color=#878992] [color=#8b2332]»[/color] Origin[/color][/size][/font][/td]
+  [td][font=Open Sans][color=transparent]..[/color][size=10][color=#878992] [color=#8b2332]»[/color] Destination[/color][/size][/font][/td]
+[/tr]
+${rows}
+[/table]`;
+}
+
+window.openDispatchManifestBBCode = function(id) {
+  const r = (dispatchBoard.routes || []).find(x => x.id === id);
+  if (!r) return;
+  document.getElementById('bbcode-career-switch')?.classList.add('hidden');
+  document.getElementById('bbcode-pre').textContent = generateManifestBBCode(r);
+  document.getElementById('bbcode-copy-btn').textContent = 'Copy BBCode';
+  document.getElementById('bbcode-modal').classList.remove('hidden');
 };
 
 // --- Admin Category CRUD ---
