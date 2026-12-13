@@ -361,18 +361,26 @@
   .sec-sector-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
   .sec-sector-name { font-weight: 700; color: #f8fafc; font-size: 13px; }
 
-  .bolo-card { background: var(--panel); border: 1px solid #1e2738; border-radius: 8px; padding: 12px 15px; display: flex; flex-direction: column; gap: 7px; transition: border-color 0.14s; }
+  .bolo-card { background: var(--panel); border: 1px solid #1e2738; border-radius: 8px; overflow: hidden; transition: border-color 0.14s; }
   .bolo-card:hover { border-color: #324059; }
   .bolo-card.thr-kos { border-left: 2px solid #e11d48; }
   .bolo-card.thr-hostile { border-left: 2px solid var(--amber); }
   .bolo-card.thr-monitor { border-left: 2px solid #64748b; }
-  .bolo-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 14px; }
-  .bolo-id-row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; min-width: 240px; flex: 1; }
-  .bolo-name { font-size: 15px; font-weight: 700; color: #f8fafc; }
-  .bolo-ship-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: #cbd5e1; }
+  .bolo-card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 14px; padding: 11px 15px; cursor: pointer; background: #0c1017; user-select: none; }
+  .bolo-card-head:hover { background: #111621; }
+  .bolo-left { display: flex; align-items: center; gap: 9px; min-width: 240px; flex: 1; flex-wrap: wrap; }
+  .bolo-chev { font-family: Consolas, monospace; font-size: 12px; color: var(--gold); width: 14px; text-align: center; transition: transform 0.14s; }
+  .bolo-card.open .bolo-chev { transform: rotate(90deg); }
+  .bolo-card-wrap { display: grid; grid-template-rows: 0fr; opacity: 0; border-top: 1px solid transparent; transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, border-color 0.2s ease; }
+  .bolo-card.open .bolo-card-wrap { grid-template-rows: 1fr; opacity: 1; border-top-color: #18202f; }
+  .bolo-card-inner { overflow: hidden; }
+  .bolo-card-body { padding: 12px 15px; background: #090c12; display: flex; flex-direction: column; gap: 8px; }
+  .bolo-id-row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  .bolo-name { font-size: 14.5px; font-weight: 700; color: #f8fafc; }
+  .bolo-ship-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: #cbd5e1; margin-top: 3px; }
   .bolo-ship-name { font-family: Consolas, monospace; color: var(--gold); font-size: 11.5px; }
   .bolo-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: Consolas, monospace; font-size: 11.5px; }
-  .bolo-notes { font-size: 12.5px; color: #94a3b8; background: #090c12; border: 1px solid #18202f; border-radius: 5px; padding: 7px 10px; line-height: 1.5; }
+  .bolo-notes { font-size: 12.5px; color: #94a3b8; background: #080b10; border: 1px solid #18202f; border-radius: 5px; padding: 9px 12px; line-height: 1.5; }
   .thr-badge-kos { background: #451a24; color: #fca5a5; border: 1px solid #991b2b; }
   .thr-badge-hostile { background: #422006; color: #fcd34d; border: 1px solid #92400e; }
   .thr-badge-monitor { background: #161d29; color: #cbd5e1; border: 1px solid #334155; }
@@ -3757,6 +3765,7 @@ window.deleteDispatchRoute = async function(id) {
 const INTEL_SHIP_CLASSES = ['Snub', 'Transport', 'Gunboat', 'Cruiser+', 'Unknown'];
 let securityIntelRows = [];
 let _secActiveClass = 'ALL';
+let _secExpanded = new Set();
 let _secEditPilotId = null;
 let _secEditSectorId = null;
 
@@ -3867,41 +3876,53 @@ function renderSecurityIntel() {
   list.innerHTML = filtered.map(r => {
     const d = r.data || {};
     const thr = d.threat || 'HOSTILE';
+    const isOpen = _secExpanded.has(r.id);
     const cardCls = thr === 'KOS' ? 'thr-kos' : (thr === 'HOSTILE' ? 'thr-hostile' : 'thr-monitor');
     const badgeCls = thr === 'KOS' ? 'thr-badge-kos' : (thr === 'HOSTILE' ? 'thr-badge-hostile' : 'thr-badge-monitor');
     const sc = INTEL_SHIP_CLASSES.includes(d.shipClass) ? d.shipClass : 'Unknown';
 
-    return `<div class="bolo-card ${cardCls}">
-      <div class="bolo-top">
-        <div style="flex:1; min-width:250px;">
-          <div class="bolo-id-row">
-            <span class="tag ${badgeCls}">${esc(thr)}</span>
-            <span class="bolo-name">${esc(d.name || 'Unknown')}</span>
-            ${d.affiliation ? `<span class="tag">${esc(d.affiliation)}</span>` : ''}
-            ${d.attitude ? `<span class="tag" style="background:transparent; border:1px solid #283447; color:#94a3b8;">${esc(d.attitude)}</span>` : ''}
-          </div>
-          <div class="bolo-ship-line" style="margin-top:5px;">
-            <span class="tag tag-grid" style="margin:0;">${esc(sc)}</span>
-            ${d.shipModel ? `<strong>${esc(d.shipModel)}</strong>` : '<span class="sub" style="display:inline;">Model unknown</span>'}
-            ${d.reportedBy ? `<span class="sub" style="display:inline; margin-left:4px;">· Reported by: <strong style="color:#cbd5e1;">${esc(d.reportedBy)}</strong></span>` : ''}
-            ${d.shipName ? `<span class="bolo-ship-name">"${esc(d.shipName)}"</span>` : ''}
+    return `<div class="bolo-card ${cardCls} ${isOpen ? 'open' : ''}">
+      <div class="bolo-card-head" onclick="toggleBoloCard(this, '${esc(r.id)}')">
+        <div class="bolo-left" style="flex-wrap:nowrap; align-items:flex-start;">
+          <span class="bolo-chev" style="margin-top:2px; flex-shrink:0;">▸</span>
+          <div style="min-width:0; flex:1;">
+            <div class="bolo-id-row">
+              <span class="tag ${badgeCls}" style="margin:0;">${esc(thr)}</span>
+              <span class="bolo-name">${esc(d.name || 'Unknown')}</span>
+              ${d.affiliation ? `<span class="tag" style="margin:0;">${esc(d.affiliation)}</span>` : ''}
+              <span class="tag tag-grid" style="margin:0;">${esc(sc)}</span>
+            </div>
+            <div class="bolo-ship-line">
+              ${d.shipModel ? `<strong>${esc(d.shipModel)}</strong>` : '<span class="sub" style="display:inline;">Model unknown</span>'}
+              ${d.lastSeen ? `<span style="color:var(--muted);">· Seen:</span> <strong style="color:#e2e8f0;">${esc(d.lastSeen)}</strong>` : ''}
+            </div>
           </div>
         </div>
-
-        <div class="bolo-meta">
-          ${d.lastSeen ? `<span class="tag tag-hole" style="margin:0;">Last Seen: ${esc(d.lastSeen)}</span>` : ''}
+        <div class="bolo-meta" onclick="event.stopPropagation()">
           ${d.spottedDate ? `<span class="arc-date">[${esc(fmtMsgDate(d.spottedDate))}]</span>` : ''}
           <button type="button" class="btn btn-secondary btn-sm" onclick="copyIntelBoloDiscord('${esc(r.id)}', this)">Discord</button>
           <button type="button" class="btn btn-secondary btn-sm" onclick="openIntelPilotModal('${esc(r.id)}')">Edit</button>
           ${state.isAdmin ? `<button type="button" class="btn btn-secondary btn-sm" style="color:#ff94a4;" onclick="deleteIntelRow('${esc(r.id)}')">×</button>` : ''}
         </div>
       </div>
-      ${d.notes ? `<div class="bolo-notes">${esc(d.notes)}</div>` : ''}
+      <div class="bolo-card-wrap"><div class="bolo-card-inner"><div class="bolo-card-body">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:12px; color:#cbd5e1;">
+          ${d.attitude ? `<span><strong>Behavior:</strong> ${esc(d.attitude)}</span>` : ''}
+          ${d.reportedBy ? `<span>· <strong>Reported by:</strong> ${esc(d.reportedBy)}</span>` : ''}
+        </div>
+        ${d.notes ? `<div class="bolo-notes"><strong>Intel Notes:</strong> ${esc(d.notes)}</div>` : '<div class="sub" style="font-style:italic;">No tactical notes logged.</div>'}
+      </div></div></div>
     </div>`;
   }).join('');
 }
 
 window.setIntelShipClass = sc => { _secActiveClass = sc; renderSecurityIntel(); };
+window.toggleBoloCard = (el, id) => {
+  const card = el?.closest ? el.closest('.bolo-card') : null;
+  const willOpen = !_secExpanded.has(id);
+  if (willOpen) _secExpanded.add(id); else _secExpanded.delete(id);
+  if (card) card.classList.toggle('open', willOpen);
+};
 
 window.copyIntelBoloDiscord = (id, btn) => {
   const r = securityIntelRows.find(x => x.id === id);
