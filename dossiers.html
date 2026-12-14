@@ -293,22 +293,47 @@
   .mcell.gate.s-2 { background: rgba(197, 179, 88, 0.14); border-color: var(--gold); color: var(--gold-bright); box-shadow: 0 0 12px rgba(197,179,88,0.18); }
   .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); background: var(--panel); border: 1px dashed var(--border); border-radius: 8px; }
 
-  /* Cell Tooltip Card */
+ /* Cell Tooltip Card */
   .car-tooltip {
     position: fixed;
     z-index: 10000;
     pointer-events: none;
-    background: #0b0f16;
-    border: 1px solid var(--gold);
-    border-radius: 6px;
-    padding: 9px 12px;
-    box-shadow: 0 10px 28px rgba(0,0,0,0.85), 0 0 12px rgba(197,179,88,0.2);
-    min-width: 190px;
-    max-width: 290px;
+    background: #0c1017;
+    border: 1px solid #212a3b;
+    border-left: 2px solid var(--gold);
+    border-radius: 4px;
+    padding: 0;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.78);
+    min-width: 215px;
+    max-width: 320px;
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(3px);
     transition: opacity 0.08s ease, transform 0.08s ease;
+    overflow: hidden;
   }
+  .car-tooltip.visible { opacity: 1; transform: translateY(0); }
+  .car-tooltip.tip-log  { border-left-color: var(--gold); }
+  .car-tooltip.tip-sec  { border-left-color: #e11d48; }
+  .car-tooltip.tip-def  { border-left-color: #94a3b8; }
+  .car-tooltip.tip-gate { border-left-color: var(--gold-bright); }
+
+  .ctip-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 11px;
+    background: #090c12;
+    border-bottom: 1px solid #18202f;
+    font-family: Consolas, monospace;
+  }
+  .ctip-track { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; }
+  .ctip-idx { font-size: 10px; color: var(--muted); }
+  .ctip-body { padding: 9px 11px; }
+  .ctip-title { font-size: 12.5px; font-weight: 600; color: #f1f5f9; line-height: 1.45; white-space: pre-line; margin-bottom: 8px; }
+  .ctip-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+  .ctip-tag { font-size: 10.5px; color: var(--gold-bright); font-family: Consolas, monospace; background: #080b10; border: 1px solid #222c3e; padding: 1px 6px; border-radius: 3px; }
+  .ctip-adm { padding: 5px 11px; background: #090c12; border-top: 1px solid #18202f; font-size: 10px; font-family: Consolas, monospace; color: var(--muted); }
   .car-tooltip.visible {
     opacity: 1;
     transform: translateY(0);
@@ -3068,31 +3093,34 @@ window.showCarTip = function(el) {
   const meta = TRACK_METAS[track] || { name: track.toUpperCase(), col: 'var(--gold)' };
   const missionTitle = careerNames[track]?.[idx] || `Mission #${idx + 1}`;
 
+  tip.classList.remove('tip-log', 'tip-sec', 'tip-def', 'tip-gate');
+  if (track === 'l1' || track === 'l2') tip.classList.add('tip-log');
+  else if (track === 's1' || track === 's2') tip.classList.add('tip-sec');
+  else if (track === 'g1') tip.classList.add('tip-gate');
+  else tip.classList.add('tip-def');
+
   const stBadge = s === 2
-    ? `<span class="tag tag-active" style="font-size:9.5px; padding:1px 5px;">✓ COMPLETE</span>`
+    ? `<span class="tag tag-active" style="border-radius:3px; font-family:Consolas,monospace; font-size:9.5px; padding:2px 6px;">✓ COMPLETE</span>`
     : (s === 1
-      ? `<span class="tag tag-pending" style="font-size:9.5px; padding:1px 5px;">● IN PROGRESS</span>`
-      : `<span class="tag" style="font-size:9.5px; padding:1px 5px; background:#161d29; border:1px solid #28374d; color:var(--muted);">○ NOT STARTED</span>`);
+      ? `<span class="tag tag-pending" style="border-radius:3px; font-family:Consolas,monospace; font-size:9.5px; padding:2px 6px;">▸ IN PROGRESS</span>`
+      : `<span class="tag" style="border-radius:3px; font-family:Consolas,monospace; font-size:9.5px; padding:2px 6px; background:#090c12; border:1px solid #1e2738; color:var(--muted);">– PENDING</span>`);
 
-  const noteHtml = n
-    ? `<div style="font-size:11px; color:var(--gold-bright); font-family:Consolas,monospace; margin-top:5px; background:rgba(197,179,88,0.1); border-left:2px solid var(--gold); padding:2px 6px; border-radius:2px;">Tag: <strong>${esc(n)}</strong></div>`
-    : '';
-
-  const adminHint = state.isAdmin
-    ? `<div style="font-size:10px; color:var(--muted); margin-top:5px; border-top:1px dashed #1e2634; padding-top:4px;">Click cell to edit progress</div>`
-    : '';
+  const noteHtml = n ? `<span class="ctip-tag">TAG: ${esc(n)}</span>` : '';
+  const adminHtml = state.isAdmin ? `<div class="ctip-adm">Click cell to update progress</div>` : '';
 
   tip.innerHTML = `
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:3px;">
-      <span style="font-size:9.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:${meta.col};">${esc(meta.name)}</span>
-      <span style="font-size:9px; font-family:Consolas,monospace; color:var(--muted);">#${idx + 1}</span>
+    <div class="ctip-head">
+      <span class="ctip-track" style="color:${meta.col};">${esc(meta.name)}</span>
+      <span class="ctip-idx">#${String(idx + 1).padStart(2, '0')}</span>
     </div>
-    <div style="font-size:12.5px; font-weight:700; color:#f8fafc; line-height:1.3; margin-bottom:6px;">${esc(missionTitle)}</div>
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:4px;">
-      ${stBadge}
+    <div class="ctip-body">
+      <div class="ctip-title">${esc(missionTitle)}</div>
+      <div class="ctip-foot">
+        ${stBadge}
+        ${noteHtml}
+      </div>
     </div>
-    ${noteHtml}
-    ${adminHint}
+    ${adminHtml}
   `;
 
   tip.classList.remove('hidden');
@@ -3106,9 +3134,7 @@ window.showCarTip = function(el) {
   left = Math.max(10, Math.min(window.innerWidth - tipW - 10, left));
 
   let top = rect.top - tipH - 8;
-  if (top < 10) {
-    top = rect.bottom + 8;
-  }
+  if (top < 10) top = rect.bottom + 8;
 
   tip.style.left = `${Math.round(left)}px`;
   tip.style.top = `${Math.round(top)}px`;
