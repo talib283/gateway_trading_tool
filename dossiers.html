@@ -86,6 +86,7 @@
   .tag-active { background: #064e3b; color: #6ee7b7; border: 1px solid #065f46; }
   .tag-pending { background: #422006; color: #fcd34d; border: 1px solid #78350f; }
   .tag-inactive { background: #451a24; color: #fca5a5; border: 1px solid #7f1d2d; }
+  .tag-illegal { background: #451a24; color: #fca5a5; border: 1px solid #7f1d2d; }
   .tag-gold { background: #422006; color: var(--gold-bright); border: 1px solid var(--gold); }
 
   .form-card { background: #0c1017; border: 1px solid #1e2738; border-radius: 10px; padding: 26px 28px; max-width: 980px; margin: 0 auto; box-shadow: 0 10px 32px rgba(0,0,0,0.45); }
@@ -229,43 +230,67 @@
 
   .car-board { display: flex; flex-direction: column; gap: 8px; overflow-x: auto; }
   .car-head, .car-row { display: grid; grid-template-columns: 120px minmax(140px, 1fr) 107px 142px 44px 142px 254px 65px; gap: 12px; align-items: center; min-width: 1100px; }
-  .car-head { padding: 7px 16px; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--gold); font-weight: 700; }
+
+  /* Flat Left-Aligned Column Headers (Matches Header Nav Accent) */
+  .car-head { padding: 6px 16px 4px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.9px; color: #7e8fa8; font-weight: 700; }
   .car-head div { white-space: nowrap; }
-  .car-row { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 10px 16px; box-shadow: 0 3px 12px rgba(0,0,0,0.28); }
+  .car-head .ch-rank { text-align: right; padding-right: 12px; }
+  .car-head .ch-col span { display: block; padding-bottom: 5px; border-bottom: 1px solid #1e2738; color: var(--gold); }
+  .car-head .ch-entry { padding-right: 14px; }
+  .car-head .ch-entry span { border-bottom-color: #2f3b52; color: #94a3b8; }
+  .car-head .ch-stg span { border-image: linear-gradient(90deg, rgba(197,179,88,0.6), rgba(200,30,51,0.6)) 1; }
+  .car-head .ch-gate { text-align: left; }
+  .car-head .ch-gate span { border-bottom-color: rgba(197,179,88,0.6); color: var(--gold-bright); }
+  .car-head .ch-s3 { padding-left: 14px; }
+  .car-head .ch-s3 span { border-bottom-color: rgba(148,163,184,0.45); color: #cbd5e1; }
+
+  /* Flat Matte Row Cards (Matches .dcard / .search-row / .car-toolbar) */
+  .car-row { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 10px 16px; box-shadow: 0 3px 12px rgba(0,0,0,0.28); transition: border-color 0.14s ease; }
   .car-row:hover { border-color: #364359; }
-  .car-rank { text-align: right; line-height: 1.25; }
+  .car-rank { text-align: right; line-height: 1.25; padding-right: 12px; height: 42px; display: flex; flex-direction: column; justify-content: center; border-right: 1px solid #1e2738; }
   .car-rank-pos { font-weight: 700; font-style: italic; font-size: 13px; color: var(--gold-bright); }
   .car-rank-dept { font-size: 10.5px; color: var(--muted); }
-  .car-who-name { font-weight: 700; font-size: 14.5px; color: #f8fafc; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .car-who-name { font-weight: 700; font-size: 14.5px; color: #f8fafc; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 10px; }
   .car-who-name:hover { color: var(--gold-bright); }
 
   .car-tracks { display: flex; flex-direction: column; gap: 6px; }
   .car-track-line { display: flex; align-items: center; gap: 5px; }
-  .car-track-lbl { width: 32px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
-  .car-lbl-log { color: var(--gold); }
-  .car-lbl-sec { color: #f87171; }
-  .car-entry-wrap { display: flex; align-items: center; gap: 5px; justify-content: flex-start; padding-right: 13px; border-right: 1px solid transparent; border-image: linear-gradient(to bottom, transparent, #364359 22%, #364359 78%, transparent) 1; min-height: 62px; }
-  .car-s3-wrap { display: flex; align-items: center; gap: 5px; padding-left: 13px; border-left: 1px solid transparent; border-image: linear-gradient(to bottom, transparent, #364359 22%, #364359 78%, transparent) 1; min-height: 62px; }
-
-  .mcell { width: 44px; height: 28px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); font-family: Consolas, monospace; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; user-select: none; transition: all 0.12s; padding: 0 2px; overflow: hidden; flex-shrink: 0; }
-  .mcell.adm { cursor: pointer; }
-  .mcell.adm:hover { transform: translateY(-1px); border-color: var(--gold-bright); }
-  /* Logistics: Faded -> Gold */
-  .mcell.t-log.s-0 { background: #151209; border-color: #362d14; color: #6e5f32; }
-  .mcell.t-log.s-1 { background: #2e2309; border-color: #a17c22; color: #fde047; }
-  .mcell.t-log.s-2 { background: #543f10; border-color: #d4b44a; color: #fef9c3; box-shadow: 0 0 8px rgba(212,180,74,0.25); }
-
-  /* Security: Faded -> Crimson */
-  .mcell.t-sec.s-0 { background: #170b0f; border-color: #3b1620; color: #753846; }
-  .mcell.t-sec.s-1 { background: #3b111b; border-color: #b8283e; color: #fda4af; }
-  .mcell.t-sec.s-2 { background: #6e1423; border-color: #e11d48; color: #ffe4e6; box-shadow: 0 0 8px rgba(225,29,72,0.28); }
-
-  /* Gate & Stage 3: Default Slate -> Platinum */
-  .mcell.t-def.s-0 { background: #0c1017; border-color: #222b3a; color: #526075; }
-  .mcell.t-def.s-1 { background: #1b2433; border-color: #64748b; color: #cbd5e1; }
-  .mcell.t-def.s-2 { background: #2d3c52; border-color: #cbd5e1; color: #ffffff; box-shadow: 0 0 8px rgba(203,213,225,0.22); }
+  .car-entry-wrap { display: flex; align-items: center; gap: 5px; justify-content: flex-start; padding-right: 13px; border-right: 1px solid #1e2738; min-height: 62px; }
+  .car-s3-wrap { display: flex; align-items: center; gap: 5px; padding-left: 13px; border-left: 1px solid #1e2738; min-height: 62px; }
   .car-gate-wrap { display: flex; align-items: center; justify-content: flex-start; }
-  .mcell.gate, .mcell.s3 { width: 44px; height: 62px; font-size: 12.5px; flex-shrink: 0; }
+
+  /* Flat Telemetry Cells (No 3D bevels, sharp 3px corners, 2px status bar) */
+  .mcell { position: relative; width: 44px; height: 28px; border-radius: 3px; border: 1px solid var(--border); background: #090c12; color: var(--muted); font-family: Consolas, monospace; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; user-select: none; transition: border-color 0.12s, background 0.12s, box-shadow 0.12s; padding: 0 2px; overflow: hidden; flex-shrink: 0; }
+  .mcell.adm { cursor: pointer; }
+  .mcell.adm:hover { border-color: var(--gold-bright); }
+
+  /* Pending: quiet matte tick */
+  .mcell.s-0:empty::after { content: ''; width: 6px; height: 2px; background: currentColor; opacity: 0.45; }
+
+  /* In-Progress: flat 2px bottom indicator bar */
+  .mcell.s-1::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: currentColor; opacity: 0.85; }
+
+  /* Complete: flat 2px top indicator cap */
+  .mcell.s-2::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: currentColor; opacity: 0.9; }
+
+  /* Logistics: Matte Gold */
+  .mcell.t-log.s-0 { background: #0b0d12; border-color: #241f13; color: #5c4f2b; }
+  .mcell.t-log.s-1 { background: rgba(197, 179, 88, 0.08); border-color: rgba(197, 179, 88, 0.42); color: var(--gold-bright); }
+  .mcell.t-log.s-2 { background: rgba(197, 179, 88, 0.17); border-color: var(--gold); color: var(--gold-bright); box-shadow: 0 0 10px rgba(197,179,88,0.14); }
+
+  /* Security: Matte Crimson */
+  .mcell.t-sec.s-0 { background: #0c0a0d; border-color: #2a151c; color: #6b313e; }
+  .mcell.t-sec.s-1 { background: rgba(200, 30, 51, 0.11); border-color: rgba(225, 29, 72, 0.48); color: #fda4af; }
+  .mcell.t-sec.s-2 { background: rgba(200, 30, 51, 0.22); border-color: #e11d48; color: #ffe4e6; box-shadow: 0 0 10px rgba(225,29,72,0.16); }
+
+  /* Entry, Gate & Stage 3: Matte Slate -> Steel */
+  .mcell.t-def.s-0 { background: #090c12; border-color: #192130; color: #475569; }
+  .mcell.t-def.s-1 { background: rgba(148, 163, 184, 0.09); border-color: #475569; color: #e2e8f0; }
+  .mcell.t-def.s-2 { background: rgba(148, 163, 184, 0.16); border-color: #94a3b8; color: #f8fafc; box-shadow: 0 0 10px rgba(148,163,184,0.12); }
+
+  .mcell.gate, .mcell.s3 { width: 44px; height: 62px; font-size: 13px; flex-shrink: 0; }
+  /* Gate milestone: gold highlight matching .tab.active */
+  .mcell.gate.s-2 { background: rgba(197, 179, 88, 0.14); border-color: var(--gold); color: var(--gold-bright); box-shadow: 0 0 12px rgba(197,179,88,0.18); }
   .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); background: var(--panel); border: 1px dashed var(--border); border-radius: 8px; }
 
   /* Cell Tooltip Card */
@@ -2942,8 +2967,10 @@ function renderCareers() {
 
   const cellHtml = (itemId, track, idx, cell, extraCls = '') => {
     const tCls = (track === 'l1' || track === 'l2') ? 't-log' : ((track === 's1' || track === 's2') ? 't-sec' : 't-def');
-    const fallback = extraCls === 'gate' ? '★' : (idx + 1);
-    const label = cell.n ? esc(cell.n.slice(0, 4)) : (cell.s === 2 ? '✓' : fallback);
+    const glyph = extraCls === 'gate'
+      ? (cell.s === 2 ? '✓' : (cell.s === 1 ? '◈' : '◇'))
+      : (cell.s === 2 ? '✓' : (cell.s === 1 ? '▸' : ''));
+    const label = cell.n ? esc(cell.n.slice(0, 4)) : glyph;
     const admCls = state.isAdmin ? 'adm' : '';
     const click = state.isAdmin ? `onclick="openCareerCell('${esc(itemId)}','${track}',${idx})"` : '';
     return `<div class="mcell ${tCls} s-${cell.s} ${extraCls} ${admCls}" 
@@ -2957,13 +2984,13 @@ function renderCareers() {
   };
 
   let html = `<div class="car-head">
-    <div style="text-align:right;">Rank</div>
+    <div class="ch-rank">Rank</div>
     <div>Personnel</div>
-    <div>Entry</div>
-    <div>Stage 1</div>
-    <div>Gate</div>
-    <div>Stage 2</div>
-    <div style="padding-left:14px;">Stage 3</div>
+    <div class="ch-col ch-entry"><span>Entry</span></div>
+    <div class="ch-col ch-stg"><span>Stage 1</span></div>
+    <div class="ch-col ch-gate"><span>Gate</span></div>
+    <div class="ch-col ch-stg"><span>Stage 2</span></div>
+    <div class="ch-col ch-s3"><span>Stage 3</span></div>
     <div></div>
   </div>`;
 
@@ -3313,7 +3340,6 @@ function buildCareerTableOnlyBBCode(items) {
 [font=Open Sans][color=transparent]..[/color][size=10][color=#ced5e0][b]${d.name || ''}[/b][/color]
 [color=transparent]..[/color][color=#968d6e]${d.position || '-'}[/color] [color=#616470]· ${d.department || '-'}[/color][/size][color=transparent].[/color][/font]
 [color=transparent][size=2].[/size][/color][/td]
-    [td][font=Consolas][color=transparent].. [/color][size=10][color=#cbd5e1]■[/color] [color=#cbd5e1]■[/color][/size][color=transparent].[/color][/font][/td]
     [td][font=Consolas][color=transparent]..[/color][size=10]${l1}
 [color=transparent]..[/color]${s1}[/size][color=transparent]..[/color][/font][/td]
     [td][align=center][font=Open Sans][color=transparent].[/color][size=12]${g1}[/size][color=transparent].[/color][/font][/align][/td]
@@ -3328,7 +3354,6 @@ function buildCareerTableOnlyBBCode(items) {
     [td][color=transparent][size=2].[/size][/color]
 [font=Open Sans][color=transparent]..[/color][size=10][color=#878992][color=#8b2332]»[/color] Personnel[/color][/size][color=transparent]..[/color][/font]
 [color=transparent][size=2].[/size][/color][/td]
-    [td][font=Open Sans][color=transparent]..[/color][size=10][color=#878992][color=#8b2332]»[/color] Entry[/color][/size][color=transparent]..[/color][/font][/td]
     [td][font=Open Sans][color=transparent]..[/color][size=10][color=#878992][color=#8b2332]»[/color] Stage 1[/color][/size][color=transparent]..[/color][/font][/td]
     [td][font=Open Sans][color=transparent]..[/color][size=10][color=#878992][color=#8b2332]»[/color] Gate[/color][/size][color=transparent]..[/color][/font][/td]
     [td][font=Open Sans][color=transparent]..[/color][size=10][color=#878992][color=#8b2332]»[/color] Stage 2[/color][/size][color=transparent]..[/color][/font][/td]
@@ -3366,7 +3391,6 @@ function buildIndividualCareerDetailBBCode(item) {
     : (cell.s === 1 ? '[color=#d49b42]In Progress[/color]' : '[color=#616470]Pending[/color]');
 
   const sections = [
-    ['Entry', '[color=#cbd5e1]INIT[/color]', 'p0'],
     ['Stage 1', '[color=#968d6e]LOG[/color]', 'l1'],
     ['Stage 1', '[color=#8b2332]SEC[/color]', 's1'],
     ['Gate', '[color=#cbd5e1]1 → 2[/color]', 'g1'],
