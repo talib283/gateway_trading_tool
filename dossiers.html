@@ -47,6 +47,48 @@
   .tab { background: var(--panel); border: 1px solid var(--border); color: var(--muted); padding: 8px 16px; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 12.5px; transition: all 0.15s; }
   .tab:hover { color: #fff; border-color: #3b4861; background: #161e2b; }
   .tab.active { background: var(--panel2); border-color: var(--gold); color: var(--gold-bright); box-shadow: 0 0 12px rgba(197,179,88,0.15); }
+  
+  /* Pillar Dropdown Navigation */
+  .nav-dd { position: relative; }
+  .nav-dd-btn {
+    background: var(--panel); border: 1px solid var(--border); color: var(--muted);
+    padding: 8px 14px; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 12.5px;
+    display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease; white-space: nowrap;
+  }
+  .nav-dd-btn:hover, .nav-dd.open > .nav-dd-btn { color: #fff; border-color: #3b4861; background: #161e2b; }
+  .nav-dd.active > .nav-dd-btn {
+    background: var(--panel2); border-color: var(--gold); color: #f8fafc;
+    box-shadow: 0 0 12px rgba(197,179,88,0.15);
+  }
+  .nav-dd-sub { color: var(--gold-bright); font-weight: 700; }
+  .nav-dd-caret { font-size: 10px; color: var(--muted); transition: transform 0.16s ease, color 0.15s ease; margin-left: 1px; }
+  .nav-dd.active > .nav-dd-btn .nav-dd-caret { color: var(--gold); }
+  .nav-dd.open > .nav-dd-btn .nav-dd-caret { transform: rotate(180deg); }
+  @media (hover: hover) { .nav-dd:not(.picked):hover > .nav-dd-btn .nav-dd-caret { transform: rotate(180deg); } }
+
+  .nav-menu {
+    position: absolute; top: calc(100% + 6px); left: 0; min-width: 225px; z-index: 950;
+    background: #0c1017; border: 1px solid #263145; border-top: 2px solid var(--gold);
+    border-radius: 7px; padding: 5px; box-shadow: 0 14px 34px rgba(0,0,0,0.72);
+    display: flex; flex-direction: column; gap: 2px;
+    opacity: 0; transform: translateY(-6px) scale(0.98); pointer-events: none;
+    transition: opacity 0.16s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .nav-menu::before { content: ''; position: absolute; left: 0; right: 0; top: -8px; height: 8px; }
+  .nav-dd.open > .nav-menu { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+  @media (hover: hover) { .nav-dd:not(.picked):hover > .nav-menu { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; } }
+
+  .nav-dd-item {
+    width: 100%; background: transparent; border: 1px solid transparent; border-radius: 5px;
+    padding: 8px 10px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 1px;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .nav-dd-item:hover { background: #141a26; border-color: #263145; }
+  .nav-dd-item.active { background: #161d2b; border-color: rgba(197,179,88,0.45); }
+  .nav-dd-it-title { font-size: 12.5px; font-weight: 600; color: #e2e8f0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .nav-dd-item.active .nav-dd-it-title { color: var(--gold-bright); }
+  .nav-dd-item.active .nav-dd-it-title::after { content: '●'; font-size: 8px; color: var(--gold-bright); }
+  .nav-dd-it-sub { font-size: 10.5px; color: var(--muted); }
 
   .search-row { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: center; box-shadow: 0 4px 16px rgba(0,0,0,0.35); }
   .search-row input, .search-row select { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 7px 11px; border-radius: 5px; font-size: 13px; transition: border-color 0.15s; }
@@ -533,6 +575,177 @@
   }
   .vol-meta { font-family: Consolas, monospace; font-size: 10.5px; color: var(--muted); }
   
+  /* DSAce Flight Data Studio */
+  .dsa-head {
+    background: linear-gradient(135deg, #111622 0%, #0b0e15 100%);
+    border: 1px solid var(--border); border-left: 2px solid var(--gold);
+    border-radius: 8px; padding: 11px 16px; margin-bottom: 14px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+  }
+  .dsa-head-left, .dsa-head-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .dsa-title-edit {
+    display: flex; align-items: center; background: #07090d; border: 1px solid #1e2738;
+    border-radius: 5px; overflow: hidden;
+  }
+  .dsa-title-edit:focus-within { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(197,179,88,0.14); }
+  .dsa-title-edit span {
+    padding: 0 9px; font-family: Consolas, monospace; font-size: 10px; color: var(--gold);
+    background: #0b0f17; border-right: 1px solid #1e2738; height: 29px;
+    display: inline-flex; align-items: center; letter-spacing: 0.6px; text-transform: uppercase;
+  }
+  .dsa-title-edit input {
+    background: transparent; border: none; color: #f8fafc; padding: 4px 10px;
+    font-size: 12.5px; font-weight: 700; width: 175px; outline: none;
+  }
+
+  .dsa-view-tabs { display: inline-flex; background: #07090d; border: 1px solid #1e2738; border-radius: 6px; padding: 3px; gap: 3px; }
+  .dsa-vtab {
+    background: transparent; border: 1px solid transparent; color: #7e8fa8;
+    padding: 5px 13px; border-radius: 4px; font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: all 0.14s ease; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .dsa-vtab:hover { color: #f8fafc; background: rgba(255,255,255,0.03); }
+  .dsa-vtab.active { background: #161d2b; border-color: rgba(197,179,88,0.55); color: var(--gold-bright); box-shadow: 0 0 10px rgba(197,179,88,0.12); }
+
+  .dsa-seg { display: inline-flex; background: #07090d; border: 1px solid #1e2738; border-radius: 5px; padding: 2px; gap: 2px; }
+  .dsa-seg button { background: transparent; border: 1px solid transparent; color: var(--muted); padding: 4px 9px; border-radius: 4px; font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.12s; }
+  .dsa-seg button.active { background: #161d2b; border-color: rgba(197,179,88,0.45); color: var(--gold-bright); }
+
+  .dsa-studio { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 980px) { .dsa-studio { grid-template-columns: 1fr; } }
+
+  .dsa-rail { display: flex; flex-direction: column; gap: 10px; position: sticky; top: 82px; max-height: calc(100vh - 96px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #273246 #080b10; }
+  @media (max-width: 980px) { .dsa-rail { position: static; max-height: none; } }
+
+  .dsa-rail-box {
+    background: var(--panel); border: 1px solid #1e2738; border-radius: 8px;
+    padding: 11px 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.32); display: flex; flex-direction: column; gap: 9px;
+  }
+  .dsa-rail-hdr {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 6px; border-bottom: 1px solid #18202f;
+  }
+  .dsa-rail-hdr strong { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.8px; color: #e2e8f0; display: flex; align-items: center; gap: 7px; }
+
+  .dsa-spk-stack { display: flex; flex-direction: column; gap: 6px; max-height: clamp(135px, 25vh, 270px); overflow-y: auto; padding-right: 2px; }
+  .dsa-spk-card {
+    background: #090d13; border: 1px solid #1b2434; border-left: 2px solid var(--spk-col, var(--gold));
+    border-radius: 6px; padding: 6px 9px; display: flex; flex-direction: column; gap: 5px;
+    transition: border-color 0.14s, opacity 0.14s;
+  }
+  .dsa-spk-card.muted { opacity: 0.45; }
+  .dsa-spk-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .dsa-spk-name { font-family: Consolas, monospace; font-size: 12px; font-weight: 700; color: var(--spk-col, #f8fafc); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dsa-spk-toggle {
+    font-family: Consolas, monospace; font-size: 9.5px; font-weight: 700; padding: 2px 7px;
+    border-radius: 3px; cursor: pointer; border: 1px solid #222c3e; background: #0d121a; color: var(--green-bright);
+  }
+  .dsa-spk-toggle.off { color: #fca5a5; border-color: #5c1b26; background: #260d12; }
+  .dsa-spk-bot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .dsa-spk-alias {
+    background: #07090d; border: 1px solid #1c2536; color: #e2e8f0; padding: 3px 7px;
+    border-radius: 4px; font-size: 11px; flex: 1; min-width: 0;
+  }
+  .dsa-spk-alias:focus { outline: none; border-color: var(--gold); }
+  .dsa-swatches { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .dsa-swatch { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.18); cursor: pointer; padding: 0; transition: transform 0.12s; }
+  .dsa-swatch:hover { transform: scale(1.2); }
+  .dsa-swatch.active { border: 2px solid #fff; box-shadow: 0 0 6px rgba(255,255,255,0.5); }
+  .dsa-color-pick { width: 14px; height: 14px; padding: 0; border: 1px solid #364359; border-radius: 50%; background: #080b10; cursor: pointer; }
+  .dsa-color-pick::-webkit-color-swatch-wrapper { padding: 0; }
+  .dsa-color-pick::-webkit-color-swatch { border: none; border-radius: 50%; }
+
+  .dsa-chip-col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .dsa-chip { display: flex; cursor: pointer; user-select: none; min-width: 0; }
+  .dsa-chip input { display: none; }
+  .dsa-chip span {
+    width: 100%; justify-content: center; display: inline-flex; align-items: center; gap: 5px; padding: 5px 6px; border-radius: 4px;
+    background: #090d13; border: 1px solid #1c2536; color: #7e8fa8; font-size: 10.5px; font-weight: 600; transition: all 0.14s; white-space: nowrap;
+  }
+  .dsa-chip span::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: #334155; flex-shrink: 0; }
+  .dsa-chip input:checked + span { background: #141a26; border-color: rgba(197,179,88,0.5); color: #f8fafc; }
+  .dsa-chip input:checked + span::before { background: var(--gold-bright); }
+
+  .dsa-ctl-list { display: flex; flex-direction: column; gap: 6px; }
+  .dsa-ctl-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .dsa-ctl-lbl { font-family: Consolas, monospace; font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; flex-shrink: 0; }
+  .dsa-seg-sm { display: inline-flex; background: #07090d; border: 1px solid #1b2434; border-radius: 4px; padding: 2px; gap: 2px; }
+  .dsa-seg-sm button {
+    background: transparent; border: 1px solid transparent; color: #7e8fa8;
+    padding: 2px 7px; border-radius: 3px; font-family: Consolas, monospace; font-size: 10px;
+    font-weight: 600; cursor: pointer; transition: all 0.12s; white-space: nowrap;
+  }
+  .dsa-seg-sm button:hover { color: #e2e8f0; }
+  .dsa-seg-sm button.active { background: #151c29; border-color: rgba(197,179,88,0.48); color: var(--gold-bright); }
+
+  .dsa-pal-box { background: #090d13; border: 1px solid #1b2434; border-radius: 5px; padding: 7px 10px; display: flex; flex-direction: column; gap: 7px; }
+  .dsa-pal-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .dsa-pal-lbl { font-family: Consolas, monospace; font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .dsa-pal-dots { display: inline-flex; align-items: center; gap: 6px; }
+  .dsa-swatch-none {
+    width: 12px; height: 12px; border-radius: 50%; border: 1px solid #475569; padding: 0; cursor: pointer;
+    background: linear-gradient(-45deg, #090d13 42%, #64748b 44%, #64748b 56%, #090d13 58%);
+    transition: transform 0.12s;
+  }
+  .dsa-swatch-none:hover { transform: scale(1.2); }
+  .dsa-swatch-none.active { border: 2px solid #fff; box-shadow: 0 0 6px rgba(255,255,255,0.5); }
+
+  .dsa-stage {
+    background: var(--panel); border: 1px solid #1e2738; border-radius: 8px;
+    overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,0.42); display: flex; flex-direction: column;
+  }
+  .dsa-stage-head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 10px 15px; background: #0c1017; border-bottom: 1px solid #1b2333;
+  }
+  .dsa-stage-head strong { font-size: 11px; text-transform: uppercase; letter-spacing: 0.85px; color: #e2e8f0; display: flex; align-items: center; gap: 8px; }
+
+  .dsa-canvas { background: #080b10; height: clamp(340px, calc(100vh - 295px), 535px); overflow-y: auto; padding: 14px 16px; }
+  .dsa-textarea-full {
+    width: 100%; height: clamp(340px, calc(100vh - 295px), 535px); background: #080b10; border: none; color: #cbd5e1;
+    padding: 16px 18px; font-family: Consolas, monospace; font-size: 12.5px; line-height: 1.6;
+    resize: vertical; display: block;
+  }
+  .dsa-textarea-full:focus { outline: none; background: #090d14; }
+  .dsa-bb-full {
+    background: #080b10; padding: 16px 18px; font-family: Consolas, monospace; font-size: 12px;
+    color: #cbd5e1; white-space: pre-wrap; word-break: break-word; height: clamp(340px, calc(100vh - 295px), 535px); overflow-y: auto; margin: 0;
+  }
+
+  .dsa-spoiler-shell { border: 1px solid #1c2434; border-radius: 6px; background: #0b0f16; overflow: hidden; }
+  .dsa-spoiler-bar {
+    display: flex; justify-content: space-between; align-items: center; padding: 8px 13px;
+    background: #0f141e; border-bottom: 1px solid #1a2232; font-size: 12px; font-weight: 700; color: var(--gold);
+  }
+  .dsa-feed { padding: 8px 6px; display: flex; flex-direction: column; gap: 1px; line-height: 1.55; }
+  .dsa-line {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+    padding: 3px 9px; border-radius: 4px; transition: background 0.1s;
+  }
+  .dsa-line:hover { background: rgba(255,255,255,0.035); }
+  .dsa-line-txt { min-width: 0; flex: 1; word-break: break-word; }
+  .dsa-line-del {
+    opacity: 0; background: #1e1217; border: 1px solid #5c1d28; color: #fca5a5;
+    border-radius: 3px; font-size: 11px; line-height: 1; padding: 1px 6px; cursor: pointer; flex-shrink: 0;
+    transition: opacity 0.1s;
+  }
+  .dsa-line:hover .dsa-line-del { opacity: 1; }
+  .dsa-line-del:hover { background: var(--crimson); color: #fff; }
+
+  .dsa-diff-btn {
+    background: #0a0e14; border: 1px solid #1e2738; color: var(--muted); font-family: Consolas, monospace;
+    font-size: 11px; padding: 5px 10px; border-radius: 5px; cursor: pointer; transition: all 0.14s;
+  }
+  .dsa-diff-btn.has-rem { border-color: rgba(245,158,11,0.45); color: #fcd34d; background: rgba(66,32,6,0.42); }
+  .dsa-diff-btn.has-rem:hover { border-color: var(--amber); color: #fff; }
+  .dsa-diff-row { padding: 7px 10px; border-bottom: 1px solid #171f2d; font-family: Consolas, monospace; font-size: 11.5px; line-height: 1.45; display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+  .dsa-diff-row:last-child { border-bottom: none; }
+  .dsa-diff-row.rem { background: rgba(153,27,43,0.12); color: #fca5a5; }
+  .dsa-diff-row.kept { color: #7e8fa8; }
+  .dsa-diff-row.merged { background: rgba(16,185,129,0.08); color: #6ee7b7; }
+  .dsa-spk-stack, .dsa-canvas, .dsa-textarea-full, .dsa-bb-full { scrollbar-width: thin; scrollbar-color: #273246 #080b10; }
+  
   #reader-modal .modal-card { max-height: 94vh; }
   #reader-body .dossier-bio-box { max-height: clamp(120px, 18vh, 200px); overflow-y: auto; }
   #reader-body .trans-section { min-height: 0; }
@@ -542,6 +755,27 @@
   #reader-body .trans-list::-webkit-scrollbar, #reader-body .dossier-bio-box::-webkit-scrollbar { width: 6px; }
   #reader-body .trans-list::-webkit-scrollbar-track, #reader-body .dossier-bio-box::-webkit-scrollbar-track { background: #080b10; border-radius: 3px; }
   #reader-body .trans-list::-webkit-scrollbar-thumb, #reader-body .dossier-bio-box::-webkit-scrollbar-thumb { background: #273246; border-radius: 3px; }
+  
+  /* Multi-Portrait Smooth Fade */
+  .dcard-img-wrap {
+    position: relative; width: 72px; height: 74px; border-radius: 6px;
+    border: 1px solid #283447; background: var(--bg); flex-shrink: 0;
+    overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  }
+  .dcard-img-wrap .dcard-img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    border: none; border-radius: 0; box-shadow: none;
+    opacity: 0; transition: opacity 1.5s ease-in-out;
+  }
+  .dcard-img-wrap .dcard-img.active { opacity: 1; z-index: 1; }
+
+  .filing-badge-wrap { position: relative; width: 136px; height: 138px; border-radius: 6px; border: 1px solid #263246; background: var(--bg); overflow: hidden; }
+  .filing-badge-wrap .filing-badge-img { position: absolute; inset: 0; width: 100%; height: 100%; border: none; border-radius: 0; opacity: 0; transition: opacity 1.2s ease-in-out; }
+  .filing-badge-wrap .filing-badge-img.active { opacity: 1; z-index: 1; }
+
+  .portrait-list { display: flex; flex-direction: column; gap: 6px; }
+  .portrait-row { display: flex; gap: 6px; align-items: center; }
+  .portrait-row input { flex: 1; }
 </style>
 </head>
 <body>
@@ -583,7 +817,7 @@
       </div>
       <div style="display:flex; gap:8px; align-items:center; justify-content:space-between;">
         <button class="btn" id="btn-gate-unlock" onclick="memberPassLogin()">Unlock Dossiers</button>
-        <button class="btn btn-secondary btn-sm" type="button" onclick="toggleGateAdmin(true)">Admin Login</button>
+        <button class="btn btn-secondary btn-sm hidden" id="btn-gate-adm" type="button" onclick="toggleGateAdmin(true)">Admin Login</button>
       </div>
     </div>
 
@@ -609,13 +843,80 @@
   <div id="app-shell" class="hidden">
     <div class="topbar">
       <div class="tabs">
-        <button class="tab active" data-tab="dir">Personnel Directory</button>
-        <button class="tab" data-tab="submit">Submit Dossier</button>
-        <button class="tab" data-tab="careers">Careers</button>
-        <button class="tab" data-tab="archives">Comms Archive</button>
-        <button class="tab" data-tab="dispatch">Dispatch Board</button>
-        <button class="tab" data-tab="intel">Security Intel</button>
-        <button class="tab" data-tab="admin" id="tab-btn-admin">Admin Panel</button>
+        <!-- PILLAR 1: PERSONNEL -->
+        <div class="nav-dd active" data-group="Personnel">
+          <button type="button" class="nav-dd-btn">
+            <span>Personnel</span>
+            <span class="nav-dd-sub">· Directory</span>
+            <span class="nav-dd-caret">▾</span>
+          </button>
+          <div class="nav-menu">
+            <button type="button" class="nav-dd-item active" data-tab="dir" data-short="Directory">
+              <span class="nav-dd-it-title">Personnel Directory</span>
+              <span class="nav-dd-it-sub">Approved dossiers &amp; records</span>
+            </button>
+            <button type="button" class="nav-dd-item" data-tab="careers" data-short="Careers">
+              <span class="nav-dd-it-title">Careers &amp; Voluntary Ops</span>
+              <span class="nav-dd-it-sub">Progression matrix &amp; assignments</span>
+            </button>
+            <button type="button" class="nav-dd-item" data-tab="submit" data-short="Submit">
+              <span class="nav-dd-it-title">Submit Dossier</span>
+              <span class="nav-dd-it-sub">New character or passkey edit</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- PILLAR 2: OPERATIONS -->
+        <div class="nav-dd" data-group="Operations">
+          <button type="button" class="nav-dd-btn">
+            <span>Operations</span>
+            <span class="nav-dd-sub"></span>
+            <span class="nav-dd-caret">▾</span>
+          </button>
+          <div class="nav-menu">
+            <button type="button" class="nav-dd-item" data-tab="dispatch" data-short="Dispatch">
+              <span class="nav-dd-it-title">Dispatch Board</span>
+              <span class="nav-dd-it-sub">Curated corporate trade routes</span>
+            </button>
+            <button type="button" class="nav-dd-item" data-tab="archives" data-short="Archives">
+              <span class="nav-dd-it-title">Comms Archive</span>
+              <span class="nav-dd-it-sub">Internal &amp; outgoing transmissions</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- PILLAR 3: SECURITY -->
+        <div class="nav-dd" data-group="Security">
+          <button type="button" class="nav-dd-btn">
+            <span>Security</span>
+            <span class="nav-dd-sub"></span>
+            <span class="nav-dd-caret">▾</span>
+          </button>
+          <div class="nav-menu">
+            <button type="button" class="nav-dd-item" data-tab="intel" data-short="Intel">
+              <span class="nav-dd-it-title">Security Intel</span>
+              <span class="nav-dd-it-sub">Sector advisories &amp; BOLO list</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- PILLAR 4: TOOLS -->
+        <div class="nav-dd" data-group="Tools">
+          <button type="button" class="nav-dd-btn">
+            <span>Tools</span>
+            <span class="nav-dd-sub"></span>
+            <span class="nav-dd-caret">▾</span>
+          </button>
+          <div class="nav-menu">
+            <button type="button" class="nav-dd-item" data-tab="dsace" data-short="DSAce">
+              <span class="nav-dd-it-title">DSAce Formatter</span>
+              <span class="nav-dd-it-sub">Stylize logs into forum BBCode</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- HIDDEN ADMIN PANEL (UNCHANGED) -->
+        <button class="tab hidden" data-tab="admin" id="tab-btn-admin">Admin Panel</button>
       </div>
       <div id="topStats" style="color:var(--muted); font-size:12px;"></div>
     </div>
@@ -712,7 +1013,7 @@
                 </div>
                 <div class="field">
                   <label>Nationality</label>
-                  <input type="text" id="f-nationality" placeholder="e.g. Bretonia">
+                  <input type="text" id="f-nationality" placeholder="e.g. Bretonian">
                 </div>
                 <div class="field">
                   <label>Eye Color</label>
@@ -723,15 +1024,20 @@
                   <input type="text" id="f-affiliation" value="Gateway (GSC)">
                 </div>
                 <div class="field" style="grid-column: 1 / -1;">
-                  <label>Portrait Imgur URL (Optional)</label>
-                  <input type="url" id="f-portrait" placeholder="https://i.imgur.com/... (blank = default Gateway portrait)">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                    <label style="margin:0;">Portrait Imgur URLs (Optional · Max 5)</label>
+                    <button class="btn btn-secondary btn-sm" type="button" id="btn-add-portrait" onclick="addPortraitRow()">+ Add Image (1/5)</button>
+                  </div>
+                  <div id="f-portraits-list" class="portrait-list"></div>
                 </div>
               </div>
             </div>
 
             <div class="filing-badge-box">
               <span class="filing-badge-lbl">Badge Photo Preview</span>
-              <img id="f-portrait-prev" class="filing-badge-img" src="https://i.imgur.com/oO04c9P.png" alt="" onerror="this.src='https://i.imgur.com/oO04c9P.png'">
+              <div id="f-portrait-prev-wrap" class="filing-badge-wrap">
+                <img class="filing-badge-img active" src="https://i.imgur.com/oO04c9P.png" alt="" onerror="this.src='https://i.imgur.com/oO04c9P.png'">
+              </div>
               <span style="font-size:10px; color:var(--muted); margin-top:5px; font-family:Consolas,monospace;">232×236 Ratio</span>
             </div>
           </div>
@@ -959,6 +1265,177 @@
       <div class="db-layout">
         <aside id="sec-rail" class="db-rail"></aside>
         <div id="sec-list" class="db-list"></div>
+      </div>
+    </div>
+	
+	<!-- TAB 4D: DSACE FORMATTER -->
+    <div id="panel-dsace" class="hidden">
+      <!-- TOP STUDIO BAR -->
+      <div class="dsa-head">
+        <div class="dsa-head-left">
+          <div class="dsa-title-edit">
+            <span>Spoiler</span>
+            <input type="text" id="dsa-sp-title" value="Flight Data Recorder" placeholder="Spoiler title..." oninput="renderDsace()">
+          </div>
+          <div class="dsa-seg" title="Output wrapper">
+            <button type="button" id="dsa-w-spoiler" class="active" onclick="setDsaWrap('spoiler')">Spoiler</button>
+            <button type="button" id="dsa-w-raw" onclick="setDsaWrap('raw')">Inline</button>
+          </div>
+          <input type="hidden" id="dsa-wrap" value="spoiler">
+        </div>
+
+        <div class="dsa-view-tabs">
+          <button type="button" id="dsa-vt-raw" class="dsa-vtab active" onclick="setDsaView('raw')">01 · Paste Log</button>
+          <button type="button" id="dsa-vt-studio" class="dsa-vtab" onclick="setDsaView('studio')">02 · Transcript Studio</button>
+          <button type="button" id="dsa-vt-bbcode" class="dsa-vtab" onclick="setDsaView('bbcode')">03 · BBCode</button>
+        </div>
+
+        <div class="dsa-head-right">
+          <span id="dsa-stats" class="arc-cnt">0 LINES · 0 CHARS</span>
+          <button type="button" class="dsa-diff-btn" id="dsa-diff-btn" onclick="openDsaceDiffModal()" disabled>Removed (0)</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="clearDsace()">Clear</button>
+          <button type="button" class="btn btn-sm" onclick="copyDsaceBBCode(this)">Copy BBCode</button>
+        </div>
+      </div>
+
+      <!-- STUDIO BODY: LEFT TACTICAL RAIL + MAIN STAGE -->
+      <div class="dsa-studio">
+        <!-- LEFT RAIL -->
+        <aside class="dsa-rail">
+          <div class="dsa-rail-box">
+            <div class="dsa-rail-hdr">
+              <strong><span class="arc-sec-code">SPK</span> Speakers</strong>
+              <span id="dsa-spk-cnt" class="arc-cnt">0 DETECTED</span>
+            </div>
+            <div id="dsa-speakers" class="dsa-spk-stack">
+              <div class="sub">Paste a DSAce log to configure speaker colors, aliases, and visibility.</div>
+            </div>
+          </div>
+
+          <div class="dsa-rail-box">
+            <div class="dsa-rail-hdr">
+              <strong><span class="arc-sec-code">FMT</span> Format &amp; Filters</strong>
+            </div>
+
+            <div class="dsa-chip-col">
+              <label class="dsa-chip" title="Bold Speaker Names"><input type="checkbox" id="dsa-bold-spk" checked onchange="renderDsace()"><span>Bold</span></label>
+              <label class="dsa-chip" title="Merge split '-' continuation lines"><input type="checkbox" id="dsa-merge-split" checked onchange="renderDsace()"><span>Merge "-"</span></label>
+              <label class="dsa-chip" title="Strips Tip, Rules Tip, Death, [OOC], Console:, Ping:"><input type="checkbox" id="dsa-hide-sys" checked onchange="onDsaceInput()"><span>Strip Spam</span></label>
+            </div>
+
+            <div class="dsa-ctl-list">
+              <div class="dsa-ctl-row">
+                <span class="dsa-ctl-lbl">Time</span>
+                <div class="dsa-seg-sm">
+                  <button type="button" class="active" onclick="setDsaPalette('dsa-ts-mode','full',this)">Full</button>
+                  <button type="button" onclick="setDsaPalette('dsa-ts-mode','sirius',this)">AS</button>
+                  <button type="button" onclick="setDsaPalette('dsa-ts-mode','time',this)">Clock</button>
+                  <button type="button" onclick="setDsaPalette('dsa-ts-mode','none',this)">Off</button>
+                </div>
+                <input type="hidden" id="dsa-ts-mode" value="full">
+              </div>
+
+              <div class="dsa-ctl-row">
+                <span class="dsa-ctl-lbl">TS Wrap</span>
+                <div class="dsa-seg-sm">
+                  <button type="button" class="active" onclick="setDsaPalette('dsa-ts-br','sq',this)">[ ]</button>
+                  <button type="button" onclick="setDsaPalette('dsa-ts-br','par',this)">( )</button>
+                  <button type="button" onclick="setDsaPalette('dsa-ts-br','guil',this)">« »</button>
+                  <button type="button" onclick="setDsaPalette('dsa-ts-br','bar',this)">»</button>
+                  <button type="button" onclick="setDsaPalette('dsa-ts-br','none',this)">Off</button>
+                </div>
+                <input type="hidden" id="dsa-ts-br" value="sq">
+              </div>
+
+              <div class="dsa-ctl-row">
+                <span class="dsa-ctl-lbl">Emotes</span>
+                <div class="dsa-seg-sm">
+                  <button type="button" class="active" onclick="setDsaPalette('dsa-em-br','sq',this)">[Act]</button>
+                  <button type="button" onclick="setDsaPalette('dsa-em-br','par',this)">(Act)</button>
+                  <button type="button" onclick="setDsaPalette('dsa-em-br','ast',this)">*Act*</button>
+                  <button type="button" onclick="setDsaPalette('dsa-em-br','guil',this)">«Act»</button>
+                </div>
+                <input type="hidden" id="dsa-em-br" value="sq">
+              </div>
+
+              <div class="dsa-ctl-row">
+                <span class="dsa-ctl-lbl">Font</span>
+                <div class="dsa-seg-sm">
+                  <button type="button" class="active" onclick="setDsaPalette('dsa-font-size','Open Sans|9',this)">Sans 9</button>
+                  <button type="button" onclick="setDsaPalette('dsa-font-size','Open Sans|10',this)">Sans 10</button>
+                  <button type="button" onclick="setDsaPalette('dsa-font-size','Consolas|9',this)">Mono 9</button>
+                  <button type="button" onclick="setDsaPalette('dsa-font-size','Consolas|10',this)">Mono 10</button>
+                </div>
+                <input type="hidden" id="dsa-font-size" value="Open Sans|9">
+              </div>
+            </div>
+
+            <div class="dsa-pal-box">
+              <div class="dsa-pal-row">
+                <span class="dsa-pal-lbl">Text</span>
+                <div class="dsa-pal-dots">
+                  <button type="button" class="dsa-swatch active" style="background:#616470;" title="#616470" onclick="setDsaPalette('dsa-txt-col','#616470',this)"></button>
+                  <button type="button" class="dsa-swatch" style="background:#737b82;" title="#737b82" onclick="setDsaPalette('dsa-txt-col','#737b82',this)"></button>
+                  <button type="button" class="dsa-swatch" style="background:#878992;" title="#878992" onclick="setDsaPalette('dsa-txt-col','#878992',this)"></button>
+                </div>
+                <input type="hidden" id="dsa-txt-col" value="#616470">
+              </div>
+              <div class="dsa-pal-row">
+                <span class="dsa-pal-lbl">Emotes</span>
+                <div class="dsa-pal-dots">
+                  <button type="button" class="dsa-swatch active" style="background:#8F8A76;" title="#8F8A76" onclick="setDsaPalette('dsa-em-col','#8F8A76',this)"></button>
+                  <button type="button" class="dsa-swatch" style="background:#968d6e;" title="#968d6e" onclick="setDsaPalette('dsa-em-col','#968d6e',this)"></button>
+                  <button type="button" class="dsa-swatch" style="background:#737b82;" title="#737b82" onclick="setDsaPalette('dsa-em-col','#737b82',this)"></button>
+                  <button type="button" class="dsa-swatch" style="background:#59666e;" title="#59666e" onclick="setDsaPalette('dsa-em-col','#59666e',this)"></button>
+                  <button type="button" class="dsa-swatch-none" title="Plain (Same as dialogue text)" onclick="setDsaPalette('dsa-em-col','plain',this)"></button>
+                </div>
+                <input type="hidden" id="dsa-em-col" value="#8F8A76">
+              </div>
+              <div class="dsa-pal-row">
+                <span class="dsa-pal-lbl">Clock</span>
+                <div class="dsa-pal-dots">
+                  <button type="button" class="dsa-swatch active" style="background:#59666e;" title="#59666e" onclick="setDsaPalette('dsa-ts-col','#59666e',this)"></button>
+                  <button type="button" class="dsa-swatch" style="background:#616470;" title="#616470" onclick="setDsaPalette('dsa-ts-col','#616470',this)"></button>
+                  <button type="button" class="dsa-swatch" style="background:#878992;" title="#878992" onclick="setDsaPalette('dsa-ts-col','#878992',this)"></button>
+                  <button type="button" class="dsa-swatch" style="background:#968d6e;" title="#968d6e" onclick="setDsaPalette('dsa-ts-col','#968d6e',this)"></button>
+                </div>
+                <input type="hidden" id="dsa-ts-col" value="#59666e">
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- MAIN STAGE -->
+        <div class="dsa-stage">
+          <!-- VIEW 01: PASTE RAW LOG -->
+          <div id="dsa-view-raw">
+            <div class="dsa-stage-head">
+              <strong><span class="arc-sec-code">01</span> Paste Raw DSAce Log</strong>
+              <button type="button" class="btn btn-sm" onclick="setDsaView('studio')">Open Transcript Studio →</button>
+            </div>
+            <textarea id="dsa-raw" class="dsa-textarea-full" spellcheck="false" placeholder="Paste your raw DSAce chat log here — it will automatically launch Transcript Studio..." oninput="onDsaceInput()" onpaste="onDsacePaste()"></textarea>
+          </div>
+
+          <!-- VIEW 02: INTERACTIVE TRANSCRIPT STUDIO -->
+          <div id="dsa-view-studio" class="hidden">
+            <div class="dsa-stage-head">
+              <strong><span class="arc-sec-code" style="color:#fca5a5; background:rgba(153,27,43,0.18); border-color:rgba(200,30,51,0.35);">02</span> Interactive Flight Transcript</strong>
+              <span class="sub" style="margin:0;">Hover any line and click × to exclude it from BBCode</span>
+            </div>
+            <div id="dsa-preview" class="dsa-canvas">
+              <div class="empty-state" style="margin-top:60px;">No log loaded yet — switch to <strong>01 · Paste Log</strong> and paste your DSAce text.</div>
+            </div>
+          </div>
+
+          <!-- VIEW 03: BBCODE OUTPUT -->
+          <div id="dsa-view-bbcode" class="hidden">
+            <div class="dsa-stage-head">
+              <strong><span class="arc-sec-code">03</span> Ready-to-Post BBCode</strong>
+              <button type="button" class="btn btn-sm" onclick="copyDsaceBBCode(this)">Copy BBCode</button>
+            </div>
+            <pre id="dsa-bbcode" class="dsa-bb-full"></pre>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -1390,6 +1867,21 @@
   </div>
 </div>
 
+<!-- DSACE REMOVED / DIFF MODAL -->
+<div id="dsa-diff-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('dsa-diff-modal')">
+  <div class="modal-card" style="max-width:860px; max-height:88vh;">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid #18202f;">
+      <strong style="color:var(--gold-bright); font-size:13.5px;">FILTERED LINES &amp; DIFF LOG</strong>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button type="button" class="btn btn-sm" id="dsa-diff-sw-rem" onclick="renderDsaceDiffBody('removed')">Removed Only</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="dsa-diff-sw-all" onclick="renderDsaceDiffBody('full')">Full Log Diff</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('dsa-diff-modal')">Close (Esc)</button>
+      </div>
+    </div>
+    <div id="dsa-diff-body" class="modal-scroll" style="background:#080b10; border:1px solid #1c2433; border-radius:6px; padding:0;"></div>
+  </div>
+</div>
+
 <!-- ADMIN BBCODE MODAL (ADMIN ONLY) -->
 <div id="bbcode-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('bbcode-modal')">
   <div class="modal-card">
@@ -1438,7 +1930,8 @@ const state = {
   editId: null,
   updateTargetId: null,
   draftInternal: [],
-  draftOutgoing: []
+  draftOutgoing: [],
+  draftPortraits: ['']
 };
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1582,6 +2075,9 @@ window.adminLogin = async function() {
 };
 
 window.adminLogout = function(reason = '') {
+  _adminUiUnlocked = false;
+  document.getElementById('btn-gate-adm')?.classList.add('hidden');
+  toggleGateAdmin(false);
   sessionStorage.removeItem(ADMIN_SESS_KEY);
   state.isAdmin = false;
   state.authToken = '';
@@ -1603,6 +2099,9 @@ window.adminLogout = function(reason = '') {
 };
 
 window.logoutAll = function(reason = '') {
+_adminUiUnlocked = false;
+  document.getElementById('btn-gate-adm')?.classList.add('hidden');
+  toggleGateAdmin(false);
   sessionStorage.removeItem(ADMIN_SESS_KEY);
   localStorage.removeItem(MEMBER_SESS_KEY);
   state.authToken = '';
@@ -2031,7 +2530,7 @@ function summarizeSelfChanges(oldD, newD) {
   if ((oldD.dob || '') !== (newD.dob || '')) parts.push('DOB');
   if ((oldD.nationality || '') !== (newD.nationality || '')) parts.push('Nationality');
   if ((oldD.eyeColor || '') !== (newD.eyeColor || '')) parts.push('Eye Color');
-  if ((oldD.portraitUrl || '') !== (newD.portraitUrl || '')) parts.push('Portrait');
+  if ((oldD.portraitUrl || '') !== (newD.portraitUrl || '') || JSON.stringify(oldD.portraitUrls || []) !== JSON.stringify(newD.portraitUrls || [])) parts.push('Portrait');
   if ((oldD.biography || '').trim() !== (newD.biography || '').trim()) parts.push('Biography');
   const oi = (oldD.internalMsgs || []).length, ni = (newD.internalMsgs || []).length;
   if (JSON.stringify(oldD.internalMsgs || []) !== JSON.stringify(newD.internalMsgs || [])) {
@@ -2141,6 +2640,12 @@ function renderDirectory() {
     const doneLog = [...c.l1, ...c.l2].filter(x => x.s === 2).length;
     const doneSec = [...c.s1, ...c.s2].filter(x => x.s === 2).length;
     const doneS3 = c.f3.filter(x => x.s === 2).length;
+	
+	const pUrls = (Array.isArray(d.portraitUrls) && d.portraitUrls.length ? d.portraitUrls : [d.portraitUrl])
+      .map(imgOrDefault).filter(Boolean).slice(0, 5);
+    const imgHtml = `<div class="dcard-img-wrap" ${pUrls.length > 1 ? 'data-cycle="1"' : ''}>${
+      pUrls.map((u, idx) => `<img class="dcard-img ${idx === 0 ? 'active' : ''}" src="${esc(u)}" alt="" onerror="this.src='${DEFAULT_PORTRAIT}'">`).join('')
+    }</div>`;
 
     const totalMsgs = (d.internalMsgs?.length || 0) + (d.outgoingMsgs?.length || 0);
     const deptKey = (d.department || '').toLowerCase();
@@ -2148,7 +2653,7 @@ function renderDirectory() {
 
     return `<div class="dcard ${deptClass}" onclick="openReader('${esc(item.id)}')">
       <div class="dcard-head">
-        <img class="dcard-img" src="${esc(imgOrDefault(d.portraitUrl))}" alt="" onerror="this.src='${DEFAULT_PORTRAIT}'">
+        ${imgHtml}
         <div class="dcard-meta">
           <div class="dcard-id">[${esc(d.subjectId || 'NO-ID')}]</div>
           <div class="dcard-name">${esc(d.name)}</div>
@@ -2901,7 +3406,8 @@ function saveFormDraft() {
     nationality: document.getElementById('f-nationality').value,
     eyeColor: document.getElementById('f-eye').value,
     affiliation: document.getElementById('f-affiliation').value,
-    portraitUrl: document.getElementById('f-portrait').value,
+    portraitUrl: state.draftPortraits[0] || '',
+    portraitUrls: state.draftPortraits,
     biography: document.getElementById('f-bio').value,
     internalMsgs: state.draftInternal,
     outgoingMsgs: state.draftOutgoing,
@@ -2962,8 +3468,11 @@ function populateFormFields(d) {
   document.getElementById('f-nationality').value = d.nationality || '';
   document.getElementById('f-eye').value = d.eyeColor || '';
   document.getElementById('f-affiliation').value = d.affiliation || '';
-  document.getElementById('f-portrait').value = d.portraitUrl || '';
-  document.getElementById('f-portrait-prev').src = imgOrDefault(d.portraitUrl);
+  const pList = Array.isArray(d.portraitUrls) && d.portraitUrls.length
+    ? d.portraitUrls.filter(u => u && u !== DEFAULT_PORTRAIT)
+    : (d.portraitUrl && d.portraitUrl !== DEFAULT_PORTRAIT ? [d.portraitUrl] : []);
+  state.draftPortraits = pList.length ? pList.slice(0, 5) : [''];
+  renderPortraitRows();
   document.getElementById('f-bio').value = d.biography || '';
   state.draftInternal = (d.internalMsgs || []).map(x => ({ ...x }));
   state.draftOutgoing = (d.outgoingMsgs || []).map(x => {
@@ -2994,7 +3503,8 @@ function readFormData() {
     nationality: document.getElementById('f-nationality').value.trim(),
     eyeColor: document.getElementById('f-eye').value.trim(),
     affiliation: document.getElementById('f-affiliation').value.trim(),
-    portraitUrl: imgOrDefault(document.getElementById('f-portrait').value),
+    portraitUrls: state.draftPortraits.map(u => u.trim()).filter(Boolean).slice(0, 5),
+    portraitUrl: imgOrDefault(state.draftPortraits.map(u => u.trim()).find(Boolean) || ''),
     biography: document.getElementById('f-bio').value.trim(),
     internalMsgs: sortMsgsNewestFirst(state.draftInternal.filter(m => (m.title || '').trim() || (m.date || '').trim())),
     outgoingMsgs: sortMsgsNewestFirst(state.draftOutgoing.filter(m => (m.recipient || m.title || '').trim() || (m.date || '').trim()).map(m => {
@@ -3156,14 +3666,15 @@ window.cancelEdit = function() {
 
 window.resetForm = function() {
   clearFormDraft();
-  ['f-enrollment','f-name','f-subject-id','f-dob','f-nationality','f-eye','f-portrait','f-bio'].forEach(id => {
+  ['f-enrollment','f-name','f-subject-id','f-dob','f-nationality','f-eye','f-bio'].forEach(id => {
     document.getElementById(id).value = '';
   });
   document.getElementById('f-position').value = 'Apprentice';
   generateSubjectId();
   document.getElementById('btn-gen-id').classList.remove('hidden');
   document.getElementById('f-department').value = 'Logistics';
-  document.getElementById('f-portrait-prev').src = DEFAULT_PORTRAIT;
+  state.draftPortraits = [''];
+  renderPortraitRows();
   document.getElementById('f-status').value = 'Active';
   document.getElementById('f-affiliation').value = 'Gateway (GSC)';
   syncFormLocks();
@@ -3183,7 +3694,16 @@ window.resetForm = function() {
 
 function switchTab(name) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
-  ['dir', 'submit', 'careers', 'archives', 'dispatch', 'intel', 'admin'].forEach(p => document.getElementById('panel-' + p).classList.toggle('hidden', p !== name));
+  document.querySelectorAll('.nav-dd').forEach(dd => {
+    const items = [...dd.querySelectorAll('.nav-dd-item')];
+    const match = items.find(i => i.dataset.tab === name);
+    dd.classList.toggle('active', !!match);
+    dd.classList.remove('open');
+    items.forEach(i => i.classList.toggle('active', i.dataset.tab === name));
+    const sub = dd.querySelector('.nav-dd-sub');
+    if (sub) sub.textContent = match ? `· ${match.dataset.short}` : '';
+  });
+  ['dir', 'submit', 'careers', 'archives', 'dispatch', 'intel', 'dsace', 'admin'].forEach(p => document.getElementById('panel-' + p).classList.toggle('hidden', p !== name));
 }
 
 function updateAdminAlertTitle() {
@@ -3202,6 +3722,9 @@ function renderAll() {
   document.getElementById('btn-logout-hdr').classList.toggle('hidden', !authed);
   document.getElementById('modeBadge').textContent = !authed ? 'LOCKED' : (state.isAdmin ? 'ADMIN CONNECTED' : 'MEMBER ACCESS');
   if (!authed) { document.title = 'GSC - Operations Center'; return; }
+  const showAdmTab = state.isAdmin || _adminUiUnlocked;
+  document.getElementById('tab-btn-admin').classList.toggle('hidden', !showAdmTab);
+  if (!showAdmTab && !document.getElementById('panel-admin').classList.contains('hidden')) switchTab('dir');
 
   renderDirectory();
   renderCareers();
@@ -3230,14 +3753,79 @@ async function pollAdminAlerts() {
 setInterval(pollAdminAlerts, 45000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) pollAdminAlerts(); });
 
-document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => {
+  const dd = btn.closest('.nav-dd');
+  if (dd) dd.classList.add('picked');
+  switchTab(btn.dataset.tab);
+}));
+document.querySelectorAll('.nav-dd').forEach(dd => {
+  dd.addEventListener('mouseleave', () => dd.classList.remove('picked', 'open'));
+  dd.querySelector('.nav-dd-btn')?.addEventListener('click', e => {
+    e.stopPropagation();
+    const wasOpen = dd.classList.contains('open');
+    document.querySelectorAll('.nav-dd.open').forEach(x => x.classList.remove('open'));
+    dd.classList.remove('picked');
+    if (!wasOpen) dd.classList.add('open');
+  });
+});
+document.addEventListener('click', () => document.querySelectorAll('.nav-dd.open').forEach(x => x.classList.remove('open')));
 document.getElementById('dir-q').addEventListener('input', renderDirectory);
 document.getElementById('dir-dept').addEventListener('change', renderDirectory);
 document.getElementById('dir-status').addEventListener('change', renderDirectory);
-document.getElementById('f-portrait').addEventListener('input', e => { document.getElementById('f-portrait-prev').src = imgOrDefault(e.target.value); });
+function renderPortraitRows() {
+  const box = document.getElementById('f-portraits-list');
+  const addBtn = document.getElementById('btn-add-portrait');
+  if (!box) return;
+  if (!state.draftPortraits.length) state.draftPortraits = [''];
+  box.innerHTML = state.draftPortraits.map((u, i) => `
+    <div class="portrait-row">
+      <input type="url" placeholder="${i === 0 ? 'Primary portrait URL (blank = default Gateway portrait)' : 'Extra portrait URL #' + (i + 1)}" value="${esc(u)}" oninput="state.draftPortraits[${i}]=this.value; updatePortraitPreview(); saveFormDraft();">
+      ${state.draftPortraits.length > 1 ? `<button class="btn btn-secondary btn-sm" type="button" style="color:#ff94a4;" onclick="removePortraitRow(${i})">×</button>` : ''}
+    </div>
+  `).join('');
+  if (addBtn) {
+    addBtn.textContent = `+ Add Image (${state.draftPortraits.length}/5)`;
+    addBtn.disabled = state.draftPortraits.length >= 5;
+  }
+  updatePortraitPreview();
+}
+
+function updatePortraitPreview() {
+  const wrap = document.getElementById('f-portrait-prev-wrap');
+  if (!wrap) return;
+  const urls = state.draftPortraits.map(u => u.trim()).filter(Boolean);
+  const list = urls.length ? urls : [DEFAULT_PORTRAIT];
+  wrap.dataset.cycle = list.length > 1 ? '1' : '';
+  wrap.innerHTML = list.map((u, i) => `<img class="filing-badge-img ${i === 0 ? 'active' : ''}" src="${esc(u)}" alt="" onerror="this.src='${DEFAULT_PORTRAIT}'">`).join('');
+}
+
+window.addPortraitRow = function() {
+  if (state.draftPortraits.length >= 5) return;
+  state.draftPortraits.push('');
+  renderPortraitRows();
+};
+
+window.removePortraitRow = function(idx) {
+  state.draftPortraits.splice(idx, 1);
+  if (!state.draftPortraits.length) state.draftPortraits = [''];
+  renderPortraitRows();
+  saveFormDraft();
+};
+
+setInterval(() => {
+  if (document.hidden) return;
+  document.querySelectorAll('.dcard-img-wrap[data-cycle="1"], #f-portrait-prev-wrap[data-cycle="1"]').forEach(wrap => {
+    const imgs = wrap.querySelectorAll('img');
+    if (imgs.length < 2) return;
+    let cur = [...imgs].findIndex(im => im.classList.contains('active'));
+    if (cur < 0) cur = 0;
+    imgs[cur].classList.remove('active');
+    imgs[(cur + 1) % imgs.length].classList.add('active');
+  });
+}, 6500);
 document.getElementById('panel-submit').addEventListener('input', saveFormDraft);
 document.getElementById('panel-submit').addEventListener('change', saveFormDraft);
-window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('reader-modal'); closeModal('vol-ops-modal'); closeModal('bbcode-modal'); closeModal('cal-modal'); closeModal('career-cell-modal'); closeModal('career-cfg-modal'); closeModal('dispatch-cat-modal'); closeModal('dispatch-route-modal'); closeModal('dispatch-recalc-modal'); closeModal('intel-pilot-modal'); closeModal('intel-sector-modal'); closeModal('passkey-modal'); } });
+window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('reader-modal'); closeModal('vol-ops-modal'); closeModal('bbcode-modal'); closeModal('cal-modal'); closeModal('career-cell-modal'); closeModal('career-cfg-modal'); closeModal('dispatch-cat-modal'); closeModal('dispatch-route-modal'); closeModal('dispatch-recalc-modal'); closeModal('intel-pilot-modal'); closeModal('intel-sector-modal'); closeModal('passkey-modal'); closeModal('dsa-diff-modal'); } });
 
 // ---------- CAREERS TRACKER ENGINE ----------
 const DEFAULT_CAREER_NAMES = {
@@ -5303,8 +5891,438 @@ window.deleteIntelRow = async function(rowId) {
   } catch (e) { alert('Delete failed: ' + e.message); }
 };
 
+// ---------- DSACE FORMATTER ENGINE ----------
+const DSA_SWATCHES = ['#968d6e', '#8f2434', '#6B778E', '#59666e', '#8F8A76', '#878992', '#737b82', '#5f9169'];
+let dsaSpeakers = JSON.parse(localStorage.getItem('GatewayDsaceSpeakers_v1') || '{}');
+let dsaExcludedLines = new Set();
+let dsaLastDiff = [];
+
+function saveDsaSpeakers() {
+  try { localStorage.setItem('GatewayDsaceSpeakers_v1', JSON.stringify(dsaSpeakers)); } catch (_) {}
+}
+
+function getNoiseReason(ln, speaker, isChat, text) {
+  if (/\[ooc\]/i.test(ln)) return 'OOC';
+  const spk = String(speaker || '').trim();
+  if (/^death$/i.test(spk)) return 'DEATH';
+  if (!isChat && /\b(reactor went critical|catastrophic decompression|was destroyed by|self-destructed)\b/i.test(text || ln)) return 'DEATH';
+  if (/^(tip|rules tip)$/i.test(spk)) return 'TIP';
+  if (/^console$/i.test(spk) || /(?:^|[\s\]|])Console:/.test(ln)) return 'CONSOLE';
+  if (/^ping$/i.test(spk) || /(?:^|[\s\]|])Ping:/.test(ln)) return 'PING';
+  if (/^(system|server|admin|info|news)$/i.test(spk)) return 'SYSTEM';
+  return '';
+}
+
+function defaultSpeakerColor(name, idx) {
+  const low = name.toLowerCase();
+  if (low === 'death' || low === 'system') return '#8f2434';
+  if (low.includes('gsc') || low.includes('gateway')) return '#968d6e';
+  const cycle = ['#6B778E', '#8f2434', '#59666e', '#8F8A76', '#878992', '#5f9169'];
+  return cycle[idx % cycle.length];
+}
+
+function parseDsaceLine(ln) {
+  let ts = '', speaker = '', text = ln, isChat = false;
+  const mTs = ln.match(/^\[(\d{2,4}[.\-/]\d{2}[.\-/]\d{2,4}(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?|\d{1,2}:\d{2}(?::\d{2})?)\]\s*(.*)$/)
+    || ln.match(/^(\d{4}-\d{2}-\d{2}\s+\d{1,2}:\d{2}(?::\d{2})?|\d{2}\.\d{2}\.\d{4}\s+\d{1,2}:\d{2}(?::\d{2})?)\s*(.*)$/);
+  if (mTs) {
+    ts = mTs[1];
+    const rest = (mTs[2] || '').trim();
+    const ci = rest.indexOf(':');
+    if (ci > 0) {
+      speaker = rest.slice(0, ci).trim();
+      text = rest.slice(ci + 1).trim();
+      isChat = true;
+    } else {
+      text = rest;
+    }
+  } else {
+    const mSpk = ln.match(/^([^\s:][^:]{0,36}):\s*(.+)$/);
+    if (mSpk && !/^https?$/i.test(mSpk[1]) && !/^\d{2,4}[-./]\d{2}/.test(mSpk[1])) {
+      speaker = mSpk[1].trim();
+      text = mSpk[2].trim();
+      isChat = true;
+    }
+  }
+  return { raw: ln, isChat, ts, speaker, text };
+}
+
+window.setDsaView = function(view) {
+  ['raw', 'studio', 'bbcode'].forEach(v => {
+    document.getElementById('dsa-view-' + v).classList.toggle('hidden', v !== view);
+    document.getElementById('dsa-vt-' + v).classList.toggle('active', v === view);
+  });
+};
+
+window.onDsacePaste = function() {
+  setTimeout(() => {
+    if (document.getElementById('dsa-raw').value.trim()) setDsaView('studio');
+  }, 20);
+};
+
+window.onDsaceInput = function() {
+  const raw = document.getElementById('dsa-raw').value;
+  const hideSys = document.getElementById('dsa-hide-sys').checked;
+  const visibleRows = [];
+  let newIdx = 0;
+
+  for (const rawLine of String(raw || '').split(/\r?\n/)) {
+    const ln = rawLine.trim();
+    if (!ln) continue;
+    const r = parseDsaceLine(ln);
+    if (!r.isChat && !r.text) continue;
+    if (hideSys && getNoiseReason(r.raw, r.speaker, r.isChat, r.text)) continue;
+    if (r.isChat && r.speaker && !dsaSpeakers[r.speaker]) {
+      dsaSpeakers[r.speaker] = { color: defaultSpeakerColor(r.speaker, newIdx++), alias: '', enabled: true };
+    }
+    visibleRows.push(r);
+  }
+  saveDsaSpeakers();
+  renderDsaceSpeakers(visibleRows);
+  renderDsace();
+};
+
+window.clearDsace = function() {
+  document.getElementById('dsa-raw').value = '';
+  dsaExcludedLines.clear();
+  renderDsaceSpeakers([]);
+  renderDsace();
+  setDsaView('raw');
+};
+
+window.excludeDsaLine = function(idx) {
+  dsaExcludedLines.add(idx);
+  renderDsace();
+};
+
+window.restoreDsaLine = function(idx) {
+  dsaExcludedLines.delete(idx);
+  renderDsace();
+  renderDsaceDiffBody(document.getElementById('dsa-diff-sw-rem').classList.contains('btn-secondary') ? 'full' : 'removed');
+};
+
+window.setDsaSpeakerProp = function(name, prop, val) {
+  if (!dsaSpeakers[name]) return;
+  dsaSpeakers[name][prop] = val;
+  saveDsaSpeakers();
+  if (prop === 'color' || prop === 'enabled') onDsaceInput();
+  else renderDsace();
+};
+
+function renderDsaceSpeakers(rows) {
+  const box = document.getElementById('dsa-speakers');
+  const cntEl = document.getElementById('dsa-spk-cnt');
+  const seen = [];
+  const seenSet = new Set();
+  for (const r of rows) {
+    if (r.isChat && r.speaker && !seenSet.has(r.speaker)) {
+      seenSet.add(r.speaker);
+      seen.push(r.speaker);
+    }
+  }
+  cntEl.textContent = `${seen.length} DETECTED`;
+  if (!seen.length) {
+    box.innerHTML = '<div class="sub">Paste a DSAce log to configure speaker colors, aliases, and visibility.</div>';
+    return;
+  }
+
+  box.innerHTML = seen.map(spk => {
+    const cfg = dsaSpeakers[spk] || { color: '#968d6e', alias: '', enabled: true };
+    const isOn = cfg.enabled !== false;
+    const safeSpk = esc(spk);
+    const jsSpk = spk.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    return `<div class="dsa-spk-card ${isOn ? '' : 'muted'}" style="--spk-col:${esc(cfg.color)};">
+      <div class="dsa-spk-top">
+        <span class="dsa-spk-name" title="${safeSpk}">${safeSpk}</span>
+        <button type="button" class="dsa-spk-toggle ${isOn ? '' : 'off'}" onclick="setDsaSpeakerProp('${jsSpk}','enabled',${!isOn})">${isOn ? 'VISIBLE' : 'HIDDEN'}</button>
+      </div>
+      <div class="dsa-spk-bot">
+        <input type="text" class="dsa-spk-alias" placeholder="Alias..." value="${esc(cfg.alias || '')}" oninput="setDsaSpeakerProp('${jsSpk}','alias',this.value)">
+        <div class="dsa-swatches">
+          ${DSA_SWATCHES.map(hex => `<button type="button" class="dsa-swatch ${cfg.color.toLowerCase() === hex.toLowerCase() ? 'active' : ''}" style="background:${hex};" title="${hex}" onclick="setDsaSpeakerProp('${jsSpk}','color','${hex}')"></button>`).join('')}
+          <input type="color" class="dsa-color-pick" value="${esc(cfg.color)}" onchange="setDsaSpeakerProp('${jsSpk}','color',this.value)" title="Custom color">
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function formatTsPiece(ts, mode, br) {
+  if (!ts || mode === 'none') return '';
+  let out = ts;
+  if (mode === 'time') {
+    const tm = ts.match(/(\d{1,2}:\d{2}(?::\d{2})?)$/);
+    out = tm ? tm[1] : ts;
+  } else if (mode === 'sirius') {
+    out = ts.replace(/\b(20\d{2})\b/, (_, y) => String(parseInt(y, 10) - 1190));
+  }
+  if (br === 'par') return `(${out})`;
+  if (br === 'guil') return `«${out}»`;
+  if (br === 'bar') return `${out} »`;
+  if (br === 'none') return out;
+  return `[${out}]`;
+}
+
+function wrapEmote(inner, br) {
+  if (br === 'par') return `(${inner})`;
+  if (br === 'ast') return `*${inner}*`;
+  if (br === 'guil') return `«${inner}»`;
+  return `[${inner}]`;
+}
+
+function formatMessageTokens(text, opts, asHtml) {
+  const parts = String(text || '').split(/(\[[^\]\n]+\]|\*[^*\n]+\*)/g);
+  let out = '';
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i];
+    if (!part) continue;
+    const nextChar = (parts[i + 1] || '')[0] || '';
+    const isTagPrefix = part.startsWith('[') && /[A-Za-z0-9\-_]/.test(nextChar) && !part.includes(' ');
+    const isSq = !isTagPrefix && part.startsWith('[') && part.endsWith(']') && part.length > 2;
+    const isAst = part.startsWith('*') && part.endsWith('*') && part.length > 2;
+    if (isSq || isAst) {
+      const wrapped = wrapEmote(part.slice(1, -1), opts.emBr);
+      if (opts.emCol === 'plain') {
+        out += asHtml ? esc(wrapped) : wrapped;
+      } else if (asHtml) {
+        out += `<i style="color:${esc(opts.emCol)};">${esc(wrapped)}</i>`;
+      } else {
+        out += `[i][color=${opts.emCol}]${wrapped}[/color][/i]`;
+      }
+    } else {
+      out += asHtml ? esc(part) : part;
+    }
+  }
+  return out;
+}
+
+window.renderDsace = function() {
+  const raw = document.getElementById('dsa-raw').value;
+  const [fontName, sizeVal] = document.getElementById('dsa-font-size').value.split('|');
+  const opts = {
+    wrap: document.getElementById('dsa-wrap').value,
+    spTitle: document.getElementById('dsa-sp-title').value.trim() || 'Flight Data Recorder',
+    font: fontName || 'Open Sans',
+    size: sizeVal || '9',
+    tsMode: document.getElementById('dsa-ts-mode').value,
+    tsBr: document.getElementById('dsa-ts-br').value,
+    emBr: document.getElementById('dsa-em-br').value,
+    emCol: document.getElementById('dsa-em-col').value,
+    txtCol: document.getElementById('dsa-txt-col').value,
+    tsCol: document.getElementById('dsa-ts-col').value,
+    boldSpk: document.getElementById('dsa-bold-spk').checked,
+    mergeSplit: document.getElementById('dsa-merge-split').checked,
+    hideSys: document.getElementById('dsa-hide-sys').checked
+  };
+
+  const rows = [];
+  const diffLog = [];
+  let removedCount = 0;
+
+  const rawLines = String(raw || '').split(/\r?\n/);
+  for (let i = 0; i < rawLines.length; i++) {
+    const ln = rawLines[i].trim();
+    if (!ln) continue;
+    const r = parseDsaceLine(ln);
+    r._idx = i;
+
+    if (!r.isChat && !r.text) {
+      diffLog.push({ type: 'rem', tag: 'EMPTY TS', line: ln, idx: i });
+      removedCount++;
+      continue;
+    }
+    if (dsaExcludedLines.has(i)) {
+      diffLog.push({ type: 'rem', tag: 'MANUAL', line: ln, idx: i });
+      removedCount++;
+      continue;
+    }
+    if (opts.hideSys) {
+      const reason = getNoiseReason(r.raw, r.speaker, r.isChat, r.text);
+      if (reason) {
+        diffLog.push({ type: 'rem', tag: reason, line: ln, idx: i });
+        removedCount++;
+        continue;
+      }
+    }
+    if (r.isChat) {
+      const cfg = dsaSpeakers[r.speaker];
+      if (cfg && cfg.enabled === false) {
+        diffLog.push({ type: 'rem', tag: 'MUTED', line: ln, idx: i });
+        removedCount++;
+        continue;
+      }
+    }
+    if (opts.mergeSplit && r.isChat && rows.length) {
+      const prev = rows[rows.length - 1];
+      if (prev.isChat && prev.speaker === r.speaker && prev.text.endsWith('-') && r.text.startsWith('-')) {
+        prev.text = prev.text.replace(/\s*-$/, '').trimEnd() + ' ' + r.text.replace(/^-\s*/, '').trimStart();
+        diffLog.push({ type: 'merged', tag: 'MERGED', line: `${ln}  →  merged with previous line`, idx: i });
+        continue;
+      }
+    }
+
+    rows.push(r);
+    diffLog.push({ type: 'kept', tag: 'KEPT', line: ln, idx: i });
+  }
+
+  dsaLastDiff = diffLog;
+  const diffBtn = document.getElementById('dsa-diff-btn');
+  if (diffBtn) {
+    const mergedCount = diffLog.filter(x => x.type === 'merged').length;
+    diffBtn.textContent = removedCount > 0 ? `Removed (${removedCount})` : (mergedCount > 0 ? `Merged (${mergedCount})` : 'Removed (0)');
+    diffBtn.disabled = removedCount === 0 && mergedCount === 0;
+    diffBtn.classList.toggle('has-rem', removedCount > 0);
+  }
+
+  const bbLines = [];
+  const htmlLines = [];
+
+  for (const r of rows) {
+    const tsStr = formatTsPiece(r.ts, opts.tsMode, opts.tsBr);
+    const tsBB = tsStr ? `[color=${opts.tsCol}]${tsStr}[/color] ` : '';
+    const tsHtml = tsStr ? `<span style="color:${esc(opts.tsCol)};">${esc(tsStr)}</span> ` : '';
+    const delBtn = `<button type="button" class="dsa-line-del" title="Exclude this line" onclick="excludeDsaLine(${r._idx})">×</button>`;
+
+    if (!r.isChat) {
+      bbLines.push(`${tsBB}${formatMessageTokens(r.text, opts, false)}`);
+      htmlLines.push(`<div class="dsa-line"><span class="dsa-line-txt">${tsHtml}${formatMessageTokens(r.text, opts, true)}</span>${delBtn}</div>`);
+      continue;
+    }
+
+    const cfg = dsaSpeakers[r.speaker] || { color: '#968d6e', alias: '' };
+    const dispName = (cfg.alias || '').trim() || r.speaker;
+
+    const spkBB = opts.boldSpk
+      ? `[color=${cfg.color}][b]${dispName}:[/b][/color]`
+      : `[color=${cfg.color}]${dispName}:[/color]`;
+    bbLines.push(`${tsBB}${spkBB} ${formatMessageTokens(r.text, opts, false)}`);
+
+    const spkHtml = `<span style="color:${esc(cfg.color)}; font-weight:${opts.boldSpk ? '700' : '400'};">${esc(dispName)}:</span>`;
+    htmlLines.push(`<div class="dsa-line"><span class="dsa-line-txt">${tsHtml}${spkHtml} ${formatMessageTokens(r.text, opts, true)}</span>${delBtn}</div>`);
+  }
+
+  let bodyBB = bbLines.join('\n');
+  if (bodyBB) {
+    const sizeOpen = opts.size === 'none' ? '' : `[size=${opts.size}]`;
+    const sizeClose = opts.size === 'none' ? '' : `[/size]`;
+    const coreBB = `[font=${opts.font}]${sizeOpen}[color=${opts.txtCol}]${bodyBB}[/color]${sizeClose}[/font]`;
+    bodyBB = opts.wrap === 'spoiler' ? `[spoiler="${opts.spTitle}"]${coreBB}[/spoiler]` : coreBB;
+  }
+
+  document.getElementById('dsa-bbcode').textContent = bodyBB;
+  document.getElementById('dsa-stats').textContent = `${rows.length} LINES · ${bodyBB.length.toLocaleString()} CHARS`;
+
+  const prevEl = document.getElementById('dsa-preview');
+  if (!htmlLines.length) {
+    prevEl.innerHTML = '<div class="empty-state" style="margin-top:60px;">No log loaded yet — switch to <strong>01 · Paste Log</strong> and paste your DSAce text.</div>';
+  } else {
+    const fontCss = opts.font === 'Consolas' ? 'Consolas, monospace' : "'Segoe UI', system-ui, sans-serif";
+    const sizeCss = opts.size === '9' ? '11.5px' : '12.5px';
+    const feedHtml = `<div class="dsa-feed" style="color:${esc(opts.txtCol)}; font-family:${fontCss}; font-size:${sizeCss};">${htmlLines.join('')}</div>`;
+    prevEl.innerHTML = opts.wrap === 'spoiler'
+      ? `<div class="dsa-spoiler-shell"><div class="dsa-spoiler-bar"><span>▾ ${esc(opts.spTitle)}</span><span class="arc-cnt">${rows.length} LINES</span></div>${feedHtml}</div>`
+      : feedHtml;
+  }
+};
+
+window.openDsaceDiffModal = function() {
+  renderDsaceDiffBody('removed');
+  document.getElementById('dsa-diff-modal').classList.remove('hidden');
+};
+
+window.renderDsaceDiffBody = function(mode) {
+  document.getElementById('dsa-diff-sw-rem').className = mode === 'removed' ? 'btn btn-sm' : 'btn btn-secondary btn-sm';
+  document.getElementById('dsa-diff-sw-all').className = mode === 'full' ? 'btn btn-sm' : 'btn btn-secondary btn-sm';
+
+  const list = mode === 'removed' ? dsaLastDiff.filter(x => x.type !== 'kept') : dsaLastDiff;
+  const body = document.getElementById('dsa-diff-body');
+  if (!list.length) {
+    body.innerHTML = '<div class="sub" style="padding:18px; text-align:center;">No lines were removed or merged.</div>';
+    return;
+  }
+
+  body.innerHTML = list.map(item => {
+    const badgeCls = item.type === 'rem' ? 'tag-inactive' : (item.type === 'merged' ? 'tag-active' : '');
+    const pfx = item.type === 'rem' ? '−' : (item.type === 'merged' ? '↳' : '·');
+    const restoreBtn = item.tag === 'MANUAL'
+      ? `<button type="button" class="btn btn-secondary btn-sm" style="padding:2px 8px; font-size:10.5px; flex-shrink:0;" onclick="restoreDsaLine(${item.idx})">Restore</button>`
+      : '';
+    return `<div class="dsa-diff-row ${item.type}">
+      <div style="display:flex; gap:8px; align-items:baseline; min-width:0; flex:1;">
+        <span class="tag ${badgeCls}" style="flex-shrink:0; font-size:9.5px;">${esc(item.tag)}</span>
+        <span style="flex-shrink:0; opacity:0.8;">${pfx}</span>
+        <span style="word-break:break-word;">${esc(item.line)}</span>
+      </div>
+      ${restoreBtn}
+    </div>`;
+  }).join('');
+};
+
+window.setDsaPalette = function(id, val, btn) {
+  document.getElementById(id).value = val;
+  btn.closest('.dsa-pal-dots, .dsa-seg-sm')?.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderDsace();
+};
+
+window.setDsaWrap = function(val) {
+  document.getElementById('dsa-wrap').value = val;
+  document.getElementById('dsa-w-spoiler').classList.toggle('active', val === 'spoiler');
+  document.getElementById('dsa-w-raw').classList.toggle('active', val === 'raw');
+  renderDsace();
+};
+
+window.copyDsaceBBCode = function(btn) {
+  const txt = document.getElementById('dsa-bbcode').textContent;
+  if (!txt) return;
+  navigator.clipboard?.writeText(txt).then(() => {
+    if (!btn) return;
+    const orig = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = orig, 1400);
+  });
+};
+
+let _adminUiUnlocked = false;
+function revealAdminAccess() {
+  _adminUiUnlocked = true;
+  document.getElementById('btn-gate-adm')?.classList.remove('hidden');
+  if (!state.authToken) {
+    toggleGateAdmin(true);
+    setTimeout(() => document.getElementById('gate-adm-email')?.focus(), 20);
+  } else if (!state.isAdmin) {
+    document.getElementById('tab-btn-admin')?.classList.remove('hidden');
+    switchTab('admin');
+    setTimeout(() => document.getElementById('adm-email')?.focus(), 20);
+  }
+}
+
+let _brandClicks = 0, _brandTimer = null;
+document.querySelector('header .brand h1')?.addEventListener('click', () => {
+  _brandClicks++;
+  clearTimeout(_brandTimer);
+  _brandTimer = setTimeout(() => { _brandClicks = 0; }, 2000);
+  if (_brandClicks >= 5) {
+    _brandClicks = 0;
+    revealAdminAccess();
+  }
+});
+
+window.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.altKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+    e.preventDefault();
+    revealAdminAccess();
+  }
+});
+
+function checkAdminHash() {
+  if (location.hash.toLowerCase() === '#cmd') revealAdminAccess();
+}
+window.addEventListener('hashchange', checkAdminHash);
+
 window.addEventListener('DOMContentLoaded', async () => {
   renderMsgRows();
+  renderPortraitRows();
   const restored = loadFormDraft();
   if (loadSavedSession()) {
     await fetchDossiers();
@@ -5314,6 +6332,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
   }
   renderAll();
+  checkAdminHash();
 });
 </script>
 </body>
