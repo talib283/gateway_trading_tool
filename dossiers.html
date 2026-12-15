@@ -1024,20 +1024,15 @@
                   <input type="text" id="f-affiliation" value="Gateway (GSC)">
                 </div>
                 <div class="field" style="grid-column: 1 / -1;">
-                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
-                    <label style="margin:0;">Portrait Imgur URLs (Optional · Max 5)</label>
-                    <button class="btn btn-secondary btn-sm" type="button" id="btn-add-portrait" onclick="addPortraitRow()">+ Add Image (1/5)</button>
-                  </div>
-                  <div id="f-portraits-list" class="portrait-list"></div>
+                  <label>Portrait Imgur URL (Optional)</label>
+                  <input type="url" id="f-portrait" placeholder="https://i.imgur.com/... (blank = default Gateway portrait)">
                 </div>
               </div>
             </div>
 
             <div class="filing-badge-box">
               <span class="filing-badge-lbl">Badge Photo Preview</span>
-              <div id="f-portrait-prev-wrap" class="filing-badge-wrap">
-                <img class="filing-badge-img active" src="https://i.imgur.com/oO04c9P.png" alt="" onerror="this.src='https://i.imgur.com/oO04c9P.png'">
-              </div>
+              <img id="f-portrait-prev" class="filing-badge-img" src="https://i.imgur.com/oO04c9P.png" alt="" onerror="this.src='https://i.imgur.com/oO04c9P.png'">
               <span style="font-size:10px; color:var(--muted); margin-top:5px; font-family:Consolas,monospace;">232×236 Ratio</span>
             </div>
           </div>
@@ -1930,8 +1925,7 @@ const state = {
   editId: null,
   updateTargetId: null,
   draftInternal: [],
-  draftOutgoing: [],
-  draftPortraits: ['']
+  draftOutgoing: []
 };
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2640,12 +2634,6 @@ function renderDirectory() {
     const doneLog = [...c.l1, ...c.l2].filter(x => x.s === 2).length;
     const doneSec = [...c.s1, ...c.s2].filter(x => x.s === 2).length;
     const doneS3 = c.f3.filter(x => x.s === 2).length;
-	
-	const pUrls = (Array.isArray(d.portraitUrls) && d.portraitUrls.length ? d.portraitUrls : [d.portraitUrl])
-      .map(imgOrDefault).filter(Boolean).slice(0, 5);
-    const imgHtml = `<div class="dcard-img-wrap" ${pUrls.length > 1 ? 'data-cycle="1"' : ''}>${
-      pUrls.map((u, idx) => `<img class="dcard-img ${idx === 0 ? 'active' : ''}" src="${esc(u)}" alt="" onerror="this.src='${DEFAULT_PORTRAIT}'">`).join('')
-    }</div>`;
 
     const totalMsgs = (d.internalMsgs?.length || 0) + (d.outgoingMsgs?.length || 0);
     const deptKey = (d.department || '').toLowerCase();
@@ -2653,7 +2641,7 @@ function renderDirectory() {
 
     return `<div class="dcard ${deptClass}" onclick="openReader('${esc(item.id)}')">
       <div class="dcard-head">
-        ${imgHtml}
+        <img class="dcard-img" src="${esc(imgOrDefault(d.portraitUrl))}" alt="" onerror="this.src='${DEFAULT_PORTRAIT}'">
         <div class="dcard-meta">
           <div class="dcard-id">[${esc(d.subjectId || 'NO-ID')}]</div>
           <div class="dcard-name">${esc(d.name)}</div>
@@ -3406,8 +3394,7 @@ function saveFormDraft() {
     nationality: document.getElementById('f-nationality').value,
     eyeColor: document.getElementById('f-eye').value,
     affiliation: document.getElementById('f-affiliation').value,
-    portraitUrl: state.draftPortraits[0] || '',
-    portraitUrls: state.draftPortraits,
+    portraitUrl: document.getElementById('f-portrait').value,
     biography: document.getElementById('f-bio').value,
     internalMsgs: state.draftInternal,
     outgoingMsgs: state.draftOutgoing,
@@ -3468,11 +3455,8 @@ function populateFormFields(d) {
   document.getElementById('f-nationality').value = d.nationality || '';
   document.getElementById('f-eye').value = d.eyeColor || '';
   document.getElementById('f-affiliation').value = d.affiliation || '';
-  const pList = Array.isArray(d.portraitUrls) && d.portraitUrls.length
-    ? d.portraitUrls.filter(u => u && u !== DEFAULT_PORTRAIT)
-    : (d.portraitUrl && d.portraitUrl !== DEFAULT_PORTRAIT ? [d.portraitUrl] : []);
-  state.draftPortraits = pList.length ? pList.slice(0, 5) : [''];
-  renderPortraitRows();
+  document.getElementById('f-portrait').value = d.portraitUrl || '';
+  document.getElementById('f-portrait-prev').src = imgOrDefault(d.portraitUrl);
   document.getElementById('f-bio').value = d.biography || '';
   state.draftInternal = (d.internalMsgs || []).map(x => ({ ...x }));
   state.draftOutgoing = (d.outgoingMsgs || []).map(x => {
@@ -3503,8 +3487,7 @@ function readFormData() {
     nationality: document.getElementById('f-nationality').value.trim(),
     eyeColor: document.getElementById('f-eye').value.trim(),
     affiliation: document.getElementById('f-affiliation').value.trim(),
-    portraitUrls: state.draftPortraits.map(u => u.trim()).filter(Boolean).slice(0, 5),
-    portraitUrl: imgOrDefault(state.draftPortraits.map(u => u.trim()).find(Boolean) || ''),
+    portraitUrl: imgOrDefault(document.getElementById('f-portrait').value),
     biography: document.getElementById('f-bio').value.trim(),
     internalMsgs: sortMsgsNewestFirst(state.draftInternal.filter(m => (m.title || '').trim() || (m.date || '').trim())),
     outgoingMsgs: sortMsgsNewestFirst(state.draftOutgoing.filter(m => (m.recipient || m.title || '').trim() || (m.date || '').trim()).map(m => {
@@ -3666,15 +3649,14 @@ window.cancelEdit = function() {
 
 window.resetForm = function() {
   clearFormDraft();
-  ['f-enrollment','f-name','f-subject-id','f-dob','f-nationality','f-eye','f-bio'].forEach(id => {
+  ['f-enrollment','f-name','f-subject-id','f-dob','f-nationality','f-eye','f-portrait','f-bio'].forEach(id => {
     document.getElementById(id).value = '';
   });
   document.getElementById('f-position').value = 'Apprentice';
   generateSubjectId();
   document.getElementById('btn-gen-id').classList.remove('hidden');
   document.getElementById('f-department').value = 'Logistics';
-  state.draftPortraits = [''];
-  renderPortraitRows();
+  document.getElementById('f-portrait-prev').src = DEFAULT_PORTRAIT;
   document.getElementById('f-status').value = 'Active';
   document.getElementById('f-affiliation').value = 'Gateway (GSC)';
   syncFormLocks();
@@ -3772,57 +3754,7 @@ document.addEventListener('click', () => document.querySelectorAll('.nav-dd.open
 document.getElementById('dir-q').addEventListener('input', renderDirectory);
 document.getElementById('dir-dept').addEventListener('change', renderDirectory);
 document.getElementById('dir-status').addEventListener('change', renderDirectory);
-function renderPortraitRows() {
-  const box = document.getElementById('f-portraits-list');
-  const addBtn = document.getElementById('btn-add-portrait');
-  if (!box) return;
-  if (!state.draftPortraits.length) state.draftPortraits = [''];
-  box.innerHTML = state.draftPortraits.map((u, i) => `
-    <div class="portrait-row">
-      <input type="url" placeholder="${i === 0 ? 'Primary portrait URL (blank = default Gateway portrait)' : 'Extra portrait URL #' + (i + 1)}" value="${esc(u)}" oninput="state.draftPortraits[${i}]=this.value; updatePortraitPreview(); saveFormDraft();">
-      ${state.draftPortraits.length > 1 ? `<button class="btn btn-secondary btn-sm" type="button" style="color:#ff94a4;" onclick="removePortraitRow(${i})">×</button>` : ''}
-    </div>
-  `).join('');
-  if (addBtn) {
-    addBtn.textContent = `+ Add Image (${state.draftPortraits.length}/5)`;
-    addBtn.disabled = state.draftPortraits.length >= 5;
-  }
-  updatePortraitPreview();
-}
-
-function updatePortraitPreview() {
-  const wrap = document.getElementById('f-portrait-prev-wrap');
-  if (!wrap) return;
-  const urls = state.draftPortraits.map(u => u.trim()).filter(Boolean);
-  const list = urls.length ? urls : [DEFAULT_PORTRAIT];
-  wrap.dataset.cycle = list.length > 1 ? '1' : '';
-  wrap.innerHTML = list.map((u, i) => `<img class="filing-badge-img ${i === 0 ? 'active' : ''}" src="${esc(u)}" alt="" onerror="this.src='${DEFAULT_PORTRAIT}'">`).join('');
-}
-
-window.addPortraitRow = function() {
-  if (state.draftPortraits.length >= 5) return;
-  state.draftPortraits.push('');
-  renderPortraitRows();
-};
-
-window.removePortraitRow = function(idx) {
-  state.draftPortraits.splice(idx, 1);
-  if (!state.draftPortraits.length) state.draftPortraits = [''];
-  renderPortraitRows();
-  saveFormDraft();
-};
-
-setInterval(() => {
-  if (document.hidden) return;
-  document.querySelectorAll('.dcard-img-wrap[data-cycle="1"], #f-portrait-prev-wrap[data-cycle="1"]').forEach(wrap => {
-    const imgs = wrap.querySelectorAll('img');
-    if (imgs.length < 2) return;
-    let cur = [...imgs].findIndex(im => im.classList.contains('active'));
-    if (cur < 0) cur = 0;
-    imgs[cur].classList.remove('active');
-    imgs[(cur + 1) % imgs.length].classList.add('active');
-  });
-}, 6500);
+document.getElementById('f-portrait').addEventListener('input', e => { document.getElementById('f-portrait-prev').src = imgOrDefault(e.target.value); });
 document.getElementById('panel-submit').addEventListener('input', saveFormDraft);
 document.getElementById('panel-submit').addEventListener('change', saveFormDraft);
 window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('reader-modal'); closeModal('vol-ops-modal'); closeModal('bbcode-modal'); closeModal('cal-modal'); closeModal('career-cell-modal'); closeModal('career-cfg-modal'); closeModal('dispatch-cat-modal'); closeModal('dispatch-route-modal'); closeModal('dispatch-recalc-modal'); closeModal('intel-pilot-modal'); closeModal('intel-sector-modal'); closeModal('passkey-modal'); closeModal('dsa-diff-modal'); } });
@@ -6322,7 +6254,6 @@ window.addEventListener('hashchange', checkAdminHash);
 
 window.addEventListener('DOMContentLoaded', async () => {
   renderMsgRows();
-  renderPortraitRows();
   const restored = loadFormDraft();
   if (loadSavedSession()) {
     await fetchDossiers();
