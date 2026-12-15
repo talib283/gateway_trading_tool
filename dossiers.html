@@ -434,6 +434,104 @@
   .thr-badge-kos { background: #451a24; color: #fca5a5; border: 1px solid #991b2b; }
   .thr-badge-hostile { background: #422006; color: #fcd34d; border: 1px solid #92400e; }
   .thr-badge-monitor { background: #161d29; color: #cbd5e1; border: 1px solid #334155; }
+  
+  /* Mission Board Tab */
+  .mb-sec-hdr { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid #18202f; padding-bottom: 8px; margin: 4px 0 14px; }
+  .mb-sec-hdr strong { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.85px; color: #e2e8f0; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+  .mb-div-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .mb-div-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 1080px) { .mb-div-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 820px) { .mb-div-grid-2, .mb-div-grid-3 { grid-template-columns: 1fr; } }
+
+  .mb-group { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .mb-group-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid #18202f; }
+  .mb-group-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.85px; display: flex; align-items: center; gap: 7px; }
+  .mb-stage-lbl { font-family: Consolas, monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); margin: 4px 0 -2px; display: flex; align-items: center; gap: 6px; }
+  .mb-stage-lbl::after { content: ''; flex: 1; height: 1px; background: #18202f; }
+
+  .mb-cards { display: flex; flex-direction: column; gap: 8px; }
+  .mb-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 10px; }
+
+  /* Mission Card */
+  .mb-card { background: #0c1017; border: 1px solid #212a3b; border-left: 2px solid var(--gold); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; transition: border-color 0.14s ease; }
+  .mb-card:hover { border-color: #364359; }
+  .mb-card.m-log   { border-left-color: var(--gold); }
+  .mb-card.m-sec   { border-left-color: #e11d48; }
+  .mb-card.m-def   { border-left-color: #94a3b8; }
+  .mb-card.m-gate  { border-left-color: var(--gold-bright); }
+  .mb-card.m-strat { border-left-color: #60a5fa; }
+
+  .mb-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 11px; background: #090c12; border-bottom: 1px solid #18202f; font-family: Consolas, monospace; }
+  .mb-card-track { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; }
+  .mb-card-idx { font-size: 10px; color: var(--muted); }
+  .mb-card-body { padding: 10px 12px; flex: 1; display: flex; flex-direction: column; gap: 5px; }
+  .mb-card-title { font-size: 13px; font-weight: 700; color: #f8fafc; line-height: 1.35; }
+  .mb-card-desc { font-size: 12.5px; color: #cbd5e1; line-height: 1.5; white-space: pre-line; }
+  .mb-card-foot { padding: 6px 11px; background: #090c12; border-top: 1px solid #18202f; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  
+  /* Voluntary Ops Modal */
+  .vol-cnt-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 16px; padding: 0 5px; border-radius: 3px; background: #090c12; border: 1px solid #263145; color: var(--gold); font-family: Consolas, monospace; font-size: 10px; font-weight: 700; }
+  @keyframes volPopIn {
+    from { opacity: 0; transform: translateY(8px) scale(0.985); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .vol-modal-card {
+    background: #0c1017; border: 1px solid #243044; border-radius: 6px;
+    max-width: 880px; width: 100%; max-height: 88vh;
+    display: flex; flex-direction: column; padding: 0; overflow: hidden;
+    box-shadow: 0 20px 56px rgba(0,0,0,0.82);
+    animation: volPopIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .vol-head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 14px 18px; background: #090c12; border-bottom: 1px solid #18202f;
+  }
+  .vol-head-title { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; letter-spacing: 0.9px; text-transform: uppercase; color: #f1f5f9; }
+  .vol-bar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 10px 18px; background: #0a0e14; border-bottom: 1px solid #18202f;
+  }
+  .vol-tabs { display: flex; flex-wrap: wrap; gap: 5px; }
+  .vol-tab {
+    background: #0d121b; border: 1px solid #1e2738; color: #8b9bb4;
+    padding: 5px 11px; border-radius: 3px; cursor: pointer; font-size: 11.5px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 6px; transition: all 0.14s ease;
+  }
+  .vol-tab:hover { color: #f8fafc; border-color: #364359; }
+  .vol-tab.active { background: #141a26; border-color: var(--gold); color: var(--gold-bright); }
+  .vol-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+
+  .vol-scroll { overflow-y: auto; flex: 1; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .vol-card {
+    position: relative; background: #090c12; border: 1px solid #1c2434; border-radius: 3px;
+    overflow: hidden; transition: border-color 0.14s ease; flex-shrink: 0;
+  }
+  .vol-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--v-acc, var(--gold)); opacity: 0.85; }
+  .vol-card:hover { border-color: #2f3e57; }
+  .vol-card.v-log   { --v-acc: var(--gold); }
+  .vol-card.v-sec   { --v-acc: #e11d48; }
+  .vol-card.v-strat { --v-acc: #60a5fa; }
+
+  .vol-card-head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 9px 13px 7px; border-bottom: 1px solid #161e2c; font-family: Consolas, monospace;
+  }
+  .vol-card.v-log   .vol-card-head { background: rgba(197, 179, 88, 0.05); }
+  .vol-card.v-sec   .vol-card-head { background: rgba(225, 29, 72, 0.06); }
+  .vol-card.v-strat .vol-card-head { background: rgba(96, 165, 250, 0.06); }
+
+  .vol-code { font-size: 11px; font-weight: 700; color: var(--v-acc); letter-spacing: 0.6px; }
+  .vol-reward { font-family: Consolas, monospace; font-size: 11px; font-weight: 700; color: var(--green-bright); background: rgba(16,185,129,0.10); border: 1px solid rgba(16,185,129,0.32); padding: 1px 7px; border-radius: 3px; }
+  .vol-card-body { padding: 11px 14px; display: flex; flex-direction: column; gap: 4px; }
+  .vol-title { font-size: 14px; font-weight: 700; color: #f8fafc; line-height: 1.35; }
+  .vol-sub { font-family: Consolas, monospace; font-size: 11px; color: #94a3b8; margin-bottom: 3px; }
+  .vol-desc { font-size: 12.5px; color: #cbd5e1; line-height: 1.58; white-space: pre-line; }
+  .vol-card-foot {
+    padding: 7px 13px; background: #070a0f; border-top: 1px solid #161e2c;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .vol-meta { font-family: Consolas, monospace; font-size: 10.5px; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -718,6 +816,7 @@
           <option value="ALL">All Statuses</option>
         </select>
         <div class="car-legend">
+		  <button class="btn btn-secondary btn-sm" type="button" id="btn-vol-ops" onclick="openVolOpsModal()">Voluntary Ops <span id="vol-ops-cnt" class="vol-cnt-pill">0</span></button>
           <span><span class="car-dot" style="background:#543f10; border:1px solid #d4b44a;"></span>Logistics</span>
           <span><span class="car-dot" style="background:#6e1423; border:1px solid #e11d48;"></span>Security</span>
           <span><span class="car-dot" style="background:#2d3c52; border:1px solid #cbd5e1;"></span>Gate / Stage 3</span>
@@ -874,7 +973,8 @@
           <strong style="color:var(--gold-bright); font-size:14px;">PENDING SUBMISSIONS (<span id="adm-pend-cnt">0</span>)</strong>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="btn btn-secondary btn-sm" onclick="fetchDossiers().then(renderAll)">Refresh</button>
-            <button class="btn btn-secondary btn-sm" onclick="exportDossiersJson()">Backup JSON</button>
+            <button class="btn btn-sm" onclick="openRosterBBCodeModal()">Roster BBCode</button>
+            <button class="btn btn-secondary btn-sm" onclick="exportDossiersJson()">Full Backup JSON</button>
             <button class="btn btn-secondary btn-sm" onclick="document.getElementById('adm-restore-file').click()">Restore JSON</button>
             <input type="file" id="adm-restore-file" accept=".json" style="display:none;" onchange="restoreDossiersJson(this.files[0])">
             <button class="btn btn-secondary btn-sm" onclick="adminLogout()">Log Out Admin</button>
@@ -1169,6 +1269,97 @@
   </div>
 </div>
 
+<!-- VOLUNTARY OPS MODAL (CAREERS POPUP) -->
+<div id="vol-ops-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('vol-ops-modal')">
+  <div class="vol-modal-card">
+    <div class="vol-head">
+      <div class="vol-head-title">
+        <span class="form-sec-num">AUX</span>
+        <span>Voluntary Operations</span>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button class="btn btn-sm hidden" type="button" id="btn-vol-add" onclick="openVolOpEditor()">+ Add Assignment</button>
+        <button class="btn btn-secondary btn-sm" type="button" onclick="closeModal('vol-ops-modal')">Close (Esc)</button>
+      </div>
+    </div>
+
+    <!-- LIST VIEW -->
+    <div id="vol-list-view" style="display:flex; flex-direction:column; flex:1; min-height:0;">
+      <div class="vol-bar">
+        <div class="vol-tabs" id="vol-tabs"></div>
+        <div style="display:flex; gap:6px; align-items:center; flex:1; justify-content:flex-end; min-width:210px;">
+          <input type="text" id="vol-q" placeholder="Filter ops..." oninput="renderVolOps()" style="background:#080b10; border:1px solid #1f293a; color:#f1f5f9; padding:5px 9px; border-radius:4px; font-size:12px; flex:1; max-width:210px;">
+          <select id="vol-st-filter" onchange="renderVolOps()" style="background:#080b10; border:1px solid #1f293a; color:#cbd5e1; padding:5px 8px; border-radius:4px; font-size:12px;">
+            <option value="ALL">All Statuses</option>
+            <option value="OPEN">Open / Active</option>
+            <option value="PAID">Paid / Closed</option>
+          </select>
+        </div>
+      </div>
+      <div id="vol-scroll" class="vol-scroll"></div>
+    </div>
+
+    <!-- ADMIN INLINE EDITOR VIEW -->
+    <div id="vol-edit-view" class="hidden" style="display:flex; flex-direction:column; flex:1; min-height:0;">
+      <div class="vol-bar">
+        <strong id="vol-ed-hdr" style="font-family:Consolas,monospace; font-size:11.5px; color:var(--gold-bright);">NEW VOLUNTARY ASSIGNMENT</strong>
+        <button class="btn btn-secondary btn-sm" type="button" onclick="showVolListView()">← Back to Assignments</button>
+      </div>
+      <div class="vol-scroll">
+        <div class="fgrid">
+          <div class="field">
+            <label>Category *</label>
+            <select id="ved-branch">
+              <option value="log">Logistics</option>
+              <option value="sec">Security</option>
+              <option value="strat">Strategy</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Assignment Code</label>
+            <input type="text" id="ved-code" placeholder="e.g. DXL-1, DXS-1, DXY-1">
+          </div>
+          <div class="field">
+            <label>Title *</label>
+            <input type="text" id="ved-title" placeholder="e.g. Caravan">
+          </div>
+          <div class="field">
+            <label>Short Subtitle (Optional)</label>
+            <input type="text" id="ved-sub" placeholder="e.g. Joint convoy haulage under lead tactical routing">
+          </div>
+          <div class="field">
+            <label>Credit Reward</label>
+            <input type="text" id="ved-reward" placeholder="e.g. 1.000.000 CR">
+          </div>
+          <div class="field">
+            <label>Status</label>
+            <select id="ved-status">
+              <option value="ACTIVE">ACTIVE (Open)</option>
+              <option value="PRIORITY">PRIORITY (Open)</option>
+              <option value="CLASSIFIED">CLASSIFIED</option>
+              <option value="IN PROGRESS">IN PROGRESS</option>
+              <option value="PAID">PAID / ISSUED</option>
+              <option value="CLOSED">CLOSED</option>
+            </select>
+          </div>
+          <div class="field" style="grid-column:1/-1;">
+            <label>Assigned To / Payout Note (Optional)</label>
+            <input type="text" id="ved-note" placeholder="e.g. 3 convoys · Zero losses · Or 'Issued to Craig Palmer'">
+          </div>
+          <div class="field" style="grid-column:1/-1;">
+            <label>Mission Description *</label>
+            <textarea id="ved-desc" style="min-height:130px;" placeholder="Detailed objectives and verification requirements..."></textarea>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:10px;">
+          <button class="btn" id="ved-save-btn" type="button" onclick="saveVolOp()">Save Assignment</button>
+          <span id="ved-err" style="font-size:12px; color:#ff8093;"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ADMIN PASSKEY RESET MODAL -->
 <div id="passkey-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('passkey-modal')">
   <div class="modal-card" style="max-width:440px; padding:18px;">
@@ -1200,6 +1391,16 @@
       <button class="btn btn-sm" id="bb-sw-vis" onclick="switchCareerBBMode('visual')">Visual Squares Table</button>
       <button class="btn btn-secondary btn-sm" id="bb-sw-det" onclick="switchCareerBBMode('detail')">Detailed Mission Breakdown</button>
     </div>
+	<div id="bbcode-roster-links" class="hidden" style="background:#090c12; border:1px solid #1e2738; border-radius:6px; padding:10px 12px; margin-bottom:10px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+        <strong style="font-family:Consolas,monospace; font-size:11px; color:var(--gold);">MEMBER LINKS (BLANK = ##)</strong>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span id="rl-msg" style="font-size:11.5px; color:var(--muted);"></span>
+          <button class="btn btn-sm" id="rl-save-btn" type="button" onclick="saveRosterLinks()">Save Links</button>
+        </div>
+      </div>
+      <div id="rl-list" style="max-height:190px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; padding-right:4px;"></div>
+    </div>
     <pre id="bbcode-pre" class="modal-pre"></pre>
     <div style="display:flex; gap:8px; margin-top:10px;">
       <button class="btn" id="bbcode-copy-btn" onclick="copyBBCode()">Copy BBCode</button>
@@ -1215,6 +1416,8 @@ const DEFAULT_PORTRAIT = 'https://i.imgur.com/oO04c9P.png';
 const MEMBER_SESS_KEY = 'GatewayMemberSess_v1';
 const ADMIN_SESS_KEY = 'GatewayAdminSess_v1';
 const DRAFT_FORM_KEY = 'GatewayDossierDraft_v1';
+const DOSSIERS_CACHE_KEY = 'GatewayDossiersCache_v1';
+const INTEL_CACHE_KEY = 'GatewayIntelCache_v1';
 
 const state = {
   dossiers: [],
@@ -1229,7 +1432,10 @@ const state = {
 };
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const closeModal = id => document.getElementById(id).classList.add('hidden');
+const closeModal = id => {
+  document.getElementById(id).classList.add('hidden');
+  if (id === 'bbcode-modal') document.getElementById('bbcode-roster-links')?.classList.add('hidden');
+};
 const imgOrDefault = url => (url && url.trim()) ? url.trim() : DEFAULT_PORTRAIT;
 const safeHref = u => /^https?:\/\//i.test(u) ? u : 'https://' + u;
 
@@ -1587,7 +1793,16 @@ async function fetchDossiers(retried = false) {
       return;
     }
     state.dossiers = await res.json();
+    localStorage.setItem(DOSSIERS_CACHE_KEY, JSON.stringify(state.dossiers));
   } catch (e) {
+    try {
+      const cached = JSON.parse(localStorage.getItem(DOSSIERS_CACHE_KEY) || 'null');
+      if (Array.isArray(cached) && cached.length) {
+        state.dossiers = state.isAdmin ? cached : cached.filter(x => x.status === 'approved');
+        setDbError('Offline / Supabase unreachable — showing locally cached dossiers.');
+        return;
+      }
+    } catch (_) {}
     setDbError('Could not reach: ' + e.message);
   }
 }
@@ -2494,13 +2709,130 @@ window.copyBBCode = function() {
   });
 };
 
-window.exportDossiersJson = function() {
-  const blob = new Blob([JSON.stringify(state.dossiers, null, 2)], { type: 'application/json' });
+async function sbGetJson(path, retried = false) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: sbHeaders(false) });
+  if (res.status === 401 && !retried && await refreshSession()) return sbGetJson(path, true);
+  if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
+  return res.json();
+}
+
+async function sbUpsertJson(path, bodyObj, retried = false) {
+  let res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    method: 'POST',
+    headers: { ...sbHeaders(true), Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify(bodyObj)
+  });
+  if (res.status === 401 && !retried && await refreshSession()) {
+    return sbUpsertJson(path, bodyObj, true);
+  }
+  if (res.status === 401) { adminLogout(); throw new Error('Admin session expired — please log in again.'); }
+  if (!res.ok) throw new Error(await res.text());
+}
+
+window.exportDossiersJson = async function() {
+  const warnings = [];
+  let dossiers = state.dossiers;
+  let cfgNames = cloneCareerNames(careerNames);
+  let boardData = dispatchBoard;
+  let intelRows = securityIntelRows;
+
+  try { dossiers = await sbGetJson('dossiers?select=*&order=created_at.desc'); } catch (e) { warnings.push('dossiers (used cache)'); }
+  try {
+    const rows = await sbGetJson('career_config?id=eq.1&select=names');
+    if (rows[0]?.names) cfgNames = cloneCareerNames({ ...DEFAULT_CAREER_NAMES, ...rows[0].names });
+  } catch (e) { warnings.push('career_config (used cache)'); }
+  try {
+    const rows = await sbGetJson('dispatch_board?id=eq.1&select=board');
+    if (rows[0]?.board) boardData = rows[0].board;
+  } catch (e) { warnings.push('dispatch_board (used cache)'); }
+  try { intelRows = await sbGetJson('security_intel?select=*&order=updated_at.desc'); } catch (e) { warnings.push('security_intel (used cache)'); }
+
+  const bundle = {
+    _gscBackup: 2,
+    exportedAt: new Date().toISOString(),
+    dossiers,
+    career_config: { id: 1, names: cfgNames },
+    dispatch_board: { id: 1, board: boardData },
+    security_intel: intelRows
+  };
+
+  const stamp = new Date().toISOString().slice(0, 10);
+  const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url; a.download = 'dossiers_backup.json';
+  a.href = url; a.download = `gsc_full_backup_${stamp}.json`;
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   URL.revokeObjectURL(url);
+
+  if (warnings.length) alert('Backup exported using local cache for: ' + warnings.join(', '));
+};
+
+window.restoreDossiersJson = async function(file) {
+  if (!file || !state.isAdmin) return;
+  try {
+    const parsed = JSON.parse(await file.text());
+
+    // Backwards-compatible: old dossiers-only array backup
+    if (Array.isArray(parsed)) {
+      if (!confirm(`Restore ${parsed.length} dossier(s) from legacy backup into Supabase?`)) return;
+      const roots = parsed.filter(r => !r.parent_id);
+      const kids = parsed.filter(r => !!r.parent_id);
+      if (roots.length) await sbUpsertJson('dossiers?on_conflict=id', roots);
+      if (kids.length) await sbUpsertJson('dossiers?on_conflict=id', kids);
+      await fetchDossiers();
+      renderAll();
+      alert(`Restored ${parsed.length} dossier(s) successfully.`);
+      return;
+    }
+
+    if (!parsed || typeof parsed !== 'object' || (!parsed.dossiers && !parsed.career_config && !parsed.dispatch_board && !parsed.security_intel)) {
+      throw new Error('Unrecognized backup format.');
+    }
+
+    const dCount = Array.isArray(parsed.dossiers) ? parsed.dossiers.length : 0;
+    const cfgNames = parsed.career_config?.names || (parsed.career_config?.l1 ? parsed.career_config : null);
+    const aux = cfgNames ? normAux(cfgNames.aux) : { log: [], sec: [], strat: [] };
+    const auxCount = aux.log.length + aux.sec.length + aux.strat.length;
+    const rtCount = Array.isArray(parsed.dispatch_board?.board?.routes) ? parsed.dispatch_board.board.routes.length : 0;
+    const secCount = Array.isArray(parsed.security_intel) ? parsed.security_intel.length : 0;
+
+    const msg = `Restore Full Corp Backup into Supabase?\n\n` +
+      `• Dossiers: ${dCount}\n` +
+      `• Career Missions + Voluntary Ops: ${cfgNames ? `Yes (${auxCount} aux ops)` : 'Skipped'}\n` +
+      `• Dispatch Board: ${parsed.dispatch_board?.board ? `Yes (${rtCount} routes)` : 'Skipped'}\n` +
+      `• Security Intel: ${secCount} entries`;
+    if (!confirm(msg)) return;
+
+    if (dCount) {
+      const roots = parsed.dossiers.filter(r => !r.parent_id);
+      const kids = parsed.dossiers.filter(r => !!r.parent_id);
+      if (roots.length) await sbUpsertJson('dossiers?on_conflict=id', roots);
+      if (kids.length) await sbUpsertJson('dossiers?on_conflict=id', kids);
+    }
+    if (cfgNames) {
+      const cleanCfg = cloneCareerNames({ ...DEFAULT_CAREER_NAMES, ...cfgNames });
+      await sbUpsertJson('career_config?on_conflict=id', { id: 1, names: cleanCfg });
+      careerNames = cleanCfg;
+      localStorage.setItem('GatewayCareerNames_v1', JSON.stringify(careerNames));
+    }
+    if (parsed.dispatch_board?.board) {
+      const b = parsed.dispatch_board.board;
+      await sbUpsertJson('dispatch_board?on_conflict=id', { id: 1, board: b });
+      dispatchBoard = { categories: b.categories || [], routes: b.routes || [] };
+      localStorage.setItem(DISPATCH_LOCAL_KEY, JSON.stringify(dispatchBoard));
+    }
+    if (secCount) {
+      await sbUpsertJson('security_intel?on_conflict=id', parsed.security_intel);
+    }
+
+    await Promise.all([fetchDossiers(), loadCareerConfig(), loadDispatchBoard(), loadSecurityIntel()]);
+    renderAll();
+    alert(`Full Corp Restore complete!\n(${dCount} dossiers, ${auxCount} aux ops, ${rtCount} dispatch routes, ${secCount} intel entries)`);
+  } catch (e) {
+    alert('Restore failed: ' + e.message);
+  } finally {
+    document.getElementById('adm-restore-file').value = '';
+  }
 };
 
 // ---------- SUBMISSION FORM ----------
@@ -2514,26 +2846,6 @@ window.generateSubjectId = function() {
     if (!existing.has(id)) break;
   }
   document.getElementById('f-subject-id').value = id;
-};
-
-window.restoreDossiersJson = async function(file) {
-  if (!file || !state.isAdmin) return;
-  try {
-    const arr = JSON.parse(await file.text());
-    if (!Array.isArray(arr)) throw new Error('Backup must be a JSON array.');
-    if (!confirm(`Restore ${arr.length} dossier(s) from backup into Supabase?`)) return;
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/dossiers?on_conflict=id`, {
-      method: 'POST',
-      headers: { ...sbHeaders(true), Prefer: 'resolution=merge-duplicates,return=minimal' },
-      body: JSON.stringify(arr)
-    });
-    if (!res.ok) throw new Error(await res.text());
-    await fetchDossiers();
-    await loadCareerConfig();
-    renderAll();
-    alert(`Restored ${arr.length} dossier(s) successfully.`);
-  } catch (e) { alert('Restore failed: ' + e.message); }
-  document.getElementById('adm-restore-file').value = '';
 };
 
 function renderMsgRows() {
@@ -2864,13 +3176,22 @@ function switchTab(name) {
   ['dir', 'submit', 'careers', 'archives', 'dispatch', 'intel', 'admin'].forEach(p => document.getElementById('panel-' + p).classList.toggle('hidden', p !== name));
 }
 
+function updateAdminAlertTitle() {
+  const pendingCount = state.dossiers.filter(x => x.status !== 'approved').length;
+  const selfCount = state.dossiers.filter(x => x.status === 'approved' && x.data?.selfUpdateUnseen).length;
+  const badgeParts = [pendingCount ? `${pendingCount} pending` : '', selfCount ? `${selfCount} edit${selfCount > 1 ? 's' : ''}` : ''].filter(Boolean);
+  document.getElementById('tab-btn-admin').textContent = state.isAdmin && badgeParts.length ? `Admin Panel (${badgeParts.join(' · ')})` : 'Admin Panel';
+  const totalAlert = state.isAdmin ? (pendingCount + selfCount) : 0;
+  document.title = totalAlert > 0 ? `(${totalAlert}) GSC - Operations Center` : 'GSC - Operations Center';
+}
+
 function renderAll() {
   const authed = !!state.authToken;
   document.getElementById('auth-gate').classList.toggle('hidden', authed);
   document.getElementById('app-shell').classList.toggle('hidden', !authed);
   document.getElementById('btn-logout-hdr').classList.toggle('hidden', !authed);
   document.getElementById('modeBadge').textContent = !authed ? 'LOCKED' : (state.isAdmin ? 'ADMIN CONNECTED' : 'MEMBER ACCESS');
-  if (!authed) return;
+  if (!authed) { document.title = 'GSC - Operations Center'; return; }
 
   renderDirectory();
   renderCareers();
@@ -2879,11 +3200,25 @@ function renderAll() {
   renderSecurityIntel();
   renderAdmin();
   syncFormLocks();
-  const pendingCount = state.dossiers.filter(x => x.status !== 'approved').length;
-  const selfCount = state.dossiers.filter(x => x.status === 'approved' && x.data?.selfUpdateUnseen).length;
-  const badgeParts = [pendingCount ? `${pendingCount} pending` : '', selfCount ? `${selfCount} edit${selfCount > 1 ? 's' : ''}` : ''].filter(Boolean);
-  document.getElementById('tab-btn-admin').textContent = state.isAdmin && badgeParts.length ? `Admin Panel (${badgeParts.join(' · ')})` : 'Admin Panel';
+  updateAdminAlertTitle();
 }
+
+async function pollAdminAlerts() {
+  if (!state.isAdmin || !state.authToken || document.hidden) return;
+  try {
+    const prevKey = state.dossiers.map(x => `${x.id}:${x.status}:${!!x.data?.selfUpdateUnseen}:${x.data?.selfUpdatedAt || ''}`).join('|');
+    await fetchDossiers();
+    const nextKey = state.dossiers.map(x => `${x.id}:${x.status}:${!!x.data?.selfUpdateUnseen}:${x.data?.selfUpdatedAt || ''}`).join('|');
+    updateAdminAlertTitle();
+    if (prevKey !== nextKey && !state.editId && !state.updateTargetId) {
+      renderDirectory();
+      renderCareers();
+      renderAdmin();
+    }
+  } catch (_) {}
+}
+setInterval(pollAdminAlerts, 45000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pollAdminAlerts(); });
 
 document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
 document.getElementById('dir-q').addEventListener('input', renderDirectory);
@@ -2892,7 +3227,7 @@ document.getElementById('dir-status').addEventListener('change', renderDirectory
 document.getElementById('f-portrait').addEventListener('input', e => { document.getElementById('f-portrait-prev').src = imgOrDefault(e.target.value); });
 document.getElementById('panel-submit').addEventListener('input', saveFormDraft);
 document.getElementById('panel-submit').addEventListener('change', saveFormDraft);
-window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('reader-modal'); closeModal('bbcode-modal'); closeModal('cal-modal'); closeModal('career-cell-modal'); closeModal('career-cfg-modal'); closeModal('dispatch-cat-modal');closeModal('dispatch-route-modal'); closeModal('dispatch-recalc-modal'); closeModal('intel-pilot-modal'); closeModal('intel-sector-modal'); closeModal('passkey-modal'); } });
+window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('reader-modal'); closeModal('vol-ops-modal'); closeModal('bbcode-modal'); closeModal('cal-modal'); closeModal('career-cell-modal'); closeModal('career-cfg-modal'); closeModal('dispatch-cat-modal'); closeModal('dispatch-route-modal'); closeModal('dispatch-recalc-modal'); closeModal('intel-pilot-modal'); closeModal('intel-sector-modal'); closeModal('passkey-modal'); } });
 
 // ---------- CAREERS TRACKER ENGINE ----------
 const DEFAULT_CAREER_NAMES = {
@@ -2910,11 +3245,39 @@ if (!careerNames.p0) careerNames.p0 = [...DEFAULT_CAREER_NAMES.p0];
 let _draftCareerNames = null;
 let _curCareerCell = null;
 
+function normAux(aux) {
+  const mk = arr => Array.isArray(arr) ? arr.map(x => ({
+    id: String(x?.id || ('ax_' + Math.random().toString(36).slice(2, 8))),
+    code: String(x?.code || ''),
+    title: String(x?.title || ''),
+    sub: String(x?.sub || ''),
+    desc: String(x?.desc || ''),
+    reward: String(x?.reward || ''),
+    status: String(x?.status || x?.tag || 'ACTIVE'),
+    note: String(x?.note || '')
+  })) : [];
+  return { log: mk(aux?.log), sec: mk(aux?.sec), strat: mk(aux?.strat) };
+}
+
+function normRosterLinks(rl) {
+  const out = {};
+  if (rl && typeof rl === 'object') {
+    for (const [id, v] of Object.entries(rl)) {
+      const acct = String(v?.acct || '').trim();
+      const dossier = String(v?.dossier || '').trim();
+      if (acct || dossier) out[id] = { acct, dossier };
+    }
+  }
+  return out;
+}
+
 function cloneCareerNames(src) {
   const out = {};
   for (const k of Object.keys(DEFAULT_CAREER_NAMES)) {
     out[k] = Array.isArray(src?.[k]) ? [...src[k]] : [...DEFAULT_CAREER_NAMES[k]];
   }
+  out.aux = normAux(src?.aux);
+  out.rosterLinks = normRosterLinks(src?.rosterLinks);
   return out;
 }
 
@@ -2935,7 +3298,7 @@ async function loadCareerConfig(retried = false) {
     }
     const rows = await res.json();
     if (rows[0]?.names) {
-      careerNames = { ...DEFAULT_CAREER_NAMES, ...rows[0].names };
+      careerNames = cloneCareerNames({ ...DEFAULT_CAREER_NAMES, ...rows[0].names });
       localStorage.setItem('GatewayCareerNames_v1', JSON.stringify(careerNames));
     }
   } catch (e) {
@@ -2960,6 +3323,11 @@ function normCareer(c) {
 }
 
 function renderCareers() {
+const auxData = normAux(careerNames.aux);
+  const openAuxCnt = [...auxData.log, ...auxData.sec, ...auxData.strat]
+    .filter(x => !/PAID|CLOSED/i.test(x.status)).length;
+  const volCntEl = document.getElementById('vol-ops-cnt');
+  if (volCntEl) volCntEl.textContent = openAuxCnt;
   const board = document.getElementById('car-board');
   if (!board) return;
   document.getElementById('btn-car-cfg')?.classList.toggle('hidden', !state.isAdmin);
@@ -3070,6 +3438,222 @@ function renderCareers() {
 
   board.innerHTML = html;
 }
+
+// ---------- VOLUNTARY OPS POPUP ENGINE ----------
+let _volTab = 'ALL';
+let _volEdit = null; // { branch, id }
+
+const VOL_BRANCHES = [
+  { key: 'log',   label: 'Logistics', dot: 'var(--gold)', cls: 'v-log',   defCode: 'DXL' },
+  { key: 'sec',   label: 'Security',  dot: '#f87171',     cls: 'v-sec',   defCode: 'DXS' },
+  { key: 'strat', label: 'Strategy',  dot: '#60a5fa',     cls: 'v-strat', defCode: 'DXY' }
+];
+
+window.openVolOpsModal = function() {
+  showVolListView();
+  renderVolOps();
+  document.getElementById('vol-ops-modal').classList.remove('hidden');
+};
+
+window.showVolListView = function() {
+  document.getElementById('vol-list-view').classList.remove('hidden');
+  document.getElementById('vol-edit-view').classList.add('hidden');
+  document.getElementById('btn-vol-add')?.classList.toggle('hidden', !state.isAdmin);
+};
+
+window.setVolTab = function(tab) {
+  _volTab = tab;
+  renderVolOps();
+};
+
+function renderVolOps() {
+  const tabsEl = document.getElementById('vol-tabs');
+  const listEl = document.getElementById('vol-scroll');
+  if (!tabsEl || !listEl) return;
+
+  document.getElementById('btn-vol-add')?.classList.toggle('hidden', !state.isAdmin);
+  const aux = normAux(careerNames.aux);
+  const allCount = aux.log.length + aux.sec.length + aux.strat.length;
+
+  const openCnt = [...aux.log, ...aux.sec, ...aux.strat].filter(x => !/PAID|CLOSED/i.test(x.status)).length;
+  const volCntEl = document.getElementById('vol-ops-cnt');
+  if (volCntEl) volCntEl.textContent = openCnt;
+
+  tabsEl.innerHTML = `
+    <button type="button" class="vol-tab ${_volTab === 'ALL' ? 'active' : ''}" onclick="setVolTab('ALL')">All <span class="arc-cnt">${allCount}</span></button>
+    ${VOL_BRANCHES.map(b => `
+      <button type="button" class="vol-tab ${_volTab === b.key ? 'active' : ''}" onclick="setVolTab('${b.key}')">
+        <span class="vol-dot" style="background:${b.dot};"></span>
+        <span>${b.label}</span>
+        <span class="arc-cnt">${aux[b.key].length}</span>
+      </button>
+    `).join('')}
+  `;
+
+  const q = (document.getElementById('vol-q')?.value || '').trim().toLowerCase();
+  const stF = document.getElementById('vol-st-filter')?.value || 'ALL';
+
+  const rows = [];
+  for (const b of VOL_BRANCHES) {
+    if (_volTab !== 'ALL' && _volTab !== b.key) continue;
+    aux[b.key].forEach((item, idx) => {
+      const isClosed = /PAID|CLOSED/i.test(item.status);
+      if (stF === 'OPEN' && isClosed) return;
+      if (stF === 'PAID' && !isClosed) return;
+      if (q && !`${item.code} ${item.title} ${item.sub} ${item.desc} ${item.reward} ${item.note} ${b.label}`.toLowerCase().includes(q)) return;
+      rows.push({ branch: b, item, idx });
+    });
+  }
+
+  if (!rows.length) {
+    listEl.innerHTML = `<div class="empty-state" style="padding:32px 18px;">${allCount ? 'No voluntary assignments match your filter.' : 'No voluntary assignments posted yet.'}${state.isAdmin ? '<div style="margin-top:8px;"><button class="btn btn-sm" type="button" onclick="openVolOpEditor()">+ Add First Assignment</button></div>' : ''}</div>`;
+    return;
+  }
+
+  listEl.innerHTML = rows.map(({ branch: b, item, idx }) => {
+    const stUp = (item.status || 'ACTIVE').toUpperCase();
+    const stCls = /PRIO|CLASS/i.test(stUp) ? 'tag-inactive'
+      : (/PROG/i.test(stUp) ? 'tag-pending'
+      : (/CLOSED/i.test(stUp) ? '' : 'tag-active'));
+    const codeTxt = item.code || `${b.defCode}-${idx + 1}`;
+    const isPaid = /PAID/i.test(stUp);
+
+    return `<div class="vol-card ${b.cls}">
+      <div class="vol-card-head">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="vol-code">[${esc(codeTxt)}]</span>
+          <span style="font-size:10.5px; color:#94a3b8;">${esc(b.label.toUpperCase())}</span>
+          <span class="tag ${stCls}" style="border-radius:3px; font-size:9px; padding:1px 6px; margin:0;">${esc(stUp)}</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          ${item.reward ? `<span class="vol-reward">${esc(item.reward)}</span>` : ''}
+        </div>
+      </div>
+      <div class="vol-card-body">
+        <div class="vol-title">${esc(item.title)}</div>
+        ${item.sub ? `<div class="vol-sub">// ${esc(item.sub)}</div>` : ''}
+        <div class="vol-desc">${esc(item.desc)}</div>
+      </div>
+      <div class="vol-card-foot">
+        <span class="vol-meta">${item.note ? esc(item.note) : `${esc(b.label)} Auxiliary Assignment`}</span>
+        ${state.isAdmin ? `<div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 8px; font-size:10.5px; color:${isPaid ? '#cbd5e1' : 'var(--green-bright)'};" onclick="toggleVolPaid('${b.key}','${esc(item.id)}')">${isPaid ? 'Reopen' : 'Mark Paid'}</button>
+          <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 8px; font-size:10.5px;" onclick="openVolOpEditor('${b.key}','${esc(item.id)}')">Edit</button>
+          <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 7px; font-size:10.5px; color:#ff94a4;" onclick="deleteVolOp('${b.key}','${esc(item.id)}')">×</button>
+        </div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+window.openVolOpEditor = function(branch = null, id = null) {
+  if (!state.isAdmin) return;
+  const defBranch = branch || (_volTab !== 'ALL' ? _volTab : 'log');
+  const aux = normAux(careerNames.aux);
+  const item = id ? (aux[defBranch] || []).find(x => x.id === id) : null;
+  _volEdit = item ? { branch: defBranch, id } : null;
+
+  document.getElementById('vol-ed-hdr').textContent = item ? `EDIT ASSIGNMENT: ${item.title}` : 'NEW VOLUNTARY ASSIGNMENT';
+  document.getElementById('ved-branch').value = defBranch;
+  document.getElementById('ved-code').value = item?.code || '';
+  document.getElementById('ved-title').value = item?.title || '';
+  document.getElementById('ved-sub').value = item?.sub || '';
+  document.getElementById('ved-reward').value = item?.reward || '';
+  document.getElementById('ved-status').value = item?.status || 'ACTIVE';
+  document.getElementById('ved-note').value = item?.note || '';
+  document.getElementById('ved-desc').value = item?.desc || '';
+  document.getElementById('ved-err').textContent = '';
+
+  document.getElementById('btn-vol-add')?.classList.add('hidden');
+  document.getElementById('vol-list-view').classList.add('hidden');
+  document.getElementById('vol-edit-view').classList.remove('hidden');
+};
+
+async function persistCareerConfigAll(nextNames, retried = false) {
+  let res = await fetch(`${SUPABASE_URL}/rest/v1/career_config?on_conflict=id`, {
+    method: 'POST',
+    headers: { ...sbHeaders(true), Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify({ id: 1, names: nextNames })
+  });
+  if (res.status === 401 && !retried && await refreshSession()) {
+    return persistCareerConfigAll(nextNames, true);
+  }
+  if (res.status === 401) {
+    adminLogout('Admin session expired — please log in again.');
+    throw new Error('Admin session expired.');
+  }
+  if (!res.ok) throw new Error(await res.text());
+  careerNames = nextNames;
+  localStorage.setItem('GatewayCareerNames_v1', JSON.stringify(careerNames));
+}
+
+window.saveVolOp = async function() {
+  if (!state.isAdmin) return;
+  const newBranch = document.getElementById('ved-branch').value;
+  const title = document.getElementById('ved-title').value.trim();
+  const desc = document.getElementById('ved-desc').value.trim();
+  const errEl = document.getElementById('ved-err');
+  if (!title || !desc) { errEl.textContent = 'Title and Mission Description are required.'; return; }
+
+  const nextNames = cloneCareerNames(careerNames);
+  const entry = {
+    id: _volEdit?.id || ('ax_' + Date.now()),
+    code: document.getElementById('ved-code').value.trim(),
+    title,
+    sub: document.getElementById('ved-sub').value.trim(),
+    reward: document.getElementById('ved-reward').value.trim(),
+    status: document.getElementById('ved-status').value,
+    note: document.getElementById('ved-note').value.trim(),
+    desc
+  };
+
+  if (_volEdit) {
+    if (_volEdit.branch === newBranch) {
+      const idx = nextNames.aux[newBranch].findIndex(x => x.id === _volEdit.id);
+      if (idx >= 0) nextNames.aux[newBranch][idx] = entry;
+      else nextNames.aux[newBranch].push(entry);
+    } else {
+      nextNames.aux[_volEdit.branch] = nextNames.aux[_volEdit.branch].filter(x => x.id !== _volEdit.id);
+      nextNames.aux[newBranch].push(entry);
+    }
+  } else {
+    nextNames.aux[newBranch].push(entry);
+  }
+
+  const btn = document.getElementById('ved-save-btn');
+  btn.disabled = true; errEl.textContent = '';
+  try {
+    await persistCareerConfigAll(nextNames);
+    showVolListView();
+    renderVolOps();
+  } catch (e) {
+    errEl.textContent = e.message;
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+window.toggleVolPaid = async function(branch, id) {
+  if (!state.isAdmin) return;
+  const nextNames = cloneCareerNames(careerNames);
+  const item = nextNames.aux[branch]?.find(x => x.id === id);
+  if (!item) return;
+  item.status = /PAID/i.test(item.status) ? 'ACTIVE' : 'PAID';
+  try {
+    await persistCareerConfigAll(nextNames);
+    renderVolOps();
+  } catch (e) { alert('Update failed: ' + e.message); }
+};
+
+window.deleteVolOp = async function(branch, id) {
+  if (!state.isAdmin || !confirm('Delete this Voluntary Assignment permanently?')) return;
+  const nextNames = cloneCareerNames(careerNames);
+  nextNames.aux[branch] = (nextNames.aux[branch] || []).filter(x => x.id !== id);
+  try {
+    await persistCareerConfigAll(nextNames);
+    renderVolOps();
+  } catch (e) { alert('Delete failed: ' + e.message); }
+};
 
 const TRACK_METAS = {
   p0: { name: 'Entry Phase', col: 'var(--muted)' },
@@ -3510,6 +4094,12 @@ window.openIndividualCareerBBCode = function(id) {
     visual: buildCareerSquaresBBCode([item], 'Career Record', `${d.name || ''} (${d.subjectId || '-'})`, d.department || 'GSC', d.position || 'Member'),
     detail: buildIndividualCareerDetailBBCode(item)
   };
+  const visBtn = document.getElementById('bb-sw-vis');
+  const detBtn = document.getElementById('bb-sw-det');
+  visBtn.textContent = 'Visual Squares Table';
+  detBtn.textContent = 'Detailed Mission Breakdown';
+  visBtn.onclick = () => switchCareerBBMode('visual');
+  detBtn.onclick = () => switchCareerBBMode('detail');
   document.getElementById('bbcode-career-switch')?.classList.remove('hidden');
   switchCareerBBMode('visual');
   document.getElementById('bbcode-copy-btn').textContent = 'Copy BBCode';
@@ -3521,6 +4111,169 @@ window.switchCareerBBMode = function(mode) {
   document.getElementById('bbcode-pre').textContent = mode === 'detail' ? _careerBBPair.detail : _careerBBPair.visual;
   document.getElementById('bb-sw-vis').className = mode === 'visual' ? 'btn btn-sm' : 'btn btn-secondary btn-sm';
   document.getElementById('bb-sw-det').className = mode === 'detail' ? 'btn btn-sm' : 'btn btn-secondary btn-sm';
+};
+
+function getSortedRosterList(archiveOnly = false) {
+  const RANK_ORDER = { 'director': 0, 'deputy director': 1, 'executive': 2, 'coordinator': 3, 'officer': 4, 'apprentice': 5 };
+  const DEPT_ORDER = { 'executive': 0, 'logistics': 1, 'security': 2 };
+  return state.dossiers
+    .filter(x => {
+      if (x.status !== 'approved') return false;
+      const isActive = (x.data?.charStatus || 'Active') === 'Active';
+      return archiveOnly ? !isActive : isActive;
+    })
+    .slice()
+    .sort((a, b) => {
+      const da = DEPT_ORDER[String(a.data?.department || '').toLowerCase()] ?? 99;
+      const db = DEPT_ORDER[String(b.data?.department || '').toLowerCase()] ?? 99;
+      if (da !== db) return da - db;
+      const ra = RANK_ORDER[String(a.data?.position || '').toLowerCase()] ?? 99;
+      const rb = RANK_ORDER[String(b.data?.position || '').toLowerCase()] ?? 99;
+      return ra - rb || (a.data?.name || '').localeCompare(b.data?.name || '');
+    });
+}
+
+function buildRosterBBCode(archiveOnly = false) {
+  const list = getSortedRosterList(archiveOnly);
+  const links = normRosterLinks(careerNames.rosterLinks);
+
+  const stColor = st => {
+    const s = (st || 'Active').toLowerCase();
+    if (s === 'active') return '#5ce09a';
+    if (s === 'retired') return '#d49b42';
+    return '#b83346';
+  };
+
+  const deptColor = dept => {
+    const k = (dept || '').toLowerCase();
+    if (k === 'security') return '#8f2434';
+    if (k === 'logistics') return '#968d6e';
+    return '#878992';
+  };
+
+  const rows = list.map(item => {
+    const d = item.data || {};
+    const dept = d.department || '-';
+    const st = d.charStatus || 'Active';
+    const lnk = links[item.id] || {};
+    const acctUrl = lnk.acct || '##';
+    const dossierUrl = lnk.dossier || '##';
+    return `[tr]
+  [td][color=transparent][size=2].[/size][/color]
+[font=Consolas][color=transparent]..[/color][size=9][color=#968d6e]${d.subjectId || 'NO-ID'}[url=${dossierUrl}]*[/url][/color][/size][color=transparent]..[/color][/font]
+[color=transparent][size=2].[/size][/color][/td]
+  [td][font=Open Sans][color=transparent]..[/color][size=10][color=#968d6e]»[/color] [color=#878992][b]${d.name || 'Unnamed'}[/b][url=${acctUrl}]*[/url][/color][/size][color=transparent]..[/color][/font][/td]
+  [td][font=Open Sans][color=transparent]..[/color][size=10][color=${deptColor(dept)}]${dept}[/color][/size][color=transparent]..[/color][/font][/td]
+  [td][font=Open Sans][color=transparent]..[/color][size=10][color=#616470]${d.position || '-'}[/color][/size][color=transparent]..[/color][/font][/td]
+  [td][font=Open Sans][color=transparent]..[/color][size=10][color=${stColor(st)}]${st}[/color][/size][color=transparent]..[/color][/font][/td]
+[/tr]`;
+  }).join('\n');
+
+  const hdrTitle = archiveOnly ? 'Personnel Archive' : 'Corporate Roster';
+  const hdrRightTop = archiveOnly ? 'MIA / Retired / KIA' : 'Active Duty';
+  const hdrRightBot = `${list.length} ${list.length === 1 ? 'Member' : 'Members'}`;
+  const emptyMsg = archiveOnly ? 'No archived personnel (MIA / Retired / KIA).' : 'No active personnel found.';
+
+  return `[table=#282b47]
+[tr]
+  [td][font=Open Sans][color=#616470][align=justify]
+[float=right][color=transparent][size=4].[/size][/color]
+[align=center]${hdrRightTop}[color=transparent]...[/color]
+${hdrRightBot}[color=transparent]...[/color][/align][/float]
+[float=left][color=transparent][size=0].[/size][/color]
+[font=Montserrat][color=transparent].....[/color][size=13][b][color=#968d6e]»[/color][/b] [color=#8b2332]${hdrTitle}[/color][/size]
+[color=transparent].......[/color] [color=transparent]»[/color][size=10][color=#878992]Gateway Shipping Corporation[/color][/size][/font][/float]
+
+
+
+[color=transparent][size=5].[/size][/color][/align][/color][/font][/td]
+[/tr]
+[/table]
+[table=#282b47]
+[tr]
+  [td][color=transparent][size=2].[/size][/color]
+[font=Open Sans][color=transparent]..[/color][size=10][color=#878992][color=#8b2332]»[/color] ID[/color][/size][color=transparent]..[/color][/font]
+[color=transparent][size=2].[/size][/color][/td]
+  [td][font=Open Sans][color=transparent]..[/color][size=10][color=#878992][color=#8b2332]»[/color] Personnel[/color][/size][color=transparent]..[/color][/font][/td]
+  [td][font=Open Sans][color=transparent]..[/color][size=10][color=#878992][color=#8b2332]»[/color] Division[/color][/size][color=transparent]..[/color][/font][/td]
+  [td][font=Open Sans][color=transparent]..[/color][size=10][color=#878992][color=#8b2332]»[/color] Position[/color][/size][color=transparent]..[/color][/font][/td]
+  [td][font=Open Sans][color=transparent]..[/color][size=10][color=#878992][color=#8b2332]»[/color] Status[/color][/size][color=transparent]..[/color][/font][/td]
+[/tr]
+${rows || `[tr][td][size=10][color=#616470]${emptyMsg}[/color][/size][/td][/tr]`}
+[/table]`;
+}
+
+let _rosterArchiveOnly = false;
+
+window.updateRosterLinkInput = function(id, field, val) {
+  if (!careerNames.rosterLinks) careerNames.rosterLinks = {};
+  const cur = careerNames.rosterLinks[id] || { acct: '', dossier: '' };
+  cur[field] = val.trim();
+  if (!cur.acct && !cur.dossier) delete careerNames.rosterLinks[id];
+  else careerNames.rosterLinks[id] = cur;
+  localStorage.setItem('GatewayCareerNames_v1', JSON.stringify(careerNames));
+  document.getElementById('rl-msg').style.color = 'var(--amber)';
+  document.getElementById('rl-msg').textContent = 'Unsaved — click Save Links';
+  document.getElementById('bbcode-pre').textContent = buildRosterBBCode(_rosterArchiveOnly);
+};
+
+window.saveRosterLinks = async function() {
+  if (!state.isAdmin) return;
+  const btn = document.getElementById('rl-save-btn');
+  const msgEl = document.getElementById('rl-msg');
+  btn.disabled = true;
+  try {
+    await persistCareerConfigAll(cloneCareerNames(careerNames));
+    msgEl.style.color = 'var(--green-bright)';
+    msgEl.textContent = 'Saved to Supabase!';
+  } catch (e) {
+    msgEl.style.color = '#ff8093';
+    msgEl.textContent = e.message;
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+function renderRosterLinksEditor() {
+  const box = document.getElementById('rl-list');
+  if (!box) return;
+  const members = getSortedRosterList(_rosterArchiveOnly);
+  const links = normRosterLinks(careerNames.rosterLinks);
+  box.innerHTML = members.map(item => {
+    const d = item.data || {};
+    const lnk = links[item.id] || {};
+    return `<div style="display:grid; grid-template-columns:180px 1fr 1fr; gap:6px; align-items:center;">
+      <div style="min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:12px;">
+        <strong style="color:#f1f5f9;">${esc(d.name || 'Unnamed')}</strong>
+        <span class="sub" style="display:inline;"> · ${esc(d.charStatus || 'Active')}</span>
+      </div>
+      <input type="text" placeholder="Forum Account URL (blank = ##)" value="${esc(lnk.acct || '')}" oninput="updateRosterLinkInput('${esc(item.id)}','acct',this.value)" style="background:var(--bg); border:1px solid var(--border); color:#cbd5e1; padding:4px 8px; border-radius:4px; font-size:11.5px; font-family:Consolas,monospace;">
+      <input type="text" placeholder="Forum Dossier URL (blank = ##)" value="${esc(lnk.dossier || '')}" oninput="updateRosterLinkInput('${esc(item.id)}','dossier',this.value)" style="background:var(--bg); border:1px solid var(--border); color:var(--gold); padding:4px 8px; border-radius:4px; font-size:11.5px; font-family:Consolas,monospace;">
+    </div>`;
+  }).join('') || `<div class="sub">${_rosterArchiveOnly ? 'No archived personnel (MIA / Retired / KIA).' : 'No active personnel found.'}</div>`;
+}
+
+window.openRosterBBCodeModal = function(archiveOnly = false) {
+  if (!state.isAdmin) return;
+  const visBtn = document.getElementById('bb-sw-vis');
+  const detBtn = document.getElementById('bb-sw-det');
+  visBtn.textContent = 'Active Roster';
+  detBtn.textContent = 'Archive (MIA / Retired / KIA)';
+  const setMode = isArch => {
+    _rosterArchiveOnly = isArch;
+    renderRosterLinksEditor();
+    document.getElementById('bbcode-pre').textContent = buildRosterBBCode(_rosterArchiveOnly);
+    visBtn.className = !isArch ? 'btn btn-sm' : 'btn btn-secondary btn-sm';
+    detBtn.className = isArch ? 'btn btn-sm' : 'btn btn-secondary btn-sm';
+  };
+  visBtn.onclick = () => setMode(false);
+  detBtn.onclick = () => setMode(true);
+  document.getElementById('rl-msg').textContent = '';
+  document.getElementById('bbcode-career-switch')?.classList.remove('hidden');
+  document.getElementById('bbcode-roster-links')?.classList.remove('hidden');
+  setMode(!!archiveOnly);
+  document.getElementById('bbcode-copy-btn').textContent = 'Copy BBCode';
+  document.getElementById('bbcode-modal').classList.remove('hidden');
 };
 
 const CAL_MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
@@ -4238,7 +4991,13 @@ async function loadSecurityIntel(retried = false) {
     if (res.status === 401) { logoutAll(); return; }
     if (!res.ok) return;
     securityIntelRows = await res.json();
-  } catch (e) {}
+    localStorage.setItem(INTEL_CACHE_KEY, JSON.stringify(securityIntelRows));
+  } catch (e) {
+    try {
+      const cached = JSON.parse(localStorage.getItem(INTEL_CACHE_KEY) || 'null');
+      if (Array.isArray(cached)) securityIntelRows = cached;
+    } catch (_) {}
+  }
 }
 
 function todaySiriusStr() {
