@@ -1541,6 +1541,7 @@
           <strong style="color:var(--gold-bright); font-size:14px;">PENDING SUBMISSIONS (<span id="adm-pend-cnt">0</span>)</strong>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="btn btn-secondary btn-sm" onclick="fetchDossiers().then(renderAll)">Refresh</button>
+			<button class="btn btn-secondary btn-sm" onclick="openDiagModal()">System Check</button>
             <button class="btn btn-sm" onclick="openRosterBBCodeModal()">Roster BBCode</button>
             <button class="btn btn-secondary btn-sm" onclick="exportDossiersJson()">Full Backup JSON</button>
             <button class="btn btn-secondary btn-sm" onclick="document.getElementById('adm-restore-file').click()">Restore JSON</button>
@@ -1556,6 +1557,12 @@
           <div id="adm-self-updates-list"></div>
         </div>
         <div id="adm-pending-list" style="margin-bottom:22px;"></div>
+		<div id="adm-fleet-pending-wrap" class="hidden" style="margin-bottom:22px;">
+          <div style="margin-bottom:8px;">
+            <strong style="color:var(--gold-bright); font-size:13.5px;">PENDING FLEET REQUESTS (<span id="adm-fleet-pend-cnt">0</span>)</strong>
+          </div>
+          <div id="adm-fleet-pending-list"></div>
+        </div>
 
         <div style="margin-bottom:10px;">
           <strong style="color:var(--gold); font-size:14px;">APPROVED DOSSIERS (<span id="adm-app-cnt">0</span>)</strong>
@@ -1781,13 +1788,20 @@
         </select>
       </div>
       <div class="field"><label>Owner (Personnel)</label>
-        <select id="fm-owner" onchange="document.getElementById('fm-owner-custom-wrap').classList.toggle('hidden', this.value !== '__OTHER__')"></select>
+        <select id="fm-owner" onchange="onFleetOwnerChange()"></select>
       </div>
       <div class="field"><label>Home Port (Optional)</label><input type="text" id="fm-port" placeholder="e.g. New London, Leeds"></div>
       <div class="field hidden" id="fm-owner-custom-wrap" style="grid-column:1/-1;">
         <label>Custom Owner Name</label><input type="text" id="fm-owner-custom" placeholder="Enter owner or division name...">
       </div>
       <div class="field" style="grid-column:1/-1;"><label>Notes / Role (Optional)</label><input type="text" id="fm-notes" placeholder="e.g. Primary Tau copper hauler, or Executive passenger shuttle"></div>
+	  <div id="fm-passkey-wrap" class="hidden" style="grid-column:1/-1; background:#090d13; border:1px solid #1b2333; border-radius:6px; padding:10px 12px;">
+      <div class="field" style="margin-bottom:4px;">
+        <label>Character Passkey (Optional — Instant Save)</label>
+        <input type="text" id="fm-passkey" autocomplete="off" style="color:var(--gold-bright); font-family:Consolas,monospace;" placeholder="Enter character dossier passkey...">
+      </div>
+      <div id="fm-passkey-hint" class="sub" style="margin:0;"></div>
+      </div>
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
       <button class="btn" id="fm-save-btn" onclick="saveFleetVessel()">Save Vessel</button>
@@ -2014,6 +2028,24 @@
   </div>
 </div>
 
+<!-- ADMIN SYSTEM DIAGNOSTICS MODAL -->
+<div id="diag-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('diag-modal')">
+  <div class="modal-card" style="max-width:760px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
+      <strong style="color:var(--gold-bright); font-size:14px;">SUPABASE &amp; SYSTEM DIAGNOSTICS</strong>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-secondary btn-sm" id="diag-rerun-btn" onclick="runDiagnostics(false)">Re-run Read Check</button>
+        <button class="btn btn-sm" id="diag-write-btn" onclick="runDiagnostics(true)">Test Write + Delete</button>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('diag-modal')">Close (Esc)</button>
+      </div>
+    </div>
+    <div class="sub" style="margin-bottom:10px;">
+      Checks JWT session, read access on all 5 tables, RPC exposure, and caches. <strong>Test Write + Delete</strong> inserts a temporary test row and immediately deletes it.
+    </div>
+    <div id="diag-results" class="modal-scroll" style="display:flex; flex-direction:column; gap:6px;"></div>
+  </div>
+</div>
+
 <!-- ADMIN BBCODE MODAL (ADMIN ONLY) -->
 <div id="bbcode-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('bbcode-modal')">
   <div class="modal-card">
@@ -2115,21 +2147,27 @@ function loadSavedSession() {
   return false;
 }
 
+let _refreshPromise = null;
 async function refreshSession() {
   if (!state.refreshToken) return false;
-  try {
-    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
-      method: 'POST',
-      headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refresh_token: state.refreshToken })
-    });
-    if (!res.ok) return false;
-    const json = await res.json();
-    if (!json.access_token) return false;
-    const em = json.user?.email || state.userEmail;
-    applySession(json.access_token, json.refresh_token || state.refreshToken, em, em.toLowerCase() !== MEMBER_EMAIL.toLowerCase());
-    return true;
-  } catch (e) { return false; }
+  if (_refreshPromise) return _refreshPromise;
+  _refreshPromise = (async () => {
+    try {
+      const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+        method: 'POST',
+        headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: state.refreshToken })
+      });
+      if (!res.ok) return false;
+      const json = await res.json();
+      if (!json.access_token) return false;
+      const em = json.user?.email || state.userEmail;
+      applySession(json.access_token, json.refresh_token || state.refreshToken, em, em.toLowerCase() !== MEMBER_EMAIL.toLowerCase());
+      return true;
+    } catch (e) { return false; }
+    finally { _refreshPromise = null; }
+  })();
+  return _refreshPromise;
 }
 
 async function passwordSignIn(email, password) {
@@ -2902,7 +2940,7 @@ window.openReader = function(id) {
   updBtn.classList.toggle('hidden', item.status !== 'approved');
   updBtn.onclick = () => { closeModal('reader-modal'); requestDossierUpdate(item.id); };
   
-  const ownedCount = fleetRows.filter(r => r.data?.ownerId === item.id).length;
+  const ownedCount = fleetRows.filter(r => (r.approval_status || 'approved') === 'approved' && r.data?.ownerId === item.id).length;
   const intMsgs = sortMsgsNewestFirst(d.internalMsgs);
   const outMsgs = sortMsgsNewestFirst(d.outgoingMsgs);
 
@@ -3346,6 +3384,40 @@ function renderAdmin() {
   document.getElementById('adm-approved-list').innerHTML = approved.length
     ? approved.map(x => rowHtml(x, false)).join('')
     : '<div class="empty-state" style="padding:18px;">No approved dossiers yet.</div>';
+	
+	const fleetPending = fleetRows.filter(r => r.approval_status === 'pending');
+  document.getElementById('adm-fleet-pending-wrap').classList.toggle('hidden', !fleetPending.length);
+  document.getElementById('adm-fleet-pend-cnt').textContent = fleetPending.length;
+  document.getElementById('adm-fleet-pending-list').innerHTML = fleetPending.map(r => {
+    const d = r.data || {};
+    const parent = r.parent_id ? fleetRows.find(x => String(x.id) === String(r.parent_id)) : null;
+    const oldD = parent?.data || {};
+    const changes = parent ? [
+      d.name !== oldD.name ? `Name: ${oldD.name || '-'} → ${d.name}` : '',
+      d.hull !== oldD.hull ? `Hull: ${oldD.hull || '-'} → ${d.hull}` : '',
+      d.cat !== oldD.cat ? `Class: ${oldD.cat || '-'} → ${d.cat}` : '',
+      d.status !== oldD.status ? `Status: ${oldD.status || '-'} → ${d.status}` : '',
+      d.ownerName !== oldD.ownerName ? `Owner: ${oldD.ownerName || '-'} → ${d.ownerName}` : '',
+      (d.homePort || '') !== (oldD.homePort || '') ? `Port: ${oldD.homePort || '-'} → ${d.homePort || '-'}` : '',
+      (d.notes || '') !== (oldD.notes || '') ? `Notes updated` : ''
+    ].filter(Boolean).join(' · ') : '';
+
+    return `<div class="admin-row" style="border-left:2px solid var(--gold);">
+      <div>
+        <span class="tag tag-pending">FLEET ${parent ? 'EDIT' : 'NEW'}</span>
+        <strong>${esc(d.name || 'Unnamed')}</strong> <span class="flt-hull">${esc(d.hull || '-')}</span>
+        <div style="color:var(--muted); font-size:12px;">
+          ${esc(d.cat || '-')} · Owner: <strong style="color:#e2e8f0;">${esc(d.ownerName || 'Unassigned')}</strong>${d.homePort ? ` · Port: ${esc(d.homePort)}` : ''}
+        </div>
+        ${changes ? `<div style="color:var(--gold); font-size:11.5px; margin-top:3px;">Changes: ${esc(changes)}</div>` : ''}
+        ${d.notes ? `<div class="sub" style="margin-top:2px;">Notes: ${esc(d.notes)}</div>` : ''}
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-sm" style="background:var(--green); border-color:var(--green-bright);" onclick="approveFleetRow('${esc(r.id)}')">${parent ? 'Approve Edit' : 'Approve'}</button>
+        <button class="btn btn-secondary btn-sm" style="color:#ff94a4;" onclick="rejectFleetRow('${esc(r.id)}')">Reject</button>
+      </div>
+    </div>`;
+  }).join('');
 }
 
 window.approveDossier = async function(id) {
@@ -3886,10 +3958,12 @@ function switchTab(name) {
 
 function updateAdminAlertTitle() {
   const pendingCount = state.dossiers.filter(x => x.status !== 'approved').length;
+  const fleetPendCount = fleetRows.filter(r => r.approval_status === 'pending').length;
   const selfCount = state.dossiers.filter(x => x.status === 'approved' && x.data?.selfUpdateUnseen).length;
-  const badgeParts = [pendingCount ? `${pendingCount} pending` : '', selfCount ? `${selfCount} edit${selfCount > 1 ? 's' : ''}` : ''].filter(Boolean);
+  const totalPend = pendingCount + fleetPendCount;
+  const badgeParts = [totalPend ? `${totalPend} pending` : '', selfCount ? `${selfCount} edit${selfCount > 1 ? 's' : ''}` : ''].filter(Boolean);
   document.getElementById('tab-btn-admin').textContent = state.isAdmin && badgeParts.length ? `Admin Panel (${badgeParts.join(' · ')})` : 'Admin Panel';
-  const totalAlert = state.isAdmin ? (pendingCount + selfCount) : 0;
+  const totalAlert = state.isAdmin ? (totalPend + selfCount) : 0;
   document.title = totalAlert > 0 ? `(${totalAlert}) GSC - Operations Center` : 'GSC - Operations Center';
 }
 
@@ -3954,7 +4028,7 @@ document.getElementById('dir-status').addEventListener('change', renderDirectory
 document.getElementById('f-portrait').addEventListener('input', e => { document.getElementById('f-portrait-prev').src = imgOrDefault(e.target.value); });
 document.getElementById('panel-submit').addEventListener('input', saveFormDraft);
 document.getElementById('panel-submit').addEventListener('change', saveFormDraft);
-window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('reader-modal'); closeModal('vol-ops-modal'); closeModal('bbcode-modal'); closeModal('cal-modal'); closeModal('career-cell-modal'); closeModal('career-cfg-modal'); closeModal('dispatch-cat-modal'); closeModal('dispatch-route-modal'); closeModal('dispatch-recalc-modal'); closeModal('intel-pilot-modal'); closeModal('intel-sector-modal'); closeModal('passkey-modal'); closeModal('dsa-diff-modal'); closeModal('fleet-modal'); } });
+window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('reader-modal'); closeModal('vol-ops-modal'); closeModal('bbcode-modal'); closeModal('cal-modal'); closeModal('career-cell-modal'); closeModal('career-cfg-modal'); closeModal('dispatch-cat-modal'); closeModal('dispatch-route-modal'); closeModal('dispatch-recalc-modal'); closeModal('intel-pilot-modal'); closeModal('intel-sector-modal'); closeModal('passkey-modal'); closeModal('dsa-diff-modal'); closeModal('fleet-modal'); closeModal('diag-modal'); } });
 
 // ---------- CAREERS TRACKER ENGINE ----------
 const DEFAULT_CAREER_NAMES = {
@@ -6065,8 +6139,9 @@ function renderFleetRegistry() {
     approved.map(p => `<option value="${esc(p.id)}">${esc(p.data.name)}</option>`).join('');
   ownerSel.value = (prevOwner === '__CORP__' || dossierMap.has(prevOwner)) ? prevOwner : 'ALL';
 
+  const approvedFleet = fleetRows.filter(r => (r.approval_status || 'approved') === 'approved');
   const counts = new Map();
-  for (const r of fleetRows) {
+  for (const r of approvedFleet) {
     const cat = FLEET_CATS.includes(r.data?.cat) ? r.data.cat : 'Transport';
     counts.set(cat, (counts.get(cat) || 0) + 1);
   }
@@ -6074,11 +6149,11 @@ function renderFleetRegistry() {
   rail.innerHTML = `
     <div class="db-rail-hdr">
       <strong>Vessel Class</strong>
-      <span class="sub">${fleetRows.length} SHIPS</span>
+      <span class="sub">${approvedFleet.length} SHIPS</span>
     </div>
     <button type="button" class="db-cat-btn ${_fltActiveCat === 'ALL' ? 'active' : ''}" onclick="setFleetCat('ALL')">
       <span>All Vessels</span>
-      <span class="arc-cnt">${fleetRows.length}</span>
+      <span class="arc-cnt">${approvedFleet.length}</span>
     </button>
     ${FLEET_CATS.map(cat => `
       <button type="button" class="db-cat-btn ${_fltActiveCat === cat ? 'active' : ''}" onclick="setFleetCat('${esc(cat)}')">
@@ -6092,7 +6167,7 @@ function renderFleetRegistry() {
   const ownerF = ownerSel.value || 'ALL';
   const stF = document.getElementById('flt-status')?.value || 'ALL';
 
-  const filtered = fleetRows.filter(r => {
+  const filtered = approvedFleet.filter(r => {
     const d = r.data || {};
     const cat = FLEET_CATS.includes(d.cat) ? d.cat : 'Transport';
     if (_fltActiveCat !== 'ALL' && cat !== _fltActiveCat) return false;
@@ -6109,7 +6184,7 @@ function renderFleetRegistry() {
   }).sort((a, b) => (a.data?.name || '').localeCompare(b.data?.name || ''));
 
   if (!filtered.length) {
-    list.innerHTML = `<div class="empty-state">${fleetRows.length ? 'No vessels match your filters.' : 'Fleet registry is empty. Click "+ Register Vessel" to add a ship.'}</div>`;
+    list.innerHTML = `<div class="empty-state">${approvedFleet.length ? 'No vessels match your filters.' : 'Fleet registry is empty. Click "+ Register Vessel" to add a ship.'}</div>`;
     return;
   }
 
@@ -6162,9 +6237,45 @@ window.toggleFleetCard = (el, id) => {
   if (card) card.classList.toggle('open', willOpen);
 };
 
+window.onFleetOwnerChange = function() {
+  const ownerVal = document.getElementById('fm-owner').value;
+  document.getElementById('fm-owner-custom-wrap').classList.toggle('hidden', ownerVal !== '__OTHER__');
+
+  const wrap = document.getElementById('fm-passkey-wrap');
+  const input = document.getElementById('fm-passkey');
+  const hint = document.getElementById('fm-passkey-hint');
+  if (state.isAdmin) { wrap.classList.add('hidden'); return; }
+
+  wrap.classList.remove('hidden');
+  const existingRow = _fltEditId ? fleetRows.find(x => String(x.id) === String(_fltEditId)) : null;
+  const origOwner = existingRow?.data?.ownerId;
+
+  if (ownerVal === '__CORP__' || ownerVal === '__OTHER__') {
+    input.classList.add('hidden');
+    input.value = '';
+    hint.textContent = 'Corp Pool and unlisted vessels require Admin approval before appearing or updating.';
+    return;
+  }
+
+  const person = state.dossiers.find(x => x.id === ownerVal);
+  const editingDifferentOwner = existingRow && origOwner !== ownerVal;
+  if (editingDifferentOwner) {
+    input.classList.add('hidden');
+    input.value = '';
+    hint.textContent = 'Reassigning a vessel to a different owner requires Admin approval.';
+  } else if (person?.data?.hasPasskey) {
+    input.classList.remove('hidden');
+    hint.textContent = `Enter ${person.data.name}'s dossier passkey to save immediately, or leave blank to send for Admin approval.`;
+  } else {
+    input.classList.add('hidden');
+    input.value = '';
+    hint.textContent = `${person?.data?.name || 'This character'} has no passkey set yet — submitting will go to Admin approval.`;
+  }
+};
+
 window.openFleetModal = function(rowId = null) {
   _fltEditId = rowId;
-  const row = rowId ? fleetRows.find(x => x.id === rowId) : null;
+  const row = rowId ? fleetRows.find(x => String(x.id) === String(rowId)) : null;
   const d = row?.data || {};
 
   const approved = state.dossiers.filter(x => x.status === 'approved').slice()
@@ -6176,7 +6287,6 @@ window.openFleetModal = function(rowId = null) {
 
   const hasLinked = d.ownerId && approved.some(p => p.id === d.ownerId);
   ownerSel.value = d.ownerId === '__CORP__' ? '__CORP__' : (hasLinked ? d.ownerId : (row ? '__OTHER__' : '__CORP__'));
-  document.getElementById('fm-owner-custom-wrap').classList.toggle('hidden', ownerSel.value !== '__OTHER__');
   document.getElementById('fm-owner-custom').value = (!hasLinked && d.ownerId !== '__CORP__') ? (d.ownerName || '') : '';
 
   document.getElementById('fm-title').textContent = row ? `EDIT VESSEL: ${d.name || ''}` : 'REGISTER VESSEL';
@@ -6186,7 +6296,10 @@ window.openFleetModal = function(rowId = null) {
   document.getElementById('fm-status').value = d.status || 'Operational';
   document.getElementById('fm-port').value = d.homePort || '';
   document.getElementById('fm-notes').value = d.notes || '';
+  document.getElementById('fm-passkey').value = '';
   document.getElementById('fm-err').textContent = '';
+  document.getElementById('fm-save-btn').textContent = state.isAdmin ? 'Save Vessel' : 'Save / Submit';
+  onFleetOwnerChange();
   document.getElementById('fleet-modal').classList.remove('hidden');
 };
 
@@ -6220,28 +6333,103 @@ window.saveFleetVessel = async function(retried = false) {
   const btn = document.getElementById('fm-save-btn');
   btn.disabled = true; errEl.textContent = '';
   try {
-    const url = _fltEditId
-      ? `${SUPABASE_URL}/rest/v1/fleet_registry?id=eq.${encodeURIComponent(_fltEditId)}`
-      : `${SUPABASE_URL}/rest/v1/fleet_registry`;
-    let res = await fetch(url, {
-      method: _fltEditId ? 'PATCH' : 'POST',
-      headers: { ...sbHeaders(true), Prefer: 'return=minimal' },
-      body: JSON.stringify(_fltEditId ? { data: dataObj, updated_at: new Date().toISOString() } : { data: dataObj })
-    });
-    if (res.status === 401 && !retried && await refreshSession()) {
-      btn.disabled = false;
-      return saveFleetVessel(true);
+    if (state.isAdmin) {
+      const url = _fltEditId
+        ? `${SUPABASE_URL}/rest/v1/fleet_registry?id=eq.${encodeURIComponent(_fltEditId)}`
+        : `${SUPABASE_URL}/rest/v1/fleet_registry`;
+      let res = await fetch(url, {
+        method: _fltEditId ? 'PATCH' : 'POST',
+        headers: { ...sbHeaders(true), Prefer: 'return=minimal' },
+        body: JSON.stringify(_fltEditId
+          ? { data: dataObj, approval_status: 'approved', updated_at: new Date().toISOString() }
+          : { data: dataObj, approval_status: 'approved' })
+      });
+      if (res.status === 401 && !retried && await refreshSession()) {
+        btn.disabled = false;
+        return saveFleetVessel(true);
+      }
+      if (res.status === 401) { logoutAll('Session expired.'); return; }
+      if (!res.ok) throw new Error(await res.text());
+    } else {
+      const rawKey = (document.getElementById('fm-passkey').value || '').trim();
+      const canPasskey = ownerVal !== '__CORP__' && ownerVal !== '__OTHER__' && rawKey && !document.getElementById('fm-passkey').classList.contains('hidden');
+      if (canPasskey) {
+        const keyHash = await sha256Hex(rawKey);
+        await callRpc('self_upsert_fleet_vessel', {
+          p_dossier_id: ownerVal,
+          p_key_hash: keyHash,
+          p_vessel_id: _fltEditId ? String(_fltEditId) : null,
+          p_data: dataObj
+        });
+      } else {
+        let res = await fetch(`${SUPABASE_URL}/rest/v1/fleet_registry`, {
+          method: 'POST',
+          headers: { ...sbHeaders(true), Prefer: 'return=minimal' },
+          body: JSON.stringify({
+            approval_status: 'pending',
+            parent_id: _fltEditId ? String(_fltEditId) : null,
+            data: dataObj
+          })
+        });
+        if (res.status === 401 && !retried && await refreshSession()) {
+          btn.disabled = false;
+          return saveFleetVessel(true);
+        }
+        if (res.status === 401) { logoutAll('Session expired.'); return; }
+        if (!res.ok) throw new Error(await res.text());
+        alert('Submitted! An administrator will review and approve this vessel change.');
+      }
     }
-    if (res.status === 401) { logoutAll('Session expired.'); return; }
-    if (!res.ok) throw new Error(await res.text());
     await loadFleetRegistry();
     closeModal('fleet-modal');
-    renderFleetRegistry();
+    renderAll();
   } catch (e) {
     errEl.textContent = e.message;
   } finally {
     btn.disabled = false;
   }
+};
+
+window.approveFleetRow = async function(id) {
+  if (!state.isAdmin) return;
+  const item = fleetRows.find(x => String(x.id) === String(id));
+  if (!item) return;
+  try {
+    if (item.parent_id) {
+      const resUpd = await fetch(`${SUPABASE_URL}/rest/v1/fleet_registry?id=eq.${encodeURIComponent(item.parent_id)}`, {
+        method: 'PATCH',
+        headers: { ...sbHeaders(true), Prefer: 'return=minimal' },
+        body: JSON.stringify({ data: item.data, approval_status: 'approved', updated_at: new Date().toISOString() })
+      });
+      if (!resUpd.ok) throw new Error(await resUpd.text());
+      await fetch(`${SUPABASE_URL}/rest/v1/fleet_registry?id=eq.${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: sbHeaders(false)
+      });
+    } else {
+      const resUpd = await fetch(`${SUPABASE_URL}/rest/v1/fleet_registry?id=eq.${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        headers: { ...sbHeaders(true), Prefer: 'return=minimal' },
+        body: JSON.stringify({ approval_status: 'approved', updated_at: new Date().toISOString() })
+      });
+      if (!resUpd.ok) throw new Error(await resUpd.text());
+    }
+    await loadFleetRegistry();
+    renderAll();
+  } catch (e) { alert('Approve failed: ' + e.message); }
+};
+
+window.rejectFleetRow = async function(id) {
+  if (!state.isAdmin || !confirm('Reject and delete this pending fleet request?')) return;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/fleet_registry?id=eq.${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: sbHeaders(false)
+    });
+    if (!res.ok) throw new Error(await res.text());
+    await loadFleetRegistry();
+    renderAll();
+  } catch (e) { alert('Reject failed: ' + e.message); }
 };
 
 window.deleteFleetRow = async function(rowId) {
@@ -6653,6 +6841,139 @@ window.copyDsaceBBCode = function(btn) {
     btn.textContent = 'Copied!';
     setTimeout(() => btn.textContent = orig, 1400);
   });
+};
+
+// ---------- ADMIN SYSTEM DIAGNOSTICS ----------
+window.openDiagModal = function() {
+  if (!state.isAdmin) return;
+  document.getElementById('diag-modal').classList.remove('hidden');
+  runDiagnostics(false);
+};
+
+window.runDiagnostics = async function(includeWrites = false) {
+  const box = document.getElementById('diag-results');
+  const b1 = document.getElementById('diag-rerun-btn');
+  const b2 = document.getElementById('diag-write-btn');
+  if (!box) return;
+  b1.disabled = true; b2.disabled = true;
+  box.innerHTML = '<div class="sub">Running Supabase diagnostics...</div>';
+
+  const rows = [];
+  const push = (ok, label, detail) => rows.push({ ok, label, detail });
+
+  // 1. Auth & JWT check
+  try {
+    const payload = JSON.parse(atob(state.authToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    const minsLeft = Math.round((payload.exp * 1000 - Date.now()) / 60000);
+    push(minsLeft > 0, 'Auth JWT Session', `${state.userEmail} · ${state.isAdmin ? 'ADMIN' : 'MEMBER'} · ${minsLeft}m left · refreshToken: ${state.refreshToken ? 'YES' : 'NO'}`);
+  } catch (e) {
+    push(false, 'Auth JWT Session', 'Could not decode token: ' + e.message);
+  }
+
+  // 2. Read checks on all 5 tables
+  const tables = [
+    ['dossiers', 'dossiers?select=id,status,created_at&limit=500'],
+    ['career_config', 'career_config?id=eq.1&select=id,names'],
+    ['dispatch_board', 'dispatch_board?id=eq.1&select=id,board'],
+    ['security_intel', 'security_intel?select=id,kind,updated_at&limit=500'],
+    ['fleet_registry', 'fleet_registry?select=id,created_at,updated_at&limit=500']
+  ];
+  for (const [name, path] of tables) {
+    try {
+      const t0 = performance.now();
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: sbHeaders(false) });
+      const ms = Math.round(performance.now() - t0);
+      if (!res.ok) {
+        push(false, `READ ${name}`, `HTTP ${res.status}: ${(await res.text()).slice(0, 140)}`);
+      } else {
+        const data = await res.json();
+        push(true, `READ ${name}`, `OK (${ms}ms) · ${Array.isArray(data) ? data.length : 1} row(s)`);
+      }
+    } catch (e) {
+      push(false, `READ ${name}`, 'Network error: ' + e.message);
+    }
+  }
+
+  // 3. OpenAPI check for RPCs
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/`, { headers: sbHeaders(false) });
+    if (res.ok) {
+      const spec = await res.json();
+      const paths = spec.paths || {};
+      push(!!paths['/rpc/self_update_dossier'], 'RPC self_update_dossier', paths['/rpc/self_update_dossier'] ? 'Exposed & callable' : 'Missing from PostgREST schema');
+      push(!!paths['/rpc/admin_set_dossier_passkey'], 'RPC admin_set_dossier_passkey', paths['/rpc/admin_set_dossier_passkey'] ? 'Exposed & callable' : 'Missing from PostgREST schema');
+    } else {
+      push(false, 'RPC Schema Probe', `HTTP ${res.status}`);
+    }
+  } catch (e) {
+    push(false, 'RPC Schema Probe', e.message);
+  }
+
+  // 4. Local cache check
+  const cacheKeys = [DOSSIERS_CACHE_KEY, 'GatewayCareerNames_v1', DISPATCH_LOCAL_KEY, INTEL_CACHE_KEY, FLEET_CACHE_KEY];
+  const cachedCnt = cacheKeys.filter(k => !!localStorage.getItem(k)).length;
+  push(cachedCnt === cacheKeys.length, 'Local Offline Caches', `${cachedCnt}/${cacheKeys.length} localStorage caches populated`);
+
+  // 5. Optional Live Write + Cleanup test
+  if (includeWrites) {
+    const testCrud = async (table, payload) => {
+      try {
+        const rPost = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
+          method: 'POST',
+          headers: { ...sbHeaders(true), Prefer: 'return=representation' },
+          body: JSON.stringify(payload)
+        });
+        if (!rPost.ok) return push(false, `WRITE/DEL ${table}`, `INSERT failed (${rPost.status}): ${(await rPost.text()).slice(0, 140)}`);
+        const created = await rPost.json();
+        const id = created?.[0]?.id;
+        if (!id) return push(false, `WRITE/DEL ${table}`, 'Inserted but no id returned to clean up.');
+
+        const rPatch = await fetch(`${SUPABASE_URL}/rest/v1/${table}?id=eq.${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          headers: { ...sbHeaders(true), Prefer: 'return=minimal' },
+          body: JSON.stringify({ data: { ...(payload.data || {}), _diagPatched: true } })
+        });
+        const rDel = await fetch(`${SUPABASE_URL}/rest/v1/${table}?id=eq.${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+          headers: sbHeaders(false)
+        });
+        if (!rPatch.ok) return push(false, `WRITE/DEL ${table}`, `INSERT+DELETE OK, PATCH failed (${rPatch.status})`);
+        if (!rDel.ok) return push(false, `WRITE/DEL ${table}`, `INSERT+PATCH OK, DELETE failed (${rDel.status}) — remove test row id=${id}`);
+        push(true, `WRITE/DEL ${table}`, 'INSERT → PATCH → DELETE passed & cleaned up');
+      } catch (e) {
+        push(false, `WRITE/DEL ${table}`, e.message);
+      }
+    };
+
+    await testCrud('dossiers', { status: 'pending', data: { name: '__DIAG_TEST__', biography: 'test' } });
+    await testCrud('security_intel', { kind: 'sector', data: { system: '__DIAG_TEST__', status: 'CLEAR' } });
+    await testCrud('fleet_registry', { approval_status: 'pending', data: { name: '__DIAG_TEST__', hull: 'Test' } });
+
+    try {
+      await persistCareerConfigAll(cloneCareerNames(careerNames));
+      push(true, 'UPSERT career_config', 'id=1 merge-upsert OK');
+    } catch (e) {
+      push(false, 'UPSERT career_config', e.message);
+    }
+    try {
+      await saveDispatchBoardToServer();
+      push(true, 'UPSERT dispatch_board', 'id=1 merge-upsert OK');
+    } catch (e) {
+      push(false, 'UPSERT dispatch_board', e.message);
+    }
+  }
+
+  box.innerHTML = rows.map(r => `
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 11px; background:#090c12; border:1px solid ${r.ok ? '#192a24' : '#5c1b26'}; border-left:2px solid ${r.ok ? 'var(--green)' : '#e11d48'}; border-radius:5px; font-size:12px;">
+      <div style="min-width:0;">
+        <span class="tag ${r.ok ? 'tag-active' : 'tag-inactive'}" style="margin-right:6px;">${r.ok ? 'PASS' : 'FAIL'}</span>
+        <strong style="color:#f8fafc; font-family:Consolas,monospace;">${esc(r.label)}</strong>
+        <div class="sub" style="margin-top:2px; word-break:break-word;">${esc(r.detail)}</div>
+      </div>
+    </div>
+  `).join('');
+
+  b1.disabled = false; b2.disabled = false;
 };
 
 let _adminUiUnlocked = false;
