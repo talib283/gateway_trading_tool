@@ -12,6 +12,43 @@
     --green: #10b981; --green-bright: #34d399; --amber: #f59e0b;
   }
   * { box-sizing: border-box; }
+  * { scrollbar-width: thin; scrollbar-color: #243044 #080b10; }
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: #080b10; }
+  ::-webkit-scrollbar-thumb { background: #243044; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #364763; }
+
+  @keyframes tabEnter {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes modalFadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  #app-shell > div[id^="panel-"]:not(.hidden) { animation: tabEnter 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
+  @media (prefers-reduced-motion: reduce) {
+    #app-shell > div[id^="panel-"]:not(.hidden) { animation: none; }
+  }
+  .modal-backdrop:not(.hidden) { animation: modalFadeIn 0.16s ease; }
+  .modal-backdrop:not(.hidden) .modal-card { animation: volPopIn 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+
+  .dossier-career-btn {
+    margin-left: auto; background: #0c1017; border: 1px solid #1e2738; border-radius: 6px;
+    padding: 8px 12px; text-align: right; cursor: pointer; transition: all 0.15s ease; flex-shrink: 0;
+  }
+  .dossier-career-btn:hover { border-color: var(--gold); background: #131924; box-shadow: 0 0 12px rgba(197,179,88,0.14); }
+  .dossier-links-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  @media (max-width: 600px) { .dossier-links-grid { grid-template-columns: 1fr; } }
+  .dossier-link-card {
+    background: #090d13; border: 1px solid #192130; border-radius: 6px; padding: 9px 12px;
+    text-align: left; cursor: pointer; transition: all 0.15s ease; display: flex; flex-direction: column; gap: 3px;
+  }
+  .dossier-link-card:hover { border-color: var(--gold); background: #111722; box-shadow: 0 0 12px rgba(197,179,88,0.12); }
+  .dossier-link-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .dossier-link-top .dossier-cell-lbl { margin-bottom: 0; }
+  .dossier-link-act { font-family: Consolas, monospace; font-size: 10.5px; color: var(--gold); font-weight: 600; transition: color 0.15s; }
+  .dossier-link-card:hover .dossier-link-act { color: var(--gold-bright); }
   body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; font-size: 13.5px; line-height: 1.5; }
   .sub { font-size: 11.5px; color: var(--muted); }
 
@@ -776,6 +813,27 @@
   .portrait-list { display: flex; flex-direction: column; gap: 6px; }
   .portrait-row { display: flex; gap: 6px; align-items: center; }
   .portrait-row input { flex: 1; }
+  
+  /* Fleet Registry */
+  .flt-card { background: var(--panel); border: 1px solid #1e2738; border-radius: 7px; overflow: hidden; transition: border-color 0.14s; }
+  .flt-card:hover { border-color: #324059; }
+  .flt-card.fc-haul  { border-left: 2px solid var(--gold); }
+  .flt-card.fc-liner { border-left: 2px solid #60a5fa; }
+  .flt-card.fc-sec   { border-left: 2px solid #e11d48; }
+
+  .flt-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; padding: 9px 14px; background: #0c1017; cursor: pointer; user-select: none; }
+  .flt-head:hover { background: #111622; }
+  .flt-left { display: flex; align-items: center; gap: 8px; min-width: 240px; flex: 1; flex-wrap: wrap; }
+  .flt-name { font-size: 13.5px; font-weight: 700; color: #f8fafc; font-family: Consolas, monospace; }
+  .flt-hull { font-family: Consolas, monospace; font-size: 10.5px; padding: 2px 7px; border-radius: 3px; background: #090d14; border: 1px solid #243044; color: var(--gold-bright); }
+  .flt-owner-link { background: none; border: none; padding: 0; color: #cbd5e1; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; transition: color 0.12s; }
+  .flt-owner-link:hover { color: var(--gold-bright); text-decoration: underline; }
+  .flt-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-family: Consolas, monospace; font-size: 11px; }
+  .flt-body-wrap { display: grid; grid-template-rows: 0fr; opacity: 0; border-top: 1px solid transparent; transition: grid-template-rows 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, border-color 0.2s ease; }
+  .flt-card.open .flt-body-wrap { grid-template-rows: 1fr; opacity: 1; border-top-color: #18202f; }
+  .flt-body-inner { overflow: hidden; }
+  .flt-body { padding: 10px 14px; background: #090c12; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 12px; color: #cbd5e1; }
+  .flt-card.open .bolo-chev { transform: rotate(90deg); }
 </style>
 </head>
 <body>
@@ -881,6 +939,10 @@
             <button type="button" class="nav-dd-item" data-tab="archives" data-short="Archives">
               <span class="nav-dd-it-title">Comms Archive</span>
               <span class="nav-dd-it-sub">Internal &amp; outgoing transmissions</span>
+            </button>
+			<button type="button" class="nav-dd-item" data-tab="fleet" data-short="Fleet">
+              <span class="nav-dd-it-title">Fleet Registry</span>
+              <span class="nav-dd-it-sub">Corp &amp; personnel vessels</span>
             </button>
           </div>
         </div>
@@ -1260,6 +1322,30 @@
       <div class="db-layout">
         <aside id="sec-rail" class="db-rail"></aside>
         <div id="sec-list" class="db-list"></div>
+      </div>
+    </div>
+	
+	<!-- TAB 4E: FLEET REGISTRY -->
+    <div id="panel-fleet" class="hidden">
+      <div class="search-row" style="margin-bottom:12px;">
+        <input type="text" id="flt-q" style="min-width:200px;" placeholder="Search ship name, class (e.g. Shetland), owner, or home port..." oninput="renderFleetRegistry()">
+        <select id="flt-owner-filter" onchange="renderFleetRegistry()">
+          <option value="ALL">All Owners</option>
+        </select>
+        <select id="flt-status" onchange="renderFleetRegistry()">
+          <option value="ALL">All Statuses</option>
+          <option value="Operational">Operational</option>
+          <option value="Drydock">Drydock</option>
+          <option value="Mothballed">Mothballed</option>
+          <option value="Lost">Lost</option>
+        </select>
+        <button class="btn btn-secondary btn-sm" type="button" onclick="loadFleetRegistry().then(renderFleetRegistry)">Refresh</button>
+        <button class="btn btn-sm" type="button" onclick="openFleetModal()">+ Register Vessel</button>
+      </div>
+
+      <div class="db-layout">
+        <aside id="flt-rail" class="db-rail"></aside>
+        <div id="flt-list" class="db-list"></div>
       </div>
     </div>
 	
@@ -1659,6 +1745,57 @@
   </div>
 </div>
 
+<!-- FLEET REGISTRY: ADD / EDIT VESSEL MODAL -->
+<div id="fleet-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('fleet-modal')">
+  <div class="modal-card" style="max-width:560px; padding:18px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid #18202f;">
+      <strong id="fm-title" style="color:#f1f5f9; font-size:13.5px; letter-spacing:0.7px;">REGISTER VESSEL</strong>
+      <button class="btn btn-secondary btn-sm" onclick="closeModal('fleet-modal')">Cancel (Esc)</button>
+    </div>
+    <div class="fgrid" style="margin-bottom:12px;">
+      <div class="field"><label>Vessel Name / Callsign *</label><input type="text" id="fm-name" placeholder="e.g. GSC|Windermere"></div>
+      <div class="field"><label>Ship Hull / Class *</label>
+        <input type="text" id="fm-hull" list="fleet-hull-list" placeholder="e.g. Shetland, Luxury Liner, Odin">
+        <datalist id="fleet-hull-list">
+          <option value="Shetland"><option value="Whale"><option value="Heavy Lifter">
+          <option value="Humpback"><option value="Clydesdale"><option value="Dromedary"><option value="Mule">
+          <option value="Luxury Liner"><option value="Passenger Liner"><option value="Prison Liner">
+          <option value="Gunboat"><option value="Cruiser"><option value="Battlecruiser">
+        </datalist>
+      </div>
+      <div class="field"><label>Category</label>
+        <select id="fm-cat">
+          <option value="Transport">Transport (Trains / Heavy)</option>
+          <option value="Freighter">Freighter</option>
+          <option value="Liner">Passenger Liner</option>
+          <option value="Escort / Snub">Escort / Snub</option>
+          <option value="Capital / Gunboat">Capital / Gunboat</option>
+        </select>
+      </div>
+      <div class="field"><label>Status</label>
+        <select id="fm-status">
+          <option value="Operational">Operational</option>
+          <option value="Drydock">Drydock</option>
+          <option value="Mothballed">Mothballed</option>
+          <option value="Lost">Lost</option>
+        </select>
+      </div>
+      <div class="field"><label>Owner (Personnel)</label>
+        <select id="fm-owner" onchange="document.getElementById('fm-owner-custom-wrap').classList.toggle('hidden', this.value !== '__OTHER__')"></select>
+      </div>
+      <div class="field"><label>Home Port (Optional)</label><input type="text" id="fm-port" placeholder="e.g. New London, Leeds"></div>
+      <div class="field hidden" id="fm-owner-custom-wrap" style="grid-column:1/-1;">
+        <label>Custom Owner Name</label><input type="text" id="fm-owner-custom" placeholder="Enter owner or division name...">
+      </div>
+      <div class="field" style="grid-column:1/-1;"><label>Notes / Role (Optional)</label><input type="text" id="fm-notes" placeholder="e.g. Primary Tau copper hauler, or Executive passenger shuttle"></div>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <button class="btn" id="fm-save-btn" onclick="saveFleetVessel()">Save Vessel</button>
+      <span id="fm-err" style="font-size:12px; color:#ff8093;"></span>
+    </div>
+  </div>
+</div>
+
 <!-- CAREER TOOLTIP -->
 <div id="car-tooltip" class="car-tooltip hidden"></div>
 
@@ -2024,7 +2161,7 @@ window.memberPassLogin = async function() {
     applySession(json.access_token, json.refresh_token, json.user?.email || MEMBER_EMAIL, false);
     document.getElementById('gate-code').value = '';
     await fetchDossiers();
-    await loadCareerConfig(); await loadDispatchBoard(); await loadSecurityIntel();
+    await loadCareerConfig(); await loadDispatchBoard(); await loadSecurityIntel(); await loadFleetRegistry();
     if (!document.getElementById('f-subject-id').value.trim()) generateSubjectId();
     renderAll();
   } catch (e) {
@@ -2044,7 +2181,7 @@ window.gateAdminLogin = async function() {
     applySession(json.access_token, json.refresh_token, actualEmail, true);
     document.getElementById('gate-adm-pass').value = '';
     await fetchDossiers();
-    await loadCareerConfig(); await loadDispatchBoard(); await loadSecurityIntel();
+    await loadCareerConfig(); await loadDispatchBoard(); await loadSecurityIntel(); await loadFleetRegistry();
     if (!document.getElementById('f-subject-id').value.trim()) generateSubjectId();
     renderAll();
   } catch (e) { errEl.textContent = e.message; }
@@ -2062,7 +2199,7 @@ window.adminLogin = async function() {
     applySession(json.access_token, json.refresh_token, actualEmail, true);
     document.getElementById('adm-pass').value = '';
     await fetchDossiers();
-    await loadCareerConfig(); await loadDispatchBoard(); await loadSecurityIntel();
+    await loadCareerConfig(); await loadDispatchBoard(); await loadSecurityIntel(); await loadFleetRegistry();
     renderAll();
     if (state.editId) switchTab('submit');
   } catch (e) { errEl.textContent = e.message; }
@@ -2078,7 +2215,7 @@ window.adminLogout = function(reason = '') {
   state.refreshToken = '';
   state.userEmail = '';
   if (loadSavedSession()) {
-    fetchDossiers().then(() => Promise.all([loadCareerConfig(), loadDispatchBoard(), loadSecurityIntel()]).then(() => {
+    fetchDossiers().then(() => Promise.all([loadCareerConfig(), loadDispatchBoard(), loadSecurityIntel(), loadFleetRegistry()]).then(() => {
       renderAll();
       if (reason) {
         switchTab('admin');
@@ -2726,6 +2863,29 @@ function buildUpdateDiffHtml(oldD, newD, heading = 'Changes Requested (Compared 
   </div>`;
 }
 
+window.openCareerForPerson = function(query) {
+  closeModal('reader-modal');
+  switchTab('careers');
+  document.getElementById('car-dept').value = 'ALL';
+  document.getElementById('car-status').value = 'ALL';
+  document.getElementById('car-q').value = query || '';
+  renderCareers();
+};
+
+window.openFleetForPerson = function(dossierId) {
+  closeModal('reader-modal');
+  switchTab('fleet');
+  _fltActiveCat = 'ALL';
+  document.getElementById('flt-q').value = '';
+  document.getElementById('flt-status').value = 'ALL';
+  renderFleetRegistry();
+  const sel = document.getElementById('flt-owner-filter');
+  if (sel && [...sel.options].some(o => o.value === dossierId)) {
+    sel.value = dossierId;
+    renderFleetRegistry();
+  }
+};
+
 window.openReader = function(id) {
   const item = state.dossiers.find(x => x.id === id);
   if (!item) return;
@@ -2741,9 +2901,37 @@ window.openReader = function(id) {
   const updBtn = document.getElementById('reader-update-btn');
   updBtn.classList.toggle('hidden', item.status !== 'approved');
   updBtn.onclick = () => { closeModal('reader-modal'); requestDossierUpdate(item.id); };
-
+  
+  const ownedCount = fleetRows.filter(r => r.data?.ownerId === item.id).length;
   const intMsgs = sortMsgsNewestFirst(d.internalMsgs);
   const outMsgs = sortMsgsNewestFirst(d.outgoingMsgs);
+
+  const c = normCareer(d.career);
+  const doneLog = [...c.l1, ...c.l2].filter(x => x.s === 2).length;
+  const doneSec = [...c.s1, ...c.s2].filter(x => x.s === 2).length;
+  const doneS3 = c.f3.filter(x => x.s === 2).length;
+
+  const linksGridHtml = item.status === 'approved' ? `
+    <div class="dossier-links-grid">
+      <button type="button" class="dossier-link-card" onclick="openCareerForPerson('${esc(d.subjectId || d.name)}')" title="Jump to ${esc(d.name)} in Careers Matrix">
+        <div class="dossier-link-top">
+          <span class="dossier-cell-lbl">Career Matrix</span>
+          <span class="dossier-link-act">View Progress ↗</span>
+        </div>
+        <div class="dossier-cell-val">
+          <span style="color:${doneLog ? 'var(--gold)' : 'var(--muted)'};">LOG ${doneLog}/6</span><span style="color:#364359; margin:0 6px;">·</span><span style="color:${doneSec ? '#f87171' : 'var(--muted)'};">SEC ${doneSec}/6</span><span style="color:#364359; margin:0 6px;">·</span><span style="color:${doneS3 ? '#e2e8f0' : 'var(--muted)'};">S3 ${doneS3}/5</span>
+        </div>
+      </button>
+      <button type="button" class="dossier-link-card" onclick="openFleetForPerson('${esc(item.id)}')" title="View ${esc(d.name)}'s ships in Fleet Registry">
+        <div class="dossier-link-top">
+          <span class="dossier-cell-lbl">Registered Fleet</span>
+          <span class="dossier-link-act">${ownedCount ? 'View Vessels ↗' : 'Fleet Registry ↗'}</span>
+        </div>
+        <div class="dossier-cell-val" style="color:${ownedCount ? 'var(--gold-bright)' : 'var(--muted)'};">
+          ${ownedCount} ${ownedCount === 1 ? 'Vessel Assigned' : 'Vessels Assigned'}
+        </div>
+      </button>
+    </div>` : '';
 
   document.getElementById('reader-body').innerHTML = `
     ${diffHtml}
@@ -2781,6 +2969,7 @@ window.openReader = function(id) {
         <div class="dossier-cell-val">${esc(d.eyeColor || 'Unspecified')}</div>
       </div>
     </div>
+    ${linksGridHtml}
 
     <!-- SECTION 02: CLASSIFIED BIOGRAPHY -->
     <div class="dossier-sec-hdr">
@@ -3249,9 +3438,13 @@ window.exportDossiersJson = async function() {
     if (rows[0]?.board) boardData = rows[0].board;
   } catch (e) { warnings.push('dispatch_board (used cache)'); }
   try { intelRows = await sbGetJson('security_intel?select=*&order=updated_at.desc'); } catch (e) { warnings.push('security_intel (used cache)'); }
+  
+  let fleetRowsBackup = fleetRows;
+try { fleetRowsBackup = await sbGetJson('fleet_registry?select=*&order=created_at.desc'); } catch (e) { warnings.push('fleet_registry (used cache)'); }
 
   const bundle = {
     _gscBackup: 2,
+	fleet_registry: fleetRowsBackup,
     exportedAt: new Date().toISOString(),
     dossiers,
     career_config: { id: 1, names: cfgNames },
@@ -3327,8 +3520,11 @@ window.restoreDossiersJson = async function(file) {
     if (secCount) {
       await sbUpsertJson('security_intel?on_conflict=id', parsed.security_intel);
     }
+	if (Array.isArray(parsed.fleet_registry) && parsed.fleet_registry.length) {
+  await sbUpsertJson('fleet_registry?on_conflict=id', parsed.fleet_registry);
+}
 
-    await Promise.all([fetchDossiers(), loadCareerConfig(), loadDispatchBoard(), loadSecurityIntel()]);
+    await Promise.all([fetchDossiers(), loadCareerConfig(), loadDispatchBoard(), loadSecurityIntel(), loadFleetRegistry()]);
     renderAll();
     alert(`Full Corp Restore complete!\n(${dCount} dossiers, ${auxCount} aux ops, ${rtCount} dispatch routes, ${secCount} intel entries)`);
   } catch (e) {
@@ -3685,7 +3881,7 @@ function switchTab(name) {
     const sub = dd.querySelector('.nav-dd-sub');
     if (sub) sub.textContent = match ? `· ${match.dataset.short}` : '';
   });
-  ['dir', 'submit', 'careers', 'archives', 'dispatch', 'intel', 'dsace', 'admin'].forEach(p => document.getElementById('panel-' + p).classList.toggle('hidden', p !== name));
+  ['dir', 'submit', 'careers', 'archives', 'dispatch', 'intel', 'fleet', 'dsace', 'admin'].forEach(p => document.getElementById('panel-' + p).classList.toggle('hidden', p !== name));
 }
 
 function updateAdminAlertTitle() {
@@ -3713,6 +3909,7 @@ function renderAll() {
   renderArchives();
   renderDispatchBoard();
   renderSecurityIntel();
+  renderFleetRegistry();
   renderAdmin();
   syncFormLocks();
   updateAdminAlertTitle();
@@ -3757,7 +3954,7 @@ document.getElementById('dir-status').addEventListener('change', renderDirectory
 document.getElementById('f-portrait').addEventListener('input', e => { document.getElementById('f-portrait-prev').src = imgOrDefault(e.target.value); });
 document.getElementById('panel-submit').addEventListener('input', saveFormDraft);
 document.getElementById('panel-submit').addEventListener('change', saveFormDraft);
-window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('reader-modal'); closeModal('vol-ops-modal'); closeModal('bbcode-modal'); closeModal('cal-modal'); closeModal('career-cell-modal'); closeModal('career-cfg-modal'); closeModal('dispatch-cat-modal'); closeModal('dispatch-route-modal'); closeModal('dispatch-recalc-modal'); closeModal('intel-pilot-modal'); closeModal('intel-sector-modal'); closeModal('passkey-modal'); closeModal('dsa-diff-modal'); } });
+window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('reader-modal'); closeModal('vol-ops-modal'); closeModal('bbcode-modal'); closeModal('cal-modal'); closeModal('career-cell-modal'); closeModal('career-cfg-modal'); closeModal('dispatch-cat-modal'); closeModal('dispatch-route-modal'); closeModal('dispatch-recalc-modal'); closeModal('intel-pilot-modal'); closeModal('intel-sector-modal'); closeModal('passkey-modal'); closeModal('dsa-diff-modal'); closeModal('fleet-modal'); } });
 
 // ---------- CAREERS TRACKER ENGINE ----------
 const DEFAULT_CAREER_NAMES = {
@@ -5715,6 +5912,7 @@ async function upsertIntelRow(editId, kind, dataObj, retried = false) {
   }
   if (!res.ok) throw new Error(await res.text());
   await loadSecurityIntel();
+  await loadFleetRegistry();
 }
 
 window.openIntelPilotModal = function(rowId = null) {
@@ -5819,7 +6017,249 @@ window.deleteIntelRow = async function(rowId) {
     }
     if (!res.ok) throw new Error(await res.text());
     await loadSecurityIntel();
+	await loadFleetRegistry();
     renderSecurityIntel();
+  } catch (e) { alert('Delete failed: ' + e.message); }
+};
+
+// ---------- FLEET REGISTRY ENGINE ----------
+const FLEET_CACHE_KEY = 'GatewayFleetCache_v1';
+const FLEET_CATS = ['Transport', 'Freighter', 'Liner', 'Escort / Snub', 'Capital / Gunboat'];
+let fleetRows = [];
+let _fltActiveCat = 'ALL';
+let _fltExpanded = new Set();
+let _fltEditId = null;
+
+async function loadFleetRegistry(retried = false) {
+  if (!state.authToken) { fleetRows = []; return; }
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/fleet_registry?select=*&order=created_at.desc`, { headers: sbHeaders(false) });
+    if (res.status === 401 && !retried && await refreshSession()) return loadFleetRegistry(true);
+    if (res.status === 401) { logoutAll(); return; }
+    if (!res.ok) {
+      setDbError(`Fleet Registry error (${res.status}): ${await res.text()}`);
+      return;
+    }
+    fleetRows = await res.json();
+    localStorage.setItem(FLEET_CACHE_KEY, JSON.stringify(fleetRows));
+  } catch (e) {
+    try {
+      const cached = JSON.parse(localStorage.getItem(FLEET_CACHE_KEY) || 'null');
+      if (Array.isArray(cached)) fleetRows = cached;
+    } catch (_) {}
+  }
+}
+
+function renderFleetRegistry() {
+  const rail = document.getElementById('flt-rail');
+  const list = document.getElementById('flt-list');
+  if (!rail || !list) return;
+
+  const approved = state.dossiers.filter(x => x.status === 'approved').slice()
+    .sort((a, b) => (a.data?.name || '').localeCompare(b.data?.name || ''));
+  const dossierMap = new Map(approved.map(x => [x.id, x]));
+
+  const ownerSel = document.getElementById('flt-owner-filter');
+  const prevOwner = ownerSel.value || 'ALL';
+  ownerSel.innerHTML = '<option value="ALL">All Owners</option><option value="__CORP__">Corp Pool (Shared)</option>' +
+    approved.map(p => `<option value="${esc(p.id)}">${esc(p.data.name)}</option>`).join('');
+  ownerSel.value = (prevOwner === '__CORP__' || dossierMap.has(prevOwner)) ? prevOwner : 'ALL';
+
+  const counts = new Map();
+  for (const r of fleetRows) {
+    const cat = FLEET_CATS.includes(r.data?.cat) ? r.data.cat : 'Transport';
+    counts.set(cat, (counts.get(cat) || 0) + 1);
+  }
+
+  rail.innerHTML = `
+    <div class="db-rail-hdr">
+      <strong>Vessel Class</strong>
+      <span class="sub">${fleetRows.length} SHIPS</span>
+    </div>
+    <button type="button" class="db-cat-btn ${_fltActiveCat === 'ALL' ? 'active' : ''}" onclick="setFleetCat('ALL')">
+      <span>All Vessels</span>
+      <span class="arc-cnt">${fleetRows.length}</span>
+    </button>
+    ${FLEET_CATS.map(cat => `
+      <button type="button" class="db-cat-btn ${_fltActiveCat === cat ? 'active' : ''}" onclick="setFleetCat('${esc(cat)}')">
+        <span>${esc(cat)}</span>
+        <span class="arc-cnt">${counts.get(cat) || 0}</span>
+      </button>
+    `).join('')}
+  `;
+
+  const q = (document.getElementById('flt-q')?.value || '').trim().toLowerCase();
+  const ownerF = ownerSel.value || 'ALL';
+  const stF = document.getElementById('flt-status')?.value || 'ALL';
+
+  const filtered = fleetRows.filter(r => {
+    const d = r.data || {};
+    const cat = FLEET_CATS.includes(d.cat) ? d.cat : 'Transport';
+    if (_fltActiveCat !== 'ALL' && cat !== _fltActiveCat) return false;
+    if (stF !== 'ALL' && (d.status || 'Operational') !== stF) return false;
+    if (ownerF === '__CORP__' && d.ownerId !== '__CORP__') return false;
+    if (ownerF !== 'ALL' && ownerF !== '__CORP__' && d.ownerId !== ownerF) return false;
+    if (q) {
+      const ownerObj = dossierMap.get(d.ownerId);
+      const ownerTxt = ownerObj ? ownerObj.data.name : (d.ownerName || '');
+      const hay = `${d.name} ${d.hull} ${cat} ${ownerTxt} ${d.homePort || ''} ${d.notes || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  }).sort((a, b) => (a.data?.name || '').localeCompare(b.data?.name || ''));
+
+  if (!filtered.length) {
+    list.innerHTML = `<div class="empty-state">${fleetRows.length ? 'No vessels match your filters.' : 'Fleet registry is empty. Click "+ Register Vessel" to add a ship.'}</div>`;
+    return;
+  }
+
+  const stCls = s => s === 'Operational' ? 'tag-active' : (s === 'Drydock' ? 'tag-pending' : (s === 'Lost' ? 'tag-inactive' : ''));
+  const cardCls = c => c === 'Liner' ? 'fc-liner' : ((c === 'Escort / Snub' || c === 'Capital / Gunboat') ? 'fc-sec' : 'fc-haul');
+
+  list.innerHTML = filtered.map(r => {
+    const d = r.data || {};
+    const cat = FLEET_CATS.includes(d.cat) ? d.cat : 'Transport';
+    const st = d.status || 'Operational';
+    const isOpen = _fltExpanded.has(r.id);
+    const linked = dossierMap.get(d.ownerId);
+    const ownerHtml = linked
+      ? `<button type="button" class="flt-owner-link" onclick="event.stopPropagation(); openReader('${esc(linked.id)}')">${esc(linked.data.name)}</button>`
+      : (d.ownerId === '__CORP__'
+        ? '<span class="tag tag-gold" style="margin:0;">CORP POOL</span>'
+        : `<span style="color:#94a3b8; font-size:12px;">${esc(d.ownerName || 'Unassigned')}</span>`);
+
+    return `<div class="flt-card ${cardCls(cat)} ${isOpen ? 'open' : ''}">
+      <div class="flt-head" onclick="toggleFleetCard(this, '${esc(r.id)}')">
+        <div class="flt-left">
+          <span class="bolo-chev">▸</span>
+          <span class="flt-name">${esc(d.name || 'Unnamed')}</span>
+          <span class="flt-hull">${esc(d.hull || 'Unknown Hull')}</span>
+          <span class="tag" style="margin:0;">${esc(cat)}</span>
+          <span style="color:var(--muted); font-size:11.5px;">·</span>
+          ${ownerHtml}
+        </div>
+        <div class="flt-right" onclick="event.stopPropagation()">
+          ${d.homePort ? `<span style="color:var(--muted);">${esc(d.homePort)}</span>` : ''}
+          <span class="tag ${stCls(st)}" style="margin:0;">${esc(st.toUpperCase())}</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="openFleetModal('${esc(r.id)}')">Edit</button>
+          ${state.isAdmin ? `<button type="button" class="btn btn-secondary btn-sm" style="color:#ff94a4;" onclick="deleteFleetRow('${esc(r.id)}')">×</button>` : ''}
+        </div>
+      </div>
+      <div class="flt-body-wrap"><div class="flt-body-inner"><div class="flt-body">
+        <span><strong>Class:</strong> ${esc(d.hull || '-')} (${esc(cat)})</span>
+        ${d.homePort ? `<span>· <strong>Home Port:</strong> ${esc(d.homePort)}</span>` : ''}
+        ${d.notes ? `<div style="width:100%; color:#94a3b8; background:#080b10; border:1px solid #18202f; border-radius:4px; padding:7px 10px;">${esc(d.notes)}</div>` : '<span style="color:var(--muted); font-style:italic;">No additional notes.</span>'}
+      </div></div></div>
+    </div>`;
+  }).join('');
+}
+
+window.setFleetCat = cat => { _fltActiveCat = cat; renderFleetRegistry(); };
+window.toggleFleetCard = (el, id) => {
+  const card = el?.closest ? el.closest('.flt-card') : null;
+  const willOpen = !_fltExpanded.has(id);
+  if (willOpen) _fltExpanded.add(id); else _fltExpanded.delete(id);
+  if (card) card.classList.toggle('open', willOpen);
+};
+
+window.openFleetModal = function(rowId = null) {
+  _fltEditId = rowId;
+  const row = rowId ? fleetRows.find(x => x.id === rowId) : null;
+  const d = row?.data || {};
+
+  const approved = state.dossiers.filter(x => x.status === 'approved').slice()
+    .sort((a, b) => (a.data?.name || '').localeCompare(b.data?.name || ''));
+  const ownerSel = document.getElementById('fm-owner');
+  ownerSel.innerHTML = '<option value="__CORP__">Corp Pool (Shared)</option>' +
+    approved.map(p => `<option value="${esc(p.id)}">${esc(p.data.name)} [${esc(p.data.subjectId || '-')}]</option>`).join('') +
+    '<option value="__OTHER__">Other / Unlisted</option>';
+
+  const hasLinked = d.ownerId && approved.some(p => p.id === d.ownerId);
+  ownerSel.value = d.ownerId === '__CORP__' ? '__CORP__' : (hasLinked ? d.ownerId : (row ? '__OTHER__' : '__CORP__'));
+  document.getElementById('fm-owner-custom-wrap').classList.toggle('hidden', ownerSel.value !== '__OTHER__');
+  document.getElementById('fm-owner-custom').value = (!hasLinked && d.ownerId !== '__CORP__') ? (d.ownerName || '') : '';
+
+  document.getElementById('fm-title').textContent = row ? `EDIT VESSEL: ${d.name || ''}` : 'REGISTER VESSEL';
+  document.getElementById('fm-name').value = d.name || '';
+  document.getElementById('fm-hull').value = d.hull || '';
+  document.getElementById('fm-cat').value = FLEET_CATS.includes(d.cat) ? d.cat : (_fltActiveCat !== 'ALL' ? _fltActiveCat : 'Transport');
+  document.getElementById('fm-status').value = d.status || 'Operational';
+  document.getElementById('fm-port').value = d.homePort || '';
+  document.getElementById('fm-notes').value = d.notes || '';
+  document.getElementById('fm-err').textContent = '';
+  document.getElementById('fleet-modal').classList.remove('hidden');
+};
+
+window.saveFleetVessel = async function(retried = false) {
+  const name = document.getElementById('fm-name').value.trim();
+  const hull = document.getElementById('fm-hull').value.trim();
+  const errEl = document.getElementById('fm-err');
+  if (!name || !hull) { errEl.textContent = 'Vessel Name and Ship Hull/Class are required.'; return; }
+
+  const ownerVal = document.getElementById('fm-owner').value;
+  let ownerId = ownerVal, ownerName = 'Corp Pool';
+  if (ownerVal === '__OTHER__') {
+    ownerId = '';
+    ownerName = document.getElementById('fm-owner-custom').value.trim() || 'Unassigned';
+  } else if (ownerVal !== '__CORP__') {
+    const p = state.dossiers.find(x => x.id === ownerVal);
+    ownerName = p?.data?.name || 'Unknown';
+  }
+
+  const dataObj = {
+    name,
+    hull,
+    cat: document.getElementById('fm-cat').value,
+    status: document.getElementById('fm-status').value,
+    ownerId,
+    ownerName,
+    homePort: document.getElementById('fm-port').value.trim(),
+    notes: document.getElementById('fm-notes').value.trim()
+  };
+
+  const btn = document.getElementById('fm-save-btn');
+  btn.disabled = true; errEl.textContent = '';
+  try {
+    const url = _fltEditId
+      ? `${SUPABASE_URL}/rest/v1/fleet_registry?id=eq.${encodeURIComponent(_fltEditId)}`
+      : `${SUPABASE_URL}/rest/v1/fleet_registry`;
+    let res = await fetch(url, {
+      method: _fltEditId ? 'PATCH' : 'POST',
+      headers: { ...sbHeaders(true), Prefer: 'return=minimal' },
+      body: JSON.stringify(_fltEditId ? { data: dataObj, updated_at: new Date().toISOString() } : { data: dataObj })
+    });
+    if (res.status === 401 && !retried && await refreshSession()) {
+      btn.disabled = false;
+      return saveFleetVessel(true);
+    }
+    if (res.status === 401) { logoutAll('Session expired.'); return; }
+    if (!res.ok) throw new Error(await res.text());
+    await loadFleetRegistry();
+    closeModal('fleet-modal');
+    renderFleetRegistry();
+  } catch (e) {
+    errEl.textContent = e.message;
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+window.deleteFleetRow = async function(rowId) {
+  if (!state.isAdmin || !confirm('Remove this vessel from the Fleet Registry?')) return;
+  try {
+    let res = await fetch(`${SUPABASE_URL}/rest/v1/fleet_registry?id=eq.${encodeURIComponent(rowId)}`, {
+      method: 'DELETE',
+      headers: sbHeaders(false)
+    });
+    if (res.status === 401 && await refreshSession()) {
+      res = await fetch(`${SUPABASE_URL}/rest/v1/fleet_registry?id=eq.${encodeURIComponent(rowId)}`, {
+        method: 'DELETE',
+        headers: sbHeaders(false)
+      });
+    }
+    if (!res.ok) throw new Error(await res.text());
+    await loadFleetRegistry();
+    renderFleetRegistry();
   } catch (e) { alert('Delete failed: ' + e.message); }
 };
 
@@ -6257,7 +6697,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   const restored = loadFormDraft();
   if (loadSavedSession()) {
     await fetchDossiers();
-    await loadCareerConfig(); await loadDispatchBoard(); await loadSecurityIntel();
+    await loadCareerConfig(); await loadDispatchBoard(); await loadSecurityIntel(); await loadFleetRegistry();
     if (!restored && !document.getElementById('f-subject-id').value.trim()) {
       generateSubjectId();
     }
