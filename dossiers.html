@@ -53,10 +53,50 @@
   .sub { font-size: 11.5px; color: var(--muted); }
 
   header { position: sticky; top: 0; z-index: 1000; backdrop-filter: blur(10px); background: rgba(11, 15, 22, 0.94); border-bottom: 1px solid #1e2738; padding: 12px 24px; min-height: 66px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px 18px; box-shadow: 0 6px 22px rgba(0,0,0,0.45); }
-  .brand { display: flex; flex-direction: column; min-width: 0; border-left: 2px solid var(--gold); padding-left: 12px; }
-  .brand h1 { margin: 0; font-size: 15px; letter-spacing: 2px; color: #f8fafc; text-transform: uppercase; font-weight: 700; line-height: 1.2; }
-  .brand span { font-size: 11px; color: var(--gold); letter-spacing: 0.4px; margin-top: 1px; }
-  .hdr-meta { font-size: 10.5px; color: var(--muted); margin-top: 2px; font-family: Consolas, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand { display: flex; flex-direction: row; align-items: center; gap: 12px; min-width: 0; }
+  @keyframes brandRimSpin {
+    to { transform: rotate(360deg); }
+  }
+  .brand-mark {
+    position: relative; width: 42px; height: 42px; flex-shrink: 0;
+    border-radius: 8px; padding: 1.5px; overflow: hidden;
+    background: rgba(197, 179, 88, 0.16);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    transition: box-shadow 0.25s ease;
+  }
+  .brand-mark::before {
+    content: ''; position: absolute; inset: -65%;
+    background: conic-gradient(
+      from 0deg,
+      transparent 0deg 135deg,
+      rgba(254, 240, 138, 0.58) 160deg,
+      transparent 185deg 315deg,
+      rgba(200, 30, 51, 0.62) 340deg,
+      transparent 360deg
+    );
+    opacity: 0.72;
+    animation: brandRimSpin 7s linear infinite;
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+  }
+  .brand:hover .brand-mark { box-shadow: 0 0 14px rgba(200, 30, 51, 0.24); }
+  .brand:hover .brand-mark::before { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .brand-mark::before { animation: none; } }
+  .brand-mark img {
+    position: relative; z-index: 1; width: 100%; height: 100%;
+    object-fit: cover; display: block; border-radius: 6.5px; background: #222a33;
+  }
+  .brand-text { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+  .brand h1 {
+    margin: 0; font-size: 14px; letter-spacing: 1.8px; color: #f8fafc;
+    text-transform: uppercase; font-weight: 700; line-height: 1.2;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .brand-sub { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 11px; line-height: 1.25; white-space: nowrap; overflow: hidden; }
+  .brand-kicker { color: var(--gold, #c5b358); font-weight: 600; letter-spacing: 0.35px; flex-shrink: 0; }
+  .brand-dot { color: #3b4861; font-weight: 700; flex-shrink: 0; }
+  .hdr-meta { font-size: 10.5px; color: var(--muted, #64748b); margin-top: 0; font-family: Consolas, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 640px) { .brand-dot, .hdr-meta { display: none; } }
   .hdr-right { display: contents; }
   .top-nav { display: inline-flex; align-items: center; gap: 6px; }
   .top-nav a { position: relative; color: #7e8fa8; text-decoration: none; font-size: 12.5px; font-weight: 600; letter-spacing: 0.35px; padding: 8px 15px; border-radius: 5px; transition: color 0.15s ease, background 0.15s ease; white-space: nowrap; }
@@ -840,9 +880,17 @@
 
 <header>
   <div class="brand">
-    <h1>GSC - Operations Center</h1>
-    <span>Biographies &amp; Service Records</span>
-    <div class="hdr-meta">Restricted Registry · Member Submissions &amp; Admin Review</div>
+    <div class="brand-mark">
+      <img src="https://i.imgur.com/kIZcFNa.png" alt="GSC">
+    </div>
+    <div class="brand-text">
+      <h1>GSC - Operations Center</h1>
+      <div class="brand-sub">
+        <span class="brand-kicker">Biographies &amp; Service Records</span>
+        <span class="brand-dot">·</span>
+        <span class="hdr-meta">Restricted Registry</span>
+      </div>
+    </div>
   </div>
   <div class="hdr-right">
     <nav class="top-nav">
