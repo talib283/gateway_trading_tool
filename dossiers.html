@@ -611,7 +611,7 @@
   .mb-card-desc { font-size: 12.5px; color: #cbd5e1; line-height: 1.5; white-space: pre-line; }
   .mb-card-foot { padding: 6px 11px; background: #090c12; border-top: 1px solid #18202f; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
   
-  /* Voluntary Ops Modal */
+  /* Auxiliary Ops Modal */
   .vol-cnt-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 16px; padding: 0 5px; border-radius: 3px; background: #090c12; border: 1px solid #263145; color: var(--gold); font-family: Consolas, monospace; font-size: 10px; font-weight: 700; }
   @keyframes volPopIn {
     from { opacity: 0; transform: translateY(8px) scale(0.985); }
@@ -845,15 +845,27 @@
   .dsa-diff-row.merged { background: rgba(16,185,129,0.08); color: #6ee7b7; }
   .dsa-spk-stack, .dsa-canvas, .dsa-textarea-full, .dsa-bb-full { scrollbar-width: thin; scrollbar-color: #273246 #080b10; }
   
-  #reader-modal .modal-card { max-height: 94vh; }
-  #reader-body .dossier-bio-box { max-height: clamp(120px, 18vh, 200px); overflow-y: auto; }
-  #reader-body .trans-section { min-height: 0; }
-  #reader-body .trans-list { max-height: clamp(125px, 17vh, 210px); overflow-y: auto; padding-right: 6px; }
-  #reader-body .trans-item { flex-shrink: 0; }
-  #reader-body .trans-list, #reader-body .dossier-bio-box { scrollbar-width: thin; scrollbar-color: #273246 #080b10; }
-  #reader-body .trans-list::-webkit-scrollbar, #reader-body .dossier-bio-box::-webkit-scrollbar { width: 6px; }
-  #reader-body .trans-list::-webkit-scrollbar-track, #reader-body .dossier-bio-box::-webkit-scrollbar-track { background: #080b10; border-radius: 3px; }
-  #reader-body .trans-list::-webkit-scrollbar-thumb, #reader-body .dossier-bio-box::-webkit-scrollbar-thumb { background: #273246; border-radius: 3px; }
+  #reader-modal .modal-card { max-width: 1120px; max-height: 88vh; }
+  #reader-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; padding-right: 0; }
+  .dossier-shell { flex: 1; min-height: 0; display: grid; grid-template-columns: 365px minmax(0, 1fr); gap: 20px; }
+  .dossier-side, .dossier-main { overflow-y: auto; min-height: 0; scrollbar-width: thin; scrollbar-color: #273246 #080b10; }
+  .dossier-side { padding-right: 4px; display: flex; flex-direction: column; gap: 10px; }
+  .dossier-main { padding-right: 6px; }
+  .dossier-side .dossier-hero { padding: 14px; gap: 14px; }
+  .dossier-side .dossier-img { width: 92px; height: 95px; }
+  .dossier-side .dossier-hero-info { min-width: 0; }
+  .dossier-side .dossier-title-name { font-size: 19px; }
+  .dossier-side .dossier-grid { grid-template-columns: 1fr 1fr; margin-top: 0; }
+  .dossier-side .dossier-links-grid { grid-template-columns: 1fr; margin-top: 0; }
+  .dossier-main .dossier-sec-hdr:first-child { margin-top: 0; }
+  #reader-body .dossier-bio-box { max-height: none; overflow: visible; }
+  #reader-body .trans-list { max-height: none; overflow: visible; padding-right: 0; }
+  @media (max-width: 920px) {
+    #reader-body { overflow-y: auto; display: block; padding-right: 4px; }
+    .dossier-shell { grid-template-columns: 1fr; }
+    .dossier-side, .dossier-main { overflow: visible; padding-right: 0; }
+    .dossier-side .dossier-links-grid { grid-template-columns: 1fr 1fr; }
+  }
   
   /* Multi-Portrait Smooth Fade */
   .dcard-img-wrap {
@@ -984,7 +996,7 @@
               <span class="nav-dd-it-sub">Approved dossiers &amp; records</span>
             </button>
             <button type="button" class="nav-dd-item" data-tab="careers" data-short="Careers">
-              <span class="nav-dd-it-title">Careers &amp; Voluntary Ops</span>
+              <span class="nav-dd-it-title">Careers &amp; Auxiliary Ops</span>
               <span class="nav-dd-it-sub">Progression matrix &amp; assignments</span>
             </button>
             <button type="button" class="nav-dd-item" data-tab="submit" data-short="Submit">
@@ -1259,7 +1271,7 @@
           <option value="ALL">All Statuses</option>
         </select>
         <div class="car-legend">
-		  <button class="btn btn-secondary btn-sm" type="button" id="btn-vol-ops" onclick="openVolOpsModal()">Voluntary Ops <span id="vol-ops-cnt" class="vol-cnt-pill">0</span></button>
+		  <button class="btn btn-secondary btn-sm" type="button" id="btn-vol-ops" onclick="openVolOpsModal()">Auxiliary Ops <span id="vol-ops-cnt" class="vol-cnt-pill">0</span></button>
           <span><span class="car-dot" style="background:#543f10; border:1px solid #d4b44a;"></span>Logistics</span>
           <span><span class="car-dot" style="background:#6e1423; border:1px solid #e11d48;"></span>Security</span>
           <span><span class="car-dot" style="background:#2d3c52; border:1px solid #cbd5e1;"></span>Gate / Stage 3</span>
@@ -1978,7 +1990,7 @@
     <div class="vol-head">
       <div class="vol-head-title">
         <span class="form-sec-num">AUX</span>
-        <span>Voluntary Operations</span>
+        <span>Auxiliary Operations</span>
       </div>
       <div style="display:flex; gap:6px; align-items:center;">
         <button class="btn btn-sm hidden" type="button" id="btn-vol-add" onclick="openVolOpEditor()">+ Add Assignment</button>
@@ -2005,7 +2017,7 @@
     <!-- ADMIN INLINE EDITOR VIEW -->
     <div id="vol-edit-view" class="hidden" style="display:flex; flex-direction:column; flex:1; min-height:0;">
       <div class="vol-bar">
-        <strong id="vol-ed-hdr" style="font-family:Consolas,monospace; font-size:11.5px; color:var(--gold-bright);">NEW VOLUNTARY ASSIGNMENT</strong>
+        <strong id="vol-ed-hdr" style="font-family:Consolas,monospace; font-size:11.5px; color:var(--gold-bright);">NEW AUXILIARY ASSIGNMENT</strong>
         <button class="btn btn-secondary btn-sm" type="button" onclick="showVolListView()">← Back to Assignments</button>
       </div>
       <div class="vol-scroll">
@@ -3042,102 +3054,106 @@ window.openReader = function(id) {
     </div>` : '';
 
   document.getElementById('reader-body').innerHTML = `
-    ${diffHtml}
-
-    <!-- SECTION 01: IDENTIFICATION & OPERATIONAL PARAMETERS -->
-    <div class="dossier-hero">
-      <img class="dossier-img" src="${esc(imgOrDefault(d.portraitUrl))}" alt="" onerror="this.src='${DEFAULT_PORTRAIT}'">
-      <div class="dossier-hero-info">
-        <div class="dossier-sub-id">SUBJECT ID // <span>${esc(d.subjectId || 'NO-ID')}</span></div>
-        <h2 class="dossier-title-name">${esc(d.name)}</h2>
-        <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
-          ${statusBadge(d.charStatus)}
-          <span class="tag" style="background:#171f2e; color:#e2e8f0; border:1px solid #29364d;">${esc(d.position || '-')}</span>
-          <span class="tag">${esc(d.department || '-')}</span>
-          <span class="tag" style="background:transparent; border:1px solid #222c3d; color:var(--muted);">${esc(d.affiliation || 'Gateway (GSC)')}</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="dossier-grid">
-      <div class="dossier-cell">
-        <span class="dossier-cell-lbl">Enrollment</span>
-        <div class="dossier-cell-val">${esc(d.enrollment || 'Unknown')}</div>
-      </div>
-      <div class="dossier-cell">
-        <span class="dossier-cell-lbl">Date of Birth</span>
-        <div class="dossier-cell-val">${esc(d.dob || 'Unknown')}</div>
-      </div>
-      <div class="dossier-cell">
-        <span class="dossier-cell-lbl">Nationality</span>
-        <div class="dossier-cell-val">${esc(d.nationality || 'Sirius')}</div>
-      </div>
-      <div class="dossier-cell">
-        <span class="dossier-cell-lbl">Eye Color</span>
-        <div class="dossier-cell-val">${esc(d.eyeColor || 'Unspecified')}</div>
-      </div>
-    </div>
-    ${linksGridHtml}
-
-    <!-- SECTION 02: CLASSIFIED BIOGRAPHY -->
-    <div class="dossier-sec-hdr">
-      <strong><span class="dossier-sec-num">SEC 02</span> BIOGRAPHY</strong>
-      <span class="sub" style="margin:0;">Classified Corporate History</span>
-    </div>
-    <div class="dossier-bio-box">
-      ${bioHtml || '<p style="color:var(--muted); font-style:italic;">No recorded biography.</p>'}
-    </div>
-
-    <!-- SECTION 03: ARCHIVES & TRANSMISSIONS -->
-    <div class="dossier-sec-hdr">
-      <strong><span class="dossier-sec-num">SEC 03</span> ARCHIVES</strong>
-      <span class="sub" style="margin:0;">${intMsgs.length + outMsgs.length} Total Transmissions</span>
-    </div>
-
-    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(330px,1fr)); gap:12px;">
-     <!-- INTERNAL REPORTS -->
-      <div class="trans-section">
-        <div class="trans-title">
-          <strong>Internal Reports</strong>
-          <span class="sub" style="margin:0;">${intMsgs.length} logged</span>
-        </div>
-        <div class="trans-list">
-          ${intMsgs.length ? intMsgs.map(m => `
-            <div class="trans-item">
-              <div style="min-width:0; flex:1; display:flex; align-items:baseline; gap:7px;">
-                <span class="arc-date">[${esc(fmtMsgDate(m.date))}]</span>
-                <span style="font-weight:600; color:#e2e8f0; min-width:0; word-break:break-word;">${esc(m.title || '')}</span>
-              </div>
-              ${m.url && m.url !== '##' ? `<a href="${esc(safeHref(m.url))}" target="_blank" rel="noopener noreferrer" class="arc-open-link">Open ↗</a>` : ''}
+    <div class="dossier-shell">
+      <!-- LEFT COLUMN: IDENTITY, SPECS & LINKS -->
+      <div class="dossier-side">
+        <div class="dossier-hero">
+          <img class="dossier-img" src="${esc(imgOrDefault(d.portraitUrl))}" alt="" onerror="this.src='${DEFAULT_PORTRAIT}'">
+          <div class="dossier-hero-info">
+            <div class="dossier-sub-id">SUBJECT ID // <span>${esc(d.subjectId || 'NO-ID')}</span></div>
+            <h2 class="dossier-title-name">${esc(d.name)}</h2>
+            <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
+              ${statusBadge(d.charStatus)}
+              <span class="tag" style="background:#171f2e; color:#e2e8f0; border:1px solid #29364d;">${esc(d.position || '-')}</span>
+              <span class="tag">${esc(d.department || '-')}</span>
+              <span class="tag" style="background:transparent; border:1px solid #222c3d; color:var(--muted);">${esc(d.affiliation || 'Gateway (GSC)')}</span>
             </div>
-          `).join('') : '<div style="color:var(--muted); font-size:11.5px; padding:4px 0;">No internal messages logged.</div>'}
+          </div>
         </div>
+
+        <div class="dossier-grid">
+          <div class="dossier-cell">
+            <span class="dossier-cell-lbl">Enrollment</span>
+            <div class="dossier-cell-val">${esc(d.enrollment || 'Unknown')}</div>
+          </div>
+          <div class="dossier-cell">
+            <span class="dossier-cell-lbl">Date of Birth</span>
+            <div class="dossier-cell-val">${esc(d.dob || 'Unknown')}</div>
+          </div>
+          <div class="dossier-cell">
+            <span class="dossier-cell-lbl">Nationality</span>
+            <div class="dossier-cell-val">${esc(d.nationality || 'Sirius')}</div>
+          </div>
+          <div class="dossier-cell">
+            <span class="dossier-cell-lbl">Eye Color</span>
+            <div class="dossier-cell-val">${esc(d.eyeColor || 'Unspecified')}</div>
+          </div>
+        </div>
+
+        ${linksGridHtml}
       </div>
 
-      <!-- OUTGOING TRANSMISSIONS -->
-      <div class="trans-section">
-        <div class="trans-title">
-          <strong>Outgoing Transmissions</strong>
-          <span class="sub" style="margin:0;">${outMsgs.length} logged</span>
+      <!-- RIGHT COLUMN: BIOGRAPHY & ARCHIVES (SINGLE CLEAN SCROLL) -->
+      <div class="dossier-main">
+        ${diffHtml}
+
+        <div class="dossier-sec-hdr">
+          <strong><span class="dossier-sec-num">SEC 02</span> BIOGRAPHY</strong>
+          <span class="sub" style="margin:0;">Classified Corporate History</span>
         </div>
-        <div class="trans-list">
-          ${outMsgs.length ? outMsgs.map(m => {
-            const { recipient, priority } = parseOutgoingMeta(m);
-            const prioCls = priority.includes('High') ? 'prio-high' : (priority.includes('Low') ? 'prio-low' : 'prio-med');
-            const prioShort = priority.replace(/\s*Priority/i, '').toUpperCase();
-            return `
-            <div class="trans-item" style="flex-wrap:nowrap; gap:8px;">
-              <div style="min-width:0; flex:1; display:flex; align-items:center; gap:6px; overflow:hidden;">
-                <span class="arc-date">[${esc(fmtMsgDate(m.date))}]</span>
-                <span style="color:var(--muted); font-size:11px; flex-shrink:0;">»</span>
-                <strong style="color:#e2e8f0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${esc(recipient)}">${esc(recipient)}</strong>
-              </div>
-              <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
-                <span class="arc-prio ${prioCls}">${esc(prioShort)}</span>
-                ${m.url && m.url !== '##' ? `<a href="${esc(safeHref(m.url))}" target="_blank" rel="noopener noreferrer" class="arc-open-link">Open ↗</a>` : ''}
-              </div>
-            </div>`;
-          }).join('') : '<div style="color:var(--muted); font-size:11.5px; padding:4px 0;">No outgoing comms logged.</div>'}
+        <div class="dossier-bio-box">
+          ${bioHtml || '<p style="color:var(--muted); font-style:italic;">No recorded biography.</p>'}
+        </div>
+
+        <div class="dossier-sec-hdr">
+          <strong><span class="dossier-sec-num">SEC 03</span> ARCHIVES</strong>
+          <span class="sub" style="margin:0;">${intMsgs.length + outMsgs.length} Total Transmissions</span>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px;">
+          <div class="trans-section">
+            <div class="trans-title">
+              <strong>Internal Reports</strong>
+              <span class="sub" style="margin:0;">${intMsgs.length} logged</span>
+            </div>
+            <div class="trans-list">
+              ${intMsgs.length ? intMsgs.map(m => `
+                <div class="trans-item">
+                  <div style="min-width:0; flex:1; display:flex; align-items:baseline; gap:7px;">
+                    <span class="arc-date">[${esc(fmtMsgDate(m.date))}]</span>
+                    <span style="font-weight:600; color:#e2e8f0; min-width:0; word-break:break-word;">${esc(m.title || '')}</span>
+                  </div>
+                  ${m.url && m.url !== '##' ? `<a href="${esc(safeHref(m.url))}" target="_blank" rel="noopener noreferrer" class="arc-open-link">Open ↗</a>` : ''}
+                </div>
+              `).join('') : '<div style="color:var(--muted); font-size:11.5px; padding:4px 0;">No internal messages logged.</div>'}
+            </div>
+          </div>
+
+          <div class="trans-section">
+            <div class="trans-title">
+              <strong>Outgoing Transmissions</strong>
+              <span class="sub" style="margin:0;">${outMsgs.length} logged</span>
+            </div>
+            <div class="trans-list">
+              ${outMsgs.length ? outMsgs.map(m => {
+                const { recipient, priority } = parseOutgoingMeta(m);
+                const prioCls = priority.includes('High') ? 'prio-high' : (priority.includes('Low') ? 'prio-low' : 'prio-med');
+                const prioShort = priority.replace(/\s*Priority/i, '').toUpperCase();
+                return `
+                <div class="trans-item" style="flex-wrap:nowrap; gap:8px;">
+                  <div style="min-width:0; flex:1; display:flex; align-items:center; gap:6px; overflow:hidden;">
+                    <span class="arc-date">[${esc(fmtMsgDate(m.date))}]</span>
+                    <span style="color:var(--muted); font-size:11px; flex-shrink:0;">»</span>
+                    <strong style="color:#e2e8f0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${esc(recipient)}">${esc(recipient)}</strong>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                    <span class="arc-prio ${prioCls}">${esc(prioShort)}</span>
+                    ${m.url && m.url !== '##' ? `<a href="${esc(safeHref(m.url))}" target="_blank" rel="noopener noreferrer" class="arc-open-link">Open ↗</a>` : ''}
+                  </div>
+                </div>`;
+              }).join('') : '<div style="color:var(--muted); font-size:11.5px; padding:4px 0;">No outgoing comms logged.</div>'}
+            </div>
+          </div>
         </div>
       </div>
     </div>
