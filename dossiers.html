@@ -908,6 +908,35 @@
   .flt-body-inner { overflow: hidden; }
   .flt-body { padding: 10px 14px; background: #090c12; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 12px; color: #cbd5e1; }
   .flt-card.open .bolo-chev { transform: rotate(90deg); }
+  
+  /* Admin Worklist / Planner */
+  .adm-subtabs { display: inline-flex; background: #070a0f; border: 1px solid #1d2638; border-radius: 7px; padding: 3px; gap: 3px; }
+  .adm-subtab { background: transparent; border: 1px solid transparent; color: var(--muted); padding: 5px 13px; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.14s; }
+  .adm-subtab:hover { color: #f8fafc; }
+  .adm-subtab.active { background: linear-gradient(180deg, #1a2333 0%, #121824 100%); border-color: #2c3950; color: #f8fafc; }
+
+  .adm-work-bar { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 13px 15px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 9px; }
+  .adm-work-inputs { display: grid; grid-template-columns: 2fr 140px 120px 130px; gap: 8px; }
+  @media (max-width: 820px) { .adm-work-inputs { grid-template-columns: 1fr; } }
+  .adm-work-inputs input, .adm-work-inputs select, .adm-work-note {
+    background: #080b10; border: 1px solid #1f293a; color: #f1f5f9; padding: 7px 10px; border-radius: 5px; font-size: 12.5px; font-family: inherit;
+  }
+  .adm-work-inputs input:focus, .adm-work-inputs select:focus, .adm-work-note:focus { outline: none; border-color: var(--steel, var(--gold)); }
+
+  .adm-kanban { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .adm-kanban { grid-template-columns: 1fr; } }
+  .adm-col { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+  .adm-col-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 13px; background: #0c1017; border-bottom: 1px solid var(--border); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #e2e8f0; }
+  .adm-col-body { padding: 10px; display: flex; flex-direction: column; gap: 8px; min-height: 160px; max-height: 62vh; overflow-y: auto; }
+
+  .adm-task { background: #090d13; border: 1px solid #1d2636; border-left: 2px solid var(--steel, #8da2b9); border-radius: 6px; padding: 9px 11px; display: flex; flex-direction: column; gap: 6px; }
+  .adm-task.p-high { border-left-color: var(--crimson-bright); }
+  .adm-task.p-low { border-left-color: #475569; opacity: 0.88; }
+  .adm-task.st-done { opacity: 0.72; border-left-color: var(--green); }
+  .adm-task.st-done .adm-task-title { text-decoration: line-through; color: var(--muted); }
+  .adm-task-title { font-size: 13px; font-weight: 600; color: #f8fafc; line-height: 1.35; word-break: break-word; }
+  .adm-task-note { font-size: 11.5px; color: #94a3b8; line-height: 1.45; white-space: pre-line; word-break: break-word; }
+  .adm-task-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 5px; padding-top: 4px; border-top: 1px dashed #18202f; }
 </style>
 </head>
 <body>
@@ -1620,16 +1649,24 @@
 
       <div id="admin-dash" class="hidden">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
-          <strong style="color:var(--gold-bright); font-size:14px;">PENDING SUBMISSIONS (<span id="adm-pend-cnt">0</span>)</strong>
+          <div class="adm-subtabs">
+            <button type="button" class="adm-subtab active" id="adm-st-queue" onclick="switchAdminSubtab('queue')">Queue &amp; Dossiers</button>
+            <button type="button" class="adm-subtab" id="adm-st-work" onclick="switchAdminSubtab('work')">Worklist <span id="adm-work-cnt" class="vol-cnt-pill">0</span></button>
+          </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-secondary btn-sm" onclick="fetchDossiers().then(renderAll)">Refresh</button>
-			<button class="btn btn-secondary btn-sm" onclick="openDiagModal()">System Check</button>
+            <button class="btn btn-secondary btn-sm" onclick="fetchDossiers().then(() => loadAdminTasks().then(renderAll))">Refresh</button>
+            <button class="btn btn-secondary btn-sm" onclick="openDiagModal()">System Check</button>
             <button class="btn btn-sm" onclick="openRosterBBCodeModal()">Roster BBCode</button>
             <button class="btn btn-secondary btn-sm" onclick="exportDossiersJson()">Full Backup JSON</button>
             <button class="btn btn-secondary btn-sm" onclick="document.getElementById('adm-restore-file').click()">Restore JSON</button>
             <input type="file" id="adm-restore-file" accept=".json" style="display:none;" onchange="restoreDossiersJson(this.files[0])">
             <button class="btn btn-secondary btn-sm" onclick="adminLogout()">Log Out Admin</button>
           </div>
+        </div>
+
+        <div id="adm-view-queue">
+        <div style="margin-bottom:10px;">
+          <strong style="color:var(--gold-bright); font-size:14px;">PENDING SUBMISSIONS (<span id="adm-pend-cnt">0</span>)</strong>
         </div>
 		<div id="adm-self-updates-wrap" class="hidden" style="margin-bottom:20px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
@@ -1650,6 +1687,73 @@
           <strong style="color:var(--gold); font-size:14px;">APPROVED DOSSIERS (<span id="adm-app-cnt">0</span>)</strong>
         </div>
         <div id="adm-approved-list"></div>
+        </div>
+
+        <div id="adm-view-work" class="hidden">
+          <div class="adm-work-bar">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong id="aw-form-hdr" style="font-size:11.5px; text-transform:uppercase; letter-spacing:0.7px; color:var(--gold-bright);">ADD ADMIN TASK</strong>
+              <span id="aw-sync-status" class="sub" style="margin:0;"></span>
+            </div>
+            <div class="adm-work-inputs">
+              <input type="text" id="aw-title" placeholder="What needs to be done? (e.g. Update Kensington Dispatch route, Review Craig's BBCode...)" onkeydown="if(event.key==='Enter') saveAdminTask()">
+              <select id="aw-cat">
+                <option value="General">General</option>
+                <option value="Dossiers">Dossiers</option>
+                <option value="Careers">Careers / Ops</option>
+                <option value="Dispatch">Dispatch Board</option>
+                <option value="Forum / BBCode">Forum / BBCode</option>
+                <option value="Tech / DB">Tech / DB</option>
+              </select>
+              <select id="aw-prio">
+                <option value="high">High Priority</option>
+                <option value="normal" selected>Normal</option>
+                <option value="low">Low Priority</option>
+              </select>
+              <select id="aw-status">
+                <option value="todo" selected>To Do</option>
+                <option value="pending">Pending / Waiting</option>
+                <option value="done">Completed</option>
+              </select>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <input type="text" id="aw-note" class="adm-work-note" style="flex:1; min-width:220px;" placeholder="Optional details, player name, or link..." onkeydown="if(event.key==='Enter') saveAdminTask()">
+              <button class="btn btn-sm" id="aw-save-btn" type="button" onclick="saveAdminTask()">+ Add Task</button>
+              <button class="btn btn-secondary btn-sm hidden" id="aw-cancel-btn" type="button" onclick="cancelEditAdminTask()">Cancel</button>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+            <div style="display:flex; gap:8px; align-items:center; flex:1; flex-wrap:wrap;">
+              <input type="text" id="aw-q" placeholder="Filter worklist..." oninput="renderAdminWork()" style="background:#080b10; border:1px solid #1f293a; color:#f1f5f9; padding:5px 10px; border-radius:5px; font-size:12px; min-width:200px; flex:1; max-width:280px;">
+              <select id="aw-cat-f" onchange="renderAdminWork()" style="background:#080b10; border:1px solid #1f293a; color:#cbd5e1; padding:5px 9px; border-radius:5px; font-size:12px;">
+                <option value="ALL">All Categories</option>
+                <option value="General">General</option>
+                <option value="Dossiers">Dossiers</option>
+                <option value="Careers">Careers / Ops</option>
+                <option value="Dispatch">Dispatch Board</option>
+                <option value="Forum / BBCode">Forum / BBCode</option>
+                <option value="Tech / DB">Tech / DB</option>
+              </select>
+            </div>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="clearCompletedAdminTasks()">Clear Completed</button>
+          </div>
+
+          <div class="adm-kanban">
+            <div class="adm-col">
+              <div class="adm-col-head"><span>To Do</span><span id="aw-cnt-todo" class="arc-cnt">0</span></div>
+              <div id="aw-col-todo" class="adm-col-body"></div>
+            </div>
+            <div class="adm-col">
+              <div class="adm-col-head" style="color:var(--gold-bright);"><span>Pending / Waiting</span><span id="aw-cnt-pending" class="arc-cnt">0</span></div>
+              <div id="aw-col-pending" class="adm-col-body"></div>
+            </div>
+            <div class="adm-col">
+              <div class="adm-col-head" style="color:var(--green-bright);"><span>Completed</span><span id="aw-cnt-done" class="arc-cnt">0</span></div>
+              <div id="aw-col-done" class="adm-col-body"></div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -2281,7 +2385,7 @@ window.memberPassLogin = async function() {
     applySession(json.access_token, json.refresh_token, json.user?.email || MEMBER_EMAIL, false);
     document.getElementById('gate-code').value = '';
     await fetchDossiers();
-    await loadCareerConfig(); await loadDispatchBoard(); await loadSecurityIntel(); await loadFleetRegistry();
+    await loadCareerConfig(); await loadDispatchBoard(); await loadSecurityIntel(); await loadFleetRegistry(); await loadAdminTasks();
     if (!document.getElementById('f-subject-id').value.trim()) generateSubjectId();
     renderAll();
   } catch (e) {
@@ -2301,7 +2405,7 @@ window.gateAdminLogin = async function() {
     applySession(json.access_token, json.refresh_token, actualEmail, true);
     document.getElementById('gate-adm-pass').value = '';
     await fetchDossiers();
-    await loadCareerConfig(); await loadDispatchBoard(); await loadSecurityIntel(); await loadFleetRegistry();
+    await loadCareerConfig(); await loadDispatchBoard(); await loadSecurityIntel(); await loadFleetRegistry(); await loadAdminTasks();
     if (!document.getElementById('f-subject-id').value.trim()) generateSubjectId();
     renderAll();
   } catch (e) { errEl.textContent = e.message; }
@@ -2319,7 +2423,7 @@ window.adminLogin = async function() {
     applySession(json.access_token, json.refresh_token, actualEmail, true);
     document.getElementById('adm-pass').value = '';
     await fetchDossiers();
-    await loadCareerConfig(); await loadDispatchBoard(); await loadSecurityIntel(); await loadFleetRegistry();
+    await loadCareerConfig(); await loadDispatchBoard(); await loadSecurityIntel(); await loadFleetRegistry(); await loadAdminTasks();
     renderAll();
     if (state.editId) switchTab('submit');
   } catch (e) { errEl.textContent = e.message; }
@@ -3504,6 +3608,8 @@ function renderAdmin() {
       </div>
     </div>`;
   }).join('');
+  
+  renderAdminWork();
 }
 
 window.approveDossier = async function(id) {
@@ -7062,6 +7168,233 @@ window.runDiagnostics = async function(includeWrites = false) {
   b1.disabled = false; b2.disabled = false;
 };
 
+// ---------- ADMIN WORKLIST / TASK ORGANIZER ----------
+const ADMIN_TASKS_CACHE_KEY = 'GatewayAdminTasks_v1';
+let adminTasks = [];
+let _awEditId = null;
+let _awRemoteOk = true;
+
+window.switchAdminSubtab = function(tab) {
+  document.getElementById('adm-st-queue')?.classList.toggle('active', tab === 'queue');
+  document.getElementById('adm-st-work')?.classList.toggle('active', tab === 'work');
+  document.getElementById('adm-view-queue')?.classList.toggle('hidden', tab !== 'queue');
+  document.getElementById('adm-view-work')?.classList.toggle('hidden', tab !== 'work');
+  if (tab === 'work') renderAdminWork();
+};
+
+async function loadAdminTasks(retried = false) {
+  if (!state.isAdmin || !state.authToken) { adminTasks = []; return; }
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/admin_tasks?select=*&order=created_at.desc`, { headers: sbHeaders(false) });
+    if (res.status === 401 && !retried && await refreshSession()) return loadAdminTasks(true);
+    if (!res.ok) {
+      _awRemoteOk = false;
+      adminTasks = JSON.parse(localStorage.getItem(ADMIN_TASKS_CACHE_KEY) || '[]');
+      return;
+    }
+    _awRemoteOk = true;
+    adminTasks = await res.json();
+    localStorage.setItem(ADMIN_TASKS_CACHE_KEY, JSON.stringify(adminTasks));
+  } catch (e) {
+    _awRemoteOk = false;
+    try { adminTasks = JSON.parse(localStorage.getItem(ADMIN_TASKS_CACHE_KEY) || '[]'); } catch (_) { adminTasks = []; }
+  }
+}
+
+function renderAdminWork() {
+  const cntBadge = document.getElementById('adm-work-cnt');
+  const openCount = adminTasks.filter(t => (t.data?.status || 'todo') !== 'done').length;
+  if (cntBadge) cntBadge.textContent = openCount;
+
+  const statusEl = document.getElementById('aw-sync-status');
+  if (statusEl) statusEl.textContent = _awRemoteOk ? 'Synced to Supabase (Admin-only)' : 'Local cache only (Run SQL to sync across devices)';
+
+  const colTodo = document.getElementById('aw-col-todo');
+  const colPend = document.getElementById('aw-col-pending');
+  const colDone = document.getElementById('aw-col-done');
+  if (!colTodo || !colPend || !colDone) return;
+
+  const q = (document.getElementById('aw-q')?.value || '').trim().toLowerCase();
+  const catF = document.getElementById('aw-cat-f')?.value || 'ALL';
+  const PRIO_ORD = { high: 0, normal: 1, low: 2 };
+
+  const filtered = adminTasks.filter(t => {
+    const d = t.data || {};
+    if (catF !== 'ALL' && (d.cat || 'General') !== catF) return false;
+    if (q && !`${d.title || ''} ${d.note || ''} ${d.cat || ''}`.toLowerCase().includes(q)) return false;
+    return true;
+  }).sort((a, b) => (PRIO_ORD[a.data?.prio || 'normal'] ?? 1) - (PRIO_ORD[b.data?.prio || 'normal'] ?? 1));
+
+  const groups = { todo: [], pending: [], done: [] };
+  for (const t of filtered) {
+    const st = t.data?.status || 'todo';
+    (groups[st] || groups.todo).push(t);
+  }
+
+  document.getElementById('aw-cnt-todo').textContent = groups.todo.length;
+  document.getElementById('aw-cnt-pending').textContent = groups.pending.length;
+  document.getElementById('aw-cnt-done').textContent = groups.done.length;
+
+  const cardHtml = t => {
+    const d = t.data || {};
+    const prio = d.prio || 'normal';
+    const st = d.status || 'todo';
+    const pBadge = prio === 'high' ? '<span class="tag tag-inactive">HIGH</span>' : (prio === 'low' ? '<span class="tag">LOW</span>' : '');
+    const moveBtns = [
+      st !== 'todo' ? `<button type="button" class="db-ico-btn" onclick="setAdminTaskStatus('${esc(t.id)}','todo')" title="Move to To Do">To Do</button>` : '',
+      st !== 'pending' ? `<button type="button" class="db-ico-btn" style="color:var(--gold-bright);" onclick="setAdminTaskStatus('${esc(t.id)}','pending')" title="Move to Pending">Pending</button>` : '',
+      st !== 'done' ? `<button type="button" class="db-ico-btn" style="color:var(--green-bright);" onclick="setAdminTaskStatus('${esc(t.id)}','done')" title="Mark Completed">✓ Done</button>` : ''
+    ].filter(Boolean).join('');
+
+    return `<div class="adm-task p-${esc(prio)} st-${esc(st)}">
+      <div style="display:flex; justify-content:space-between; align-items:start; gap:6px;">
+        <div class="adm-task-title">${esc(d.title || 'Untitled')}</div>
+        <div style="display:flex; gap:3px; flex-shrink:0;">
+          ${pBadge}
+          <span class="tag" style="margin:0;">${esc(d.cat || 'General')}</span>
+        </div>
+      </div>
+      ${d.note ? `<div class="adm-task-note">${esc(d.note)}</div>` : ''}
+      <div class="adm-task-foot">
+        <div style="display:flex; gap:2px; flex-wrap:wrap;">${moveBtns}</div>
+        <div style="display:flex; gap:3px; align-items:center;">
+          ${d.date ? `<span class="sub" style="font-size:10px; margin-right:3px;">${esc(d.date)}</span>` : ''}
+          <button type="button" class="db-ico-btn" onclick="editAdminTask('${esc(t.id)}')">Edit</button>
+          <button type="button" class="db-ico-btn" style="color:#ff94a4;" onclick="deleteAdminTask('${esc(t.id)}')">×</button>
+        </div>
+      </div>
+    </div>`;
+  };
+
+  colTodo.innerHTML = groups.todo.map(cardHtml).join('') || '<div class="sub" style="text-align:center; padding:18px;">Nothing to do here.</div>';
+  colPend.innerHTML = groups.pending.map(cardHtml).join('') || '<div class="sub" style="text-align:center; padding:18px;">No pending/waiting tasks.</div>';
+  colDone.innerHTML = groups.done.map(cardHtml).join('') || '<div class="sub" style="text-align:center; padding:18px;">No completed tasks.</div>';
+}
+
+window.saveAdminTask = async function(retried = false) {
+  if (!state.isAdmin) return;
+  const title = document.getElementById('aw-title').value.trim();
+  if (!title) return;
+  const dataObj = {
+    title,
+    cat: document.getElementById('aw-cat').value,
+    prio: document.getElementById('aw-prio').value,
+    status: document.getElementById('aw-status').value,
+    note: document.getElementById('aw-note').value.trim(),
+    date: _awEditId ? (adminTasks.find(x => x.id === _awEditId)?.data?.date || todaySiriusStr()) : todaySiriusStr()
+  };
+
+  const btn = document.getElementById('aw-save-btn');
+  btn.disabled = true;
+  try {
+    if (_awRemoteOk) {
+      const url = _awEditId
+        ? `${SUPABASE_URL}/rest/v1/admin_tasks?id=eq.${encodeURIComponent(_awEditId)}`
+        : `${SUPABASE_URL}/rest/v1/admin_tasks`;
+      const res = await fetch(url, {
+        method: _awEditId ? 'PATCH' : 'POST',
+        headers: { ...sbHeaders(true), Prefer: 'return=minimal' },
+        body: JSON.stringify(_awEditId ? { data: dataObj, updated_at: new Date().toISOString() } : { data: dataObj })
+      });
+      if (res.status === 401 && !retried && await refreshSession()) { btn.disabled = false; return saveAdminTask(true); }
+      if (!res.ok) throw new Error(await res.text());
+      await loadAdminTasks();
+    } else {
+      if (_awEditId) {
+        const t = adminTasks.find(x => x.id === _awEditId);
+        if (t) t.data = dataObj;
+      } else {
+        adminTasks.unshift({ id: 'loc_' + Date.now(), data: dataObj, created_at: new Date().toISOString() });
+      }
+      localStorage.setItem(ADMIN_TASKS_CACHE_KEY, JSON.stringify(adminTasks));
+    }
+    cancelEditAdminTask();
+    renderAdminWork();
+  } catch (e) { alert('Save task failed: ' + e.message); }
+  finally { btn.disabled = false; }
+};
+
+window.editAdminTask = function(id) {
+  const t = adminTasks.find(x => x.id === id);
+  if (!t) return;
+  const d = t.data || {};
+  _awEditId = id;
+  document.getElementById('aw-form-hdr').textContent = 'EDIT ADMIN TASK';
+  document.getElementById('aw-title').value = d.title || '';
+  document.getElementById('aw-cat').value = d.cat || 'General';
+  document.getElementById('aw-prio').value = d.prio || 'normal';
+  document.getElementById('aw-status').value = d.status || 'todo';
+  document.getElementById('aw-note').value = d.note || '';
+  document.getElementById('aw-save-btn').textContent = 'Save Changes';
+  document.getElementById('aw-cancel-btn').classList.remove('hidden');
+  document.getElementById('aw-title').focus();
+};
+
+window.cancelEditAdminTask = function() {
+  _awEditId = null;
+  document.getElementById('aw-form-hdr').textContent = 'ADD ADMIN TASK';
+  document.getElementById('aw-title').value = '';
+  document.getElementById('aw-note').value = '';
+  document.getElementById('aw-prio').value = 'normal';
+  document.getElementById('aw-status').value = 'todo';
+  document.getElementById('aw-save-btn').textContent = '+ Add Task';
+  document.getElementById('aw-cancel-btn').classList.add('hidden');
+};
+
+window.setAdminTaskStatus = async function(id, nextStatus) {
+  const t = adminTasks.find(x => x.id === id);
+  if (!t || !state.isAdmin) return;
+  const nextData = { ...t.data, status: nextStatus };
+  try {
+    if (_awRemoteOk) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/admin_tasks?id=eq.${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        headers: { ...sbHeaders(true), Prefer: 'return=minimal' },
+        body: JSON.stringify({ data: nextData, updated_at: new Date().toISOString() })
+      });
+      if (!res.ok) throw new Error(await res.text());
+      await loadAdminTasks();
+    } else {
+      t.data = nextData;
+      localStorage.setItem(ADMIN_TASKS_CACHE_KEY, JSON.stringify(adminTasks));
+    }
+    renderAdminWork();
+  } catch (e) { alert('Status update failed: ' + e.message); }
+};
+
+window.deleteAdminTask = async function(id) {
+  if (!state.isAdmin) return;
+  try {
+    if (_awRemoteOk) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/admin_tasks?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', headers: sbHeaders(false) });
+      if (!res.ok) throw new Error(await res.text());
+      await loadAdminTasks();
+    } else {
+      adminTasks = adminTasks.filter(x => x.id !== id);
+      localStorage.setItem(ADMIN_TASKS_CACHE_KEY, JSON.stringify(adminTasks));
+    }
+    if (_awEditId === id) cancelEditAdminTask();
+    renderAdminWork();
+  } catch (e) { alert('Delete failed: ' + e.message); }
+};
+
+window.clearCompletedAdminTasks = async function() {
+  const doneList = adminTasks.filter(t => t.data?.status === 'done');
+  if (!doneList.length || !confirm(`Clear ${doneList.length} completed task(s)?`)) return;
+  try {
+    if (_awRemoteOk) {
+      for (const t of doneList) {
+        await fetch(`${SUPABASE_URL}/rest/v1/admin_tasks?id=eq.${encodeURIComponent(t.id)}`, { method: 'DELETE', headers: sbHeaders(false) });
+      }
+      await loadAdminTasks();
+    } else {
+      adminTasks = adminTasks.filter(t => t.data?.status !== 'done');
+      localStorage.setItem(ADMIN_TASKS_CACHE_KEY, JSON.stringify(adminTasks));
+    }
+    renderAdminWork();
+  } catch (e) { alert('Clear failed: ' + e.message); }
+};
+
 let _adminUiUnlocked = false;
 function revealAdminAccess() {
   _adminUiUnlocked = true;
@@ -7104,7 +7437,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   const restored = loadFormDraft();
   if (loadSavedSession()) {
     await fetchDossiers();
-    await loadCareerConfig(); await loadDispatchBoard(); await loadSecurityIntel(); await loadFleetRegistry();
+    await loadCareerConfig(); await loadDispatchBoard(); await loadSecurityIntel(); await loadFleetRegistry(); await loadAdminTasks();
     if (!restored && !document.getElementById('f-subject-id').value.trim()) {
       generateSubjectId();
     }
