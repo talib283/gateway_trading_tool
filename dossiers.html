@@ -518,8 +518,8 @@
     border-radius: 4px;
     padding: 0;
     box-shadow: 0 10px 28px rgba(0,0,0,0.78);
-    min-width: 215px;
-    max-width: 320px;
+    min-width: 235px;
+    max-width: 365px;
     opacity: 0;
     transform: translateY(3px);
     transition: opacity 0.08s ease, transform 0.08s ease;
@@ -544,10 +544,19 @@
   .ctip-track { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; }
   .ctip-idx { font-size: 10px; color: var(--muted); }
   .ctip-body { padding: 9px 11px; }
-  .ctip-title { font-size: 12.5px; font-weight: 600; color: #f1f5f9; line-height: 1.45; white-space: pre-line; margin-bottom: 8px; }
-  .ctip-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
-  .ctip-tag { font-size: 10.5px; color: var(--gold-bright); font-family: Consolas, monospace; background: #080b10; border: 1px solid #222c3e; padding: 1px 6px; border-radius: 3px; }
-  .ctip-adm { padding: 5px 11px; background: #090c12; border-top: 1px solid #18202f; font-size: 10px; font-family: Consolas, monospace; color: var(--muted); }
+  .ctip-title { font-size: 13.5px; font-weight: 700; color: #f8fafc; line-height: 1.35; margin-bottom: 6px; }
+  .ctip-code { font-family: Consolas, monospace; font-size: 11.5px; color: #e2959f; font-weight: 700; margin-right: 5px; }
+  .ctip-desc { font-size: 12px; font-weight: 400; color: #cbd5e1; line-height: 1.5; white-space: pre-line; margin-bottom: 8px; }
+  .ctip-desc:last-child { margin-bottom: 0; }
+  .ctip-req { font-size: 11px; font-style: italic; color: #94a3b8; line-height: 1.4; padding-top: 7px; margin-bottom: 0; border-top: 1px solid #18202f; }
+  .ctip-req-arr { color: var(--gold); font-style: normal; margin-right: 4px; }
+  .ctip-foot {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 11px; background: #090c12; border-top: 1px solid #18202f;
+  }
+  .ctip-foot-left { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ctip-tag { font-size: 10px; color: var(--gold-bright); font-family: Consolas, monospace; background: #0c1017; border: 1px solid #222c3e; padding: 1px 6px; border-radius: 3px; }
+  .ctip-adm { font-size: 10px; font-family: Consolas, monospace; color: var(--muted); margin-left: auto; }
   .car-tooltip.visible {
     opacity: 1;
     transform: translateY(0);
@@ -2178,7 +2187,8 @@
         <strong style="color:var(--gold-bright); font-size:14.5px;">CONFIGURE MISSION REQUIREMENTS</strong>
         <span class="sub" style="margin:0; display:block;">Multi-line view for long mission descriptions</span>
       </div>
-      <div style="display:flex; gap:6px;">
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-secondary btn-sm" id="btn-cfg-bb" onclick="toggleCareerCfgBB()">Import Forum BBCode</button>
         <button class="btn btn-secondary btn-sm" id="btn-cfg-bulk" onclick="toggleCareerCfgBulk()">Bulk Text Editor</button>
         <button class="btn btn-secondary btn-sm" onclick="closeModal('career-cfg-modal')">Close</button>
       </div>
@@ -2199,7 +2209,19 @@
       </div>
     </div>
 
-    <div style="display:flex; gap:8px; margin-top:12px; align-items:center;">
+    <!-- Forum BBCode Importer View -->
+    <div id="ccfg-bb-wrap" class="hidden" style="flex:1; display:flex; flex-direction:column; gap:8px;">
+      <div style="font-size:11.5px; color:var(--muted);">
+        Paste your entire forum Mission Board BBCode below. It will update Career Mission names/descriptions AND Auxiliary Operations in one click (while preserving existing Aux statuses like PAID).
+      </div>
+      <textarea id="ccfg-bb-text" placeholder="Paste full Mission Board BBCode ([pi...] ... [/pi]) here..." style="flex:1; min-height:52vh; background:var(--bg); border:1px solid var(--border); color:#f8fafc; font-family:Consolas, monospace; font-size:11.5px; padding:10px; border-radius:5px; line-height:1.45; resize:none;"></textarea>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <button class="btn btn-sm" type="button" onclick="applyForumBBCodeImport()">Parse &amp; Apply to Draft ↓</button>
+        <button class="btn btn-secondary btn-sm" type="button" onclick="toggleCareerCfgBB(false)">Cancel</button>
+        <span id="ccfg-bb-msg" style="font-size:11.5px; color:var(--muted);"></span>
+      </div>
+    </div>
+	<div style="display:flex; gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid #18202f; align-items:center; flex-shrink:0;">
       <button class="btn" id="btn-save-cfg" onclick="saveCareerConfig()">Save Mission Titles</button>
       <span id="ccfg-msg" style="font-size:12px; color:var(--muted);"></span>
     </div>
@@ -4863,7 +4885,21 @@ window.showCarTip = function(el) {
   const n = el.dataset.n || '';
 
   const meta = TRACK_METAS[track] || { name: track.toUpperCase(), col: 'var(--gold)' };
-  const missionTitle = careerNames[track]?.[idx] || `Mission #${idx + 1}`;
+  const rawMission = String(careerNames[track]?.[idx] || `Mission #${idx + 1}`).trim();
+  const mLines = rawMission.split('\n').map(s => s.trim()).filter(Boolean);
+
+  let headLine = mLines[0] || `Mission #${idx + 1}`;
+  let reqNote = '';
+  let descLines = mLines.slice(1);
+  if (descLines.length && /^\([\s\S]+\)$/.test(descLines[descLines.length - 1])) {
+    reqNote = descLines.pop().slice(1, -1).trim();
+  }
+  const codeMatch = headLine.match(/^(\[[^\]]+\])\s*(.+)$/);
+  const titleHtml = codeMatch
+    ? `<span class="ctip-code">${esc(codeMatch[1])}</span>${esc(codeMatch[2])}`
+    : esc(headLine);
+  const descHtml = descLines.length ? `<div class="ctip-desc">${esc(descLines.join('\n'))}</div>` : '';
+  const reqHtml = reqNote ? `<div class="ctip-req"><span class="ctip-req-arr">»</span>${esc(reqNote)}</div>` : '';
 
   tip.classList.remove('tip-log', 'tip-sec', 'tip-def', 'tip-gate');
   if (track === 'l1' || track === 'l2') tip.classList.add('tip-log');
@@ -4878,7 +4914,7 @@ window.showCarTip = function(el) {
       : `<span class="tag" style="border-radius:3px; font-family:Consolas,monospace; font-size:9.5px; padding:2px 6px; background:#090c12; border:1px solid #1e2738; color:var(--muted);">– PENDING</span>`);
 
   const noteHtml = n ? `<span class="ctip-tag">TAG: ${esc(n)}</span>` : '';
-  const adminHtml = state.isAdmin ? `<div class="ctip-adm">Click cell to update progress</div>` : '';
+  const adminHtml = state.isAdmin ? `<span class="ctip-adm">Click cell to update</span>` : '';
 
   tip.innerHTML = `
     <div class="ctip-head">
@@ -4886,13 +4922,17 @@ window.showCarTip = function(el) {
       <span class="ctip-idx">#${String(idx + 1).padStart(2, '0')}</span>
     </div>
     <div class="ctip-body">
-      <div class="ctip-title">${esc(missionTitle)}</div>
-      <div class="ctip-foot">
+      <div class="ctip-title">${titleHtml}</div>
+      ${descHtml}
+      ${reqHtml}
+    </div>
+    <div class="ctip-foot">
+      <div class="ctip-foot-left">
         ${stBadge}
         ${noteHtml}
       </div>
+      ${adminHtml}
     </div>
-    ${adminHtml}
   `;
 
   tip.classList.remove('hidden');
@@ -4930,7 +4970,7 @@ window.openCareerCell = function(id, track, idx) {
   if (!item) return;
   const c = normCareer(item.data.career);
   _curCareerCell = { id, track, idx };
-  document.getElementById('ccm-title').textContent = `${item.data.name} — ${careerNames[track]?.[idx] || track}`;
+  document.getElementById('ccm-title').textContent = `${item.data.name} — ${(careerNames[track]?.[idx] || track).split('\n')[0]}`;
   document.getElementById('ccm-note').value = c[track][idx]?.n || '';
   document.getElementById('career-cell-modal').classList.remove('hidden');
 };
@@ -4978,6 +5018,7 @@ window.openCareerCfgModal = function() {
   if (!state.isAdmin) return;
   _draftCareerNames = cloneCareerNames(careerNames);
   toggleCareerCfgBulk(false);
+  toggleCareerCfgBB(false);
   renderCareerCfgCards();
   document.getElementById('ccfg-msg').textContent = '';
   document.getElementById('career-cfg-modal').classList.remove('hidden');
@@ -5059,6 +5100,134 @@ window.applyBulkTextToInputs = function() {
   const msgEl = document.getElementById('ccfg-msg');
   msgEl.style.color = 'var(--muted)';
   msgEl.textContent = 'Applied bulk text to fields. Click "Save Mission Titles" to commit!';
+};
+
+window.toggleCareerCfgBB = function(forceVal) {
+  const bbWrap = document.getElementById('ccfg-bb-wrap');
+  const bulkWrap = document.getElementById('ccfg-bulk-wrap');
+  const bodyGrid = document.getElementById('ccfg-body');
+  const btn = document.getElementById('btn-cfg-bb');
+  if (!bbWrap || !bodyGrid) return;
+
+  const showBB = forceVal !== undefined ? forceVal : bbWrap.classList.contains('hidden');
+  if (showBB && bulkWrap && !bulkWrap.classList.contains('hidden')) {
+    bulkWrap.classList.add('hidden');
+    document.getElementById('btn-cfg-bulk').textContent = 'Bulk Text Editor';
+  }
+  bbWrap.classList.toggle('hidden', !showBB);
+  bodyGrid.classList.toggle('hidden', showBB);
+  if (btn) btn.textContent = showBB ? '← Cards View' : 'Import Forum BBCode';
+  if (showBB) document.getElementById('ccfg-bb-msg').textContent = '';
+};
+
+function stripBBTags(s) {
+  return String(s || '')
+    .replace(/\[color=transparent\][\s\S]*?\[\/color\]/gi, '')
+    .replace(/\[\/?(?:b|i|u|sup|sub|indent|align(?:=[^\]]+)?|float(?:=[^\]]+)?|font(?:=[^\]]+)?|size(?:=[^\]]+)?|color(?:=[^\]]+)?|url(?:=[^\]]+)?|table(?:=[^\]]+)?|tr|td|hrc)\]/gi, '')
+    .replace(/\[(?:align|float|font|size|color|url|table)=[^\]]+\]/gi, '')
+    .replace(/\r/g, '')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+window.applyForumBBCodeImport = function() {
+  const raw = document.getElementById('ccfg-bb-text').value || '';
+  const msgBB = document.getElementById('ccfg-bb-msg');
+  if (!raw.trim()) { msgBB.style.color = '#ff8093'; msgBB.textContent = 'Paste your Mission Board BBCode first.'; return; }
+
+  if (!_draftCareerNames) _draftCareerNames = cloneCareerNames(careerNames);
+  const existingAux = normAux(_draftCareerNames.aux);
+  const findExistingAux = (branch, code, title) => {
+    const list = existingAux[branch] || [];
+    return (code && list.find(x => x.code.toLowerCase() === code.toLowerCase()))
+      || list.find(x => x.title.toLowerCase() === title.toLowerCase());
+  };
+
+  const buckets = { l1: [], l2: [], s1: [], s2: [], g1: [], f3: [] };
+  const newAux = { log: [], sec: [], strat: [] };
+  const seenGate = new Set();
+
+  const chunks = raw.split(/\[table=transparent\]/i).slice(1);
+  for (const chunk of chunks) {
+    const card = chunk.split(/\[\/table\]/i)[0] || '';
+    if (!/\[hrc\]#272c30\[\/hrc\]/i.test(card)) continue;
+
+    const lblM = card.match(/\[font=Consolas\]\[size=9\]\[color=#878992\]([^\[]+?)\[\/color\]/i);
+    const titleM = card.match(/\[size=12\][\s\S]*?\[b\]([\s\S]*?)\[\/b\][\s\S]*?\[color=#8f2434\]\[([^\]]+)\]\[\/color\]/i);
+    if (!lblM || !titleM) continue;
+
+    const rightLbl = stripBBTags(lblM[1]);
+    const title = stripBBTags(titleM[1]);
+    const code = stripBBTags(titleM[2]);
+
+    const bodyM = card.match(/\[hrc\]#272c30\[\/hrc\]([\s\S]*?)\[hrc\]#21262a\[\/hrc\]/i);
+    const desc = bodyM ? stripBBTags(bodyM[1]) : '';
+
+    const afterSub = card.split(/\[hrc\]#21262a\[\/hrc\]/i)[1] || '';
+    const footRaw = afterSub.split(/\[hrc\]#090909\[\/hrc\]|\[\/indent\]|\[b\]\[\/b\]/i)[0] || '';
+    const footClean = stripBBTags(footRaw).replace(/^»\s*/, '').trim();
+
+    const lowLbl = rightLbl.toLowerCase();
+    const isAux = /\b(standard|advanced|voluntary|auxiliary)\b/i.test(lowLbl) || /^dx[lsy]-/i.test(code);
+
+    if (isAux) {
+      const branch = lowLbl.includes('security') ? 'sec' : (lowLbl.includes('strateg') ? 'strat' : 'log');
+      const rewM = footClean.match(/Reward:\s*([^·\n]+?)(?:\s*·\s*(.+))?$/i);
+      const reward = rewM ? rewM[1].trim() : '';
+      const note = rewM ? (rewM[2] || '').trim() : footClean;
+      const prev = findExistingAux(branch, code, title);
+      newAux[branch].push({
+        id: prev?.id || ('ax_' + Math.random().toString(36).slice(2, 9)),
+        code,
+        title,
+        sub: rightLbl,
+        desc,
+        reward,
+        status: prev?.status || (/redacted/i.test(title) ? 'CLASSIFIED' : 'ACTIVE'),
+        note: prev?.note && !note ? prev.note : note
+      });
+    } else {
+      let key = null;
+      if (lowLbl.includes('gate')) key = 'g1';
+      else if (lowLbl.includes('stage iii') || lowLbl.includes('executive')) key = 'f3';
+      else if (lowLbl.includes('logistics') && lowLbl.includes('stage ii')) key = 'l2';
+      else if (lowLbl.includes('logistics') && lowLbl.includes('stage i')) key = 'l1';
+      else if (lowLbl.includes('security') && lowLbl.includes('stage ii')) key = 's2';
+      else if (lowLbl.includes('security') && lowLbl.includes('stage i')) key = 's1';
+      if (!key) continue;
+      if (key === 'g1') {
+        if (seenGate.has(code)) continue;
+        seenGate.add(code);
+      }
+      const entryText = `[${code}] ${title}` + (desc ? `\n${desc}` : '') + (footClean ? `\n(${footClean})` : '');
+      buckets[key].push(entryText);
+    }
+  }
+
+  let careerHits = 0;
+  for (const [k, list] of Object.entries(buckets)) {
+    if (!list.length) continue;
+    const cap = (DEFAULT_CAREER_NAMES[k] || []).length || list.length;
+    const base = [...(_draftCareerNames[k] || DEFAULT_CAREER_NAMES[k])];
+    list.slice(0, cap).forEach((txt, i) => { base[i] = txt; careerHits++; });
+    _draftCareerNames[k] = base;
+  }
+
+  const auxHits = newAux.log.length + newAux.sec.length + newAux.strat.length;
+  if (auxHits > 0) _draftCareerNames.aux = newAux;
+
+  if (!careerHits && !auxHits) {
+    msgBB.style.color = '#ff8093';
+    msgBB.textContent = 'No mission cards detected in pasted BBCode.';
+    return;
+  }
+
+  toggleCareerCfgBB(false);
+  renderCareerCfgCards();
+  const msgEl = document.getElementById('ccfg-msg');
+  msgEl.style.color = 'var(--green-bright)';
+  msgEl.textContent = `Imported ${careerHits} Career mission(s) + ${auxHits} Auxiliary Op(s)! Click "Save Mission Titles" to commit.`;
 };
 
 window.saveCareerConfig = async function(retried = false) {
@@ -5199,7 +5368,7 @@ function buildIndividualCareerDetailBBCode(item) {
 
   const rows = sections.map(([stg, trkLbl, key]) => {
     const lines = c[key].map((cell, i) => {
-      const mName = careerNames[key]?.[i] || `Mission ${i + 1}`;
+      const mName = (careerNames[key]?.[i] || `Mission ${i + 1}`).split('\n')[0];
       const note = cell.n ? ` [color=#878992](${cell.n})[/color]` : '';
       return `[color=transparent]..[/color][color=#968d6e]»[/color] [color=#878992]${mName}[/color] — ${stFmt(cell)}${note}`;
     }).join('\n');
