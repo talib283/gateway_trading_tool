@@ -503,6 +503,8 @@
   .mcell.t-def.s-2 { background: rgba(148, 163, 184, 0.16); border-color: #94a3b8; color: #f8fafc; box-shadow: 0 0 10px rgba(148,163,184,0.12); }
 
   .mcell.gate, .mcell.s3 { width: 44px; height: 62px; font-size: 13px; flex-shrink: 0; }
+  .mcell.has-num { font-size: 12.5px; line-height: 1; padding-bottom: 1px; }
+  .mcell.gate.has-num, .mcell.s3.has-num { font-size: 14px; }
   /* Gate milestone: gold highlight matching .tab.active */
   .mcell.gate.s-2 { background: rgba(197, 179, 88, 0.14); border-color: var(--gold); color: var(--gold-bright); box-shadow: 0 0 12px rgba(197,179,88,0.18); }
   .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); background: var(--panel); border: 1px dashed var(--border); border-radius: 8px; }
@@ -2167,9 +2169,20 @@
       <button class="btn btn-secondary btn-sm" onclick="closeModal('career-cell-modal')">Cancel</button>
     </div>
     <div id="ccm-title" style="color:#f8fafc; font-weight:600; margin-bottom:10px; font-size:13px;"></div>
-    <div class="field" style="margin-bottom:12px;">
+    <div class="field" style="margin-bottom:10px;">
       <label>Short Tag / Note (Optional, e.g. 12/JAN or 2/3)</label>
       <input type="text" id="ccm-note" maxlength="24" placeholder="Leave blank or add short tag...">
+    </div>
+    <div style="margin-bottom:12px;">
+      <span style="display:block; font-size:10.5px; text-transform:uppercase; color:#8b9bb4; margin-bottom:5px; font-weight:600; letter-spacing:0.45px;">In Progress · Step Count (Optional)</span>
+      <div style="display:grid; grid-template-columns:repeat(6, 1fr); gap:6px;">
+        <button class="btn btn-secondary btn-sm" type="button" style="justify-content:center;" onclick="saveCareerCell(1, '')" title="General In Progress (no number)">▸</button>
+        <button class="btn btn-secondary btn-sm" type="button" style="justify-content:center; font-family:Consolas,monospace; color:var(--gold-bright);" onclick="saveCareerCell(1, '1')">1</button>
+        <button class="btn btn-secondary btn-sm" type="button" style="justify-content:center; font-family:Consolas,monospace; color:var(--gold-bright);" onclick="saveCareerCell(1, '2')">2</button>
+        <button class="btn btn-secondary btn-sm" type="button" style="justify-content:center; font-family:Consolas,monospace; color:var(--gold-bright);" onclick="saveCareerCell(1, '3')">3</button>
+        <button class="btn btn-secondary btn-sm" type="button" style="justify-content:center; font-family:Consolas,monospace; color:var(--gold-bright);" onclick="saveCareerCell(1, '4')">4</button>
+        <button class="btn btn-secondary btn-sm" type="button" style="justify-content:center; font-family:Consolas,monospace; color:var(--gold-bright);" onclick="saveCareerCell(1, '5')">5</button>
+      </div>
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
       <button class="btn btn-secondary" style="flex:1;" onclick="saveCareerCell(0)">Not Started</button>
@@ -4573,10 +4586,12 @@ const auxData = normAux(careerNames.aux);
     const glyph = extraCls === 'gate'
       ? (cell.s === 2 ? '✓' : (cell.s === 1 ? '◈' : '◇'))
       : (cell.s === 2 ? '✓' : (cell.s === 1 ? '▸' : ''));
+    const hasStepNum = cell.s === 1 && /^\d{1,2}$/.test((cell.n || '').trim());
     const label = cell.n ? esc(cell.n.slice(0, 4)) : glyph;
     const admCls = state.isAdmin ? 'adm' : '';
+    const numCls = hasStepNum ? 'has-num' : '';
     const click = state.isAdmin ? `onclick="openCareerCell('${esc(itemId)}','${track}',${idx})"` : '';
-    return `<div class="mcell ${tCls} s-${cell.s} ${extraCls} ${admCls}" 
+    return `<div class="mcell ${tCls} s-${cell.s} ${extraCls} ${numCls} ${admCls}" 
       data-track="${track}" 
       data-idx="${idx}" 
       data-s="${cell.s}" 
@@ -4913,7 +4928,9 @@ window.showCarTip = function(el) {
       ? `<span class="tag tag-pending" style="border-radius:3px; font-family:Consolas,monospace; font-size:9.5px; padding:2px 6px;">▸ IN PROGRESS</span>`
       : `<span class="tag" style="border-radius:3px; font-family:Consolas,monospace; font-size:9.5px; padding:2px 6px; background:#090c12; border:1px solid #1e2738; color:var(--muted);">– PENDING</span>`);
 
-  const noteHtml = n ? `<span class="ctip-tag">TAG: ${esc(n)}</span>` : '';
+  const noteHtml = n
+    ? `<span class="ctip-tag">${/^\d+$/.test(n) ? 'PROGRESS' : 'TAG'}: ${esc(n)}</span>`
+    : '';
   const adminHtml = state.isAdmin ? `<span class="ctip-adm">Click cell to update</span>` : '';
 
   tip.innerHTML = `
@@ -4975,13 +4992,17 @@ window.openCareerCell = function(id, track, idx) {
   document.getElementById('career-cell-modal').classList.remove('hidden');
 };
 
-window.saveCareerCell = async function(newStatus) {
+window.saveCareerCell = async function(newStatus, overrideNote) {
   if (!_curCareerCell || !state.isAdmin) return;
   const { id, track, idx } = _curCareerCell;
   const item = state.dossiers.find(x => x.id === id);
   if (!item) return;
   const c = normCareer(item.data.career);
-  c[track][idx] = { s: newStatus, n: document.getElementById('ccm-note').value.trim() };
+  let note = overrideNote !== undefined ? String(overrideNote) : document.getElementById('ccm-note').value.trim();
+  if ((newStatus === 0 || newStatus === 2) && overrideNote === undefined && /^\d+$/.test(note)) {
+    note = '';
+  }
+  c[track][idx] = { s: newStatus, n: note };
   try {
     await updateDossier(id, { data: { ...item.data, career: c } });
     closeModal('career-cell-modal');
