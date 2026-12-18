@@ -96,7 +96,8 @@
   }
   .brand-sub { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 11px; line-height: 1.25; white-space: nowrap; overflow: hidden; }
   .brand-kicker { color: var(--gold, #c5b358); font-weight: 600; letter-spacing: 0.35px; flex-shrink: 0; }
-  .brand-dot { color: #3b4861; font-weight: 700; flex-shrink: 0; }
+  .brand-dot { color: #3b4861; font-weight: 700; flex-shrink: 0; transition: color 0.25s ease, text-shadow 0.25s ease; }
+  .brand-dot.has-attn { color: #e11d48; text-shadow: 0 0 8px rgba(225, 29, 72, 0.8); }
   .hdr-meta { font-size: 10.5px; color: var(--muted, #64748b); margin-top: 0; font-family: Consolas, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   @media (max-width: 640px) { .brand-dot, .hdr-meta { display: none; } }
   .hdr-right { display: contents; }
@@ -1764,14 +1765,19 @@
     <div id="panel-admin" class="hidden">
       <div id="admin-login-box" class="form-card" style="max-width:440px;">
         <h2 style="margin:0 0 8px; font-size:16px; color:var(--gold-bright);">Admin Authentication</h2>
+        <div id="adm-attention-box" class="hidden" style="background:#080b10; border:1px solid #1e2738; border-radius:6px; padding:8px 11px; margin-bottom:12px; font-size:12px;"></div>
         <div class="field" style="margin-bottom:10px;">
           <label>Admin Email</label>
           <input type="email" id="adm-email" placeholder="admin@gateway.corp">
         </div>
-        <div class="field" style="margin-bottom:12px;">
+        <div class="field" style="margin-bottom:10px;">
           <label>Password</label>
           <input type="password" id="adm-pass" placeholder="Enter admin password" onkeydown="if(event.key==='Enter') adminLogin()">
         </div>
+        <label style="display:flex; align-items:center; gap:7px; font-size:12px; color:var(--muted); margin-bottom:12px; cursor:pointer; user-select:none;">
+          <input type="checkbox" id="adm-remember" style="accent-color:var(--crimson);">
+          Keep Admin logged in on this device
+        </label>
         <button class="btn" onclick="adminLogin()">Log In as Admin</button>
         <div id="adm-login-err" style="color:#ff8093; font-size:12px; margin-top:8px;"></div>
       </div>
@@ -2533,21 +2539,30 @@ function setDbError(msg) {
   el.classList.remove('hidden');
 }
 
-function applySession(access, refresh, email, isAdm) {
+let _rememberAdmin = !!localStorage.getItem(ADMIN_SESS_KEY);
+
+function applySession(access, refresh, email, isAdm, rememberAdm = _rememberAdmin) {
   state.authToken = access || '';
   state.refreshToken = refresh || '';
   state.userEmail = (email || '').toLowerCase();
   state.isAdmin = !!isAdm && !!state.authToken && (state.userEmail !== MEMBER_EMAIL.toLowerCase());
   const payload = JSON.stringify({ access: state.authToken, refresh: state.refreshToken, email: state.userEmail });
-  if (state.isAdmin) sessionStorage.setItem(ADMIN_SESS_KEY, payload);
-  else if (state.authToken) localStorage.setItem(MEMBER_SESS_KEY, payload);
+  if (state.isAdmin) {
+    _rememberAdmin = !!rememberAdm;
+    sessionStorage.setItem(ADMIN_SESS_KEY, payload);
+    if (_rememberAdmin) localStorage.setItem(ADMIN_SESS_KEY, payload);
+    else localStorage.removeItem(ADMIN_SESS_KEY);
+  } else if (state.authToken) {
+    localStorage.setItem(MEMBER_SESS_KEY, payload);
+  }
 }
 
 function loadSavedSession() {
   try {
-    const adm = JSON.parse(sessionStorage.getItem(ADMIN_SESS_KEY) || 'null');
+    const adm = JSON.parse(sessionStorage.getItem(ADMIN_SESS_KEY) || localStorage.getItem(ADMIN_SESS_KEY) || 'null');
     if (adm?.access && adm?.email && adm.email.toLowerCase() !== MEMBER_EMAIL.toLowerCase()) {
-      applySession(adm.access, adm.refresh, adm.email, true);
+      _rememberAdmin = !!localStorage.getItem(ADMIN_SESS_KEY);
+      applySession(adm.access, adm.refresh, adm.email, true, _rememberAdmin);
       return true;
     }
   } catch (e) {}
@@ -2630,7 +2645,7 @@ window.gateAdminLogin = async function() {
     const json = await passwordSignIn(email, pass);
     const actualEmail = (json.user?.email || email).toLowerCase();
     if (actualEmail === MEMBER_EMAIL.toLowerCase()) throw new Error('Use the Member Passcode screen for the shared member login.');
-    applySession(json.access_token, json.refresh_token, actualEmail, true);
+    applySession(json.access_token, json.refresh_token, actualEmail, true, !!document.getElementById('gate-adm-remember')?.checked);
     document.getElementById('gate-adm-pass').value = '';
     await fetchDossiers();
     await loadCareerConfig(); await loadDispatchBoard(); await loadSecurityIntel(); await loadFleetRegistry(); await loadAdminTasks();
@@ -2648,7 +2663,7 @@ window.adminLogin = async function() {
     const json = await passwordSignIn(email, pass);
     const actualEmail = (json.user?.email || email).toLowerCase();
     if (actualEmail === MEMBER_EMAIL.toLowerCase()) throw new Error('Not an Admin account.');
-    applySession(json.access_token, json.refresh_token, actualEmail, true);
+    applySession(json.access_token, json.refresh_token, actualEmail, true, !!document.getElementById('adm-remember')?.checked);
     document.getElementById('adm-pass').value = '';
     await fetchDossiers();
     await loadCareerConfig(); await loadDispatchBoard(); await loadSecurityIntel(); await loadFleetRegistry(); await loadAdminTasks();
@@ -2659,9 +2674,11 @@ window.adminLogin = async function() {
 
 window.adminLogout = function(reason = '') {
   _adminUiUnlocked = false;
+  _rememberAdmin = false;
   document.getElementById('btn-gate-adm')?.classList.add('hidden');
   toggleGateAdmin(false);
   sessionStorage.removeItem(ADMIN_SESS_KEY);
+  localStorage.removeItem(ADMIN_SESS_KEY);
   state.isAdmin = false;
   state.authToken = '';
   state.refreshToken = '';
@@ -2682,10 +2699,12 @@ window.adminLogout = function(reason = '') {
 };
 
 window.logoutAll = function(reason = '') {
-_adminUiUnlocked = false;
+  _adminUiUnlocked = false;
+  _rememberAdmin = false;
   document.getElementById('btn-gate-adm')?.classList.add('hidden');
   toggleGateAdmin(false);
   sessionStorage.removeItem(ADMIN_SESS_KEY);
+  localStorage.removeItem(ADMIN_SESS_KEY);
   localStorage.removeItem(MEMBER_SESS_KEY);
   state.authToken = '';
   state.refreshToken = '';
@@ -4409,21 +4428,25 @@ function renderAll() {
   renderAdmin();
   syncFormLocks();
   updateAdminAlertTitle();
+  refreshAttentionIndicator();
 }
 
 async function pollAdminAlerts() {
-  if (!state.isAdmin || !state.authToken || document.hidden) return;
-  try {
-    const prevKey = state.dossiers.map(x => `${x.id}:${x.status}:${!!x.data?.selfUpdateUnseen}:${x.data?.selfUpdatedAt || ''}`).join('|');
-    await fetchDossiers();
-    const nextKey = state.dossiers.map(x => `${x.id}:${x.status}:${!!x.data?.selfUpdateUnseen}:${x.data?.selfUpdatedAt || ''}`).join('|');
-    updateAdminAlertTitle();
-    if (prevKey !== nextKey && !state.editId && !state.updateTargetId) {
-      renderDirectory();
-      renderCareers();
-      renderAdmin();
-    }
-  } catch (_) {}
+  if (!state.authToken || document.hidden) return;
+  if (state.isAdmin) {
+    try {
+      const prevKey = state.dossiers.map(x => `${x.id}:${x.status}:${!!x.data?.selfUpdateUnseen}:${x.data?.selfUpdatedAt || ''}`).join('|');
+      await fetchDossiers();
+      const nextKey = state.dossiers.map(x => `${x.id}:${x.status}:${!!x.data?.selfUpdateUnseen}:${x.data?.selfUpdatedAt || ''}`).join('|');
+      updateAdminAlertTitle();
+      if (prevKey !== nextKey && !state.editId && !state.updateTargetId) {
+        renderDirectory();
+        renderCareers();
+        renderAdmin();
+      }
+    } catch (_) {}
+  }
+  await refreshAttentionIndicator();
 }
 setInterval(pollAdminAlerts, 45000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) pollAdminAlerts(); });
@@ -7910,8 +7933,74 @@ window.clearCompletedAdminTasks = async function() {
   } catch (e) { alert('Clear failed: ' + e.message); }
 };
 
+async function refreshAttentionIndicator(retried = false) {
+  const dot = document.querySelector('header .brand-dot');
+  const box = document.getElementById('adm-attention-box');
+  if (!state.authToken) {
+    dot?.classList.remove('has-attn');
+    box?.classList.add('hidden');
+    return;
+  }
+
+  let counts = {
+    pending_dossiers: 0,
+    self_updates: state.dossiers.filter(x => x.status === 'approved' && x.data?.selfUpdateUnseen).length,
+    pending_fleet: fleetRows.filter(r => r.approval_status === 'pending').length,
+    rpcOk: false
+  };
+
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_attention_counts`, {
+      method: 'POST',
+      headers: sbHeaders(true),
+      body: '{}'
+    });
+    if (res.status === 401 && !retried && await refreshSession()) {
+      return refreshAttentionIndicator(true);
+    }
+    if (res.ok) {
+      const d = await res.json();
+      counts = {
+        pending_dossiers: Number(d?.pending_dossiers) || 0,
+        self_updates: Number(d?.self_updates) || 0,
+        pending_fleet: Number(d?.pending_fleet) || 0,
+        rpcOk: true
+      };
+    }
+  } catch (_) {}
+
+  const total = counts.pending_dossiers + counts.self_updates + counts.pending_fleet;
+  dot?.classList.toggle('has-attn', total > 0);
+
+  if (box && !state.isAdmin) {
+    box.classList.remove('hidden');
+    if (total > 0) {
+      const parts = [
+        counts.pending_dossiers ? `${counts.pending_dossiers} pending dossier${counts.pending_dossiers > 1 ? 's' : ''}` : '',
+        counts.self_updates ? `${counts.self_updates} self-update${counts.self_updates > 1 ? 's' : ''}` : '',
+        counts.pending_fleet ? `${counts.pending_fleet} fleet request${counts.pending_fleet > 1 ? 's' : ''}` : ''
+      ].filter(Boolean);
+      box.style.borderColor = 'rgba(200,30,51,0.5)';
+      box.style.color = '#fca5a5';
+      box.innerHTML = `<strong>Attention needed:</strong> ${esc(parts.join(' · '))}`;
+    } else {
+      box.style.borderColor = '#192a24';
+      box.style.color = 'var(--green-bright)';
+      box.innerHTML = counts.rpcOk
+        ? '✓ Queue clear — nothing needs attention.'
+        : '✓ No self-updates or fleet requests (run SQL RPC to also check pending dossiers).';
+    }
+  }
+}
+
 let _adminUiUnlocked = false;
 function revealAdminAccess() {
+  if (state.authToken && !state.isAdmin && !document.getElementById('panel-admin').classList.contains('hidden')) {
+    _adminUiUnlocked = false;
+    document.getElementById('tab-btn-admin')?.classList.add('hidden');
+    switchTab('dir');
+    return;
+  }
   _adminUiUnlocked = true;
   document.getElementById('btn-gate-adm')?.classList.remove('hidden');
   if (!state.authToken) {
@@ -7920,6 +8009,7 @@ function revealAdminAccess() {
   } else if (!state.isAdmin) {
     document.getElementById('tab-btn-admin')?.classList.remove('hidden');
     switchTab('admin');
+    refreshAttentionIndicator();
     setTimeout(() => document.getElementById('adm-email')?.focus(), 20);
   }
 }
