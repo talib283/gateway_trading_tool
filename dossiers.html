@@ -1067,6 +1067,68 @@
   .atm-status-seg button.active.s-pend { border-color: rgba(245,158,11,0.55); color: var(--gold-bright); }
   .atm-status-seg button.active.s-done { border-color: rgba(16,185,129,0.55); color: var(--green-bright); }
   .adm-task-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 5px; padding-top: 4px; border-top: 1px dashed #18202f; }
+
+  /* Ops Scheduler (Native GSC Dual-Grid) */
+  .sch-rail-sep { font-family: Consolas, monospace; font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); padding: 8px 6px 4px; margin-top: 4px; border-top: 1px solid #18202f; }
+  .sch-pilot-pill { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 8px; border-radius: 5px; background: #090d13; border: 1px solid #192130; cursor: pointer; font-size: 12px; transition: border-color 0.14s, background 0.14s; }
+  .sch-pilot-pill:hover, .sch-pilot-pill.active { border-color: var(--gold); background: #131a26; }
+
+  .sch-id-bar { background: var(--panel); border: 1px solid var(--border); border-left: 2px solid var(--gold); border-radius: 8px; padding: 9px 13px; margin-bottom: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.35); }
+  .sch-id-who { display: flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: wrap; }
+  .sch-id-img { width: 36px; height: 36px; border-radius: 5px; object-fit: cover; border: 1px solid #283447; background: var(--bg); flex-shrink: 0; }
+  .sch-id-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; flex: 1; justify-content: flex-end; min-width: 240px; }
+  .sch-note-inp { background: #080b10; border: 1px solid #1f293a; color: #f1f5f9; padding: 5px 9px; border-radius: 5px; font-size: 12px; min-width: 140px; max-width: 220px; flex: 1; height: 28px; }
+  .sch-note-inp:focus { outline: none; border-color: var(--gold); }
+
+  .sch-brush-grp { display: inline-flex; background: #070a0f; border: 1px solid #1d2638; border-radius: 5px; padding: 2px; gap: 2px; }
+  .sch-brush { background: transparent; border: 1px solid transparent; color: var(--muted); padding: 3px 9px; border-radius: 4px; font-size: 11px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.12s; white-space: nowrap; }
+  .sch-brush:hover { color: #f8fafc; }
+  .sch-brush.active-2 { background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.65); color: var(--green-bright); }
+  .sch-brush.active-1 { background: rgba(197,179,88,0.16); border-color: var(--gold); color: var(--gold-bright); }
+  .sch-brush.active-0 { background: rgba(200,30,51,0.16); border-color: #e11d48; color: #fca5a5; }
+
+  .sch-concl { background: var(--panel); border: 1px solid #1e2738; border-left: 2px solid var(--gold); border-radius: 8px; padding: 10px 14px; margin-bottom: 10px; box-shadow: 0 4px 14px rgba(0,0,0,0.3); }
+  .sch-concl.v-go { border-left-color: var(--green); }
+  .sch-win-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .sch-win-card { background: #090d13; border: 1px solid #1c2434; border-radius: 6px; padding: 7px 11px; cursor: pointer; transition: border-color 0.14s, background 0.14s, transform 0.12s; display: flex; flex-direction: column; gap: 2px; flex: 0 1 255px; min-width: 195px; }
+  .sch-win-card:hover { border-color: var(--gold); background: #101622; transform: translateY(-1px); }
+  .sch-win-card.active { border-color: var(--green); background: rgba(16,185,129,0.08); }
+
+  .sch-dual { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr)); gap: 12px; align-items: start; }
+  .sch-card { background: var(--panel); border: 1px solid #1e2738; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.35); min-width: 0; }
+  .sch-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; background: #0c1017; border-bottom: 1px solid #1b2333; }
+  .sch-card-head strong { font-size: 11px; text-transform: uppercase; letter-spacing: 0.85px; color: #e2e8f0; display: flex; align-items: center; gap: 7px; }
+
+  .sch-grid-wrap { position: relative; overflow: auto; max-height: clamp(230px, calc(100vh - 375px), 540px); padding: 8px 10px 10px; background: #080b10; user-select: none; touch-action: none; scrollbar-width: thin; scrollbar-color: #273246 #080b10; }
+  .sch-lock-mask { position: absolute; inset: 0; z-index: 20; background: rgba(7,9,13,0.72); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px; transition: opacity 0.2s ease; }
+  .sch-lock-box { background: #0c1017; border: 1px solid #2b384e; border-top: 2px solid var(--gold); border-radius: 8px; padding: 18px 20px; max-width: 330px; text-align: center; box-shadow: 0 14px 36px rgba(0,0,0,0.75); animation: volPopIn 0.2s cubic-bezier(0.22,1,0.36,1); }
+
+  .sch-table { display: grid; gap: 3px; }
+  .sch-hdr-corner { position: sticky; top: 0; z-index: 5; background: #080b10; }
+  .sch-hdr-cell { position: sticky; top: 0; z-index: 5; background: #0b0f16; font-family: Consolas, monospace; font-size: 10.5px; font-weight: 700; color: #94a3b8; text-align: center; padding: 5px 2px; border-bottom: 1px solid #1e2738; border-radius: 3px 3px 0 0; white-space: nowrap; }
+  .sch-time-lbl { font-family: Consolas, monospace; font-size: 10px; color: var(--muted); display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; }
+
+  /* Matte tactical cells matching .mcell in Careers */
+  .sch-cell { position: relative; height: clamp(19px, 2.3vh, 24px); border-radius: 3px; border: 1px solid #192130; background: #090c12; cursor: pointer; display: flex; align-items: center; justify-content: center; font-family: Consolas, monospace; font-size: 10px; font-weight: 700; color: var(--muted); transition: background 0.08s ease, border-color 0.08s ease; overflow: hidden; }
+  .sch-cell:hover { border-color: var(--gold-bright); z-index: 2; }
+  .sch-hdr-cell.is-today { color: var(--gold-bright); border-bottom-color: var(--gold); }
+  .sch-cell.off { background: transparent; border-color: transparent; cursor: default; pointer-events: none; }
+  .sch-cell.past { opacity: 0.25; cursor: default; pointer-events: none; background: #07090d; }
+  .sch-cell.st-2 { background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.52); color: #6ee7b7; }
+  .sch-cell.st-2::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--green); }
+  .sch-cell.st-1 { background: rgba(197,179,88,0.11); border-color: rgba(197,179,88,0.45); color: var(--gold-bright); }
+  .sch-cell.st-1::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--gold); }
+  .sch-cell.hl-win { box-shadow: inset 0 0 0 1px var(--gold-bright), 0 0 8px rgba(254,240,138,0.28); }
+  .sch-cell.hl-pilot { box-shadow: inset 0 0 0 1px #93c5fd; }
+
+  .sch-char-pick-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; background: #090d13; border: 1px solid #1c2434; border-radius: 6px; cursor: pointer; transition: border-color 0.12s, background 0.12s; }
+  .sch-char-pick-row:hover { border-color: var(--gold); background: #121824; }
+
+  @media (max-width: 720px) {
+    .sch-id-actions { justify-content: flex-start; min-width: 0; width: 100%; }
+    .sch-note-inp { max-width: none; min-width: 120px; }
+    .sch-win-card { flex: 1 1 100%; }
+  }
 </style>
 </head>
 <body>
@@ -1184,6 +1246,10 @@
 			<button type="button" class="nav-dd-item" data-tab="fleet" data-short="Fleet">
               <span class="nav-dd-it-title">Fleet Registry</span>
               <span class="nav-dd-it-sub">Corp &amp; personnel vessels</span>
+            </button>
+            <button type="button" class="nav-dd-item" data-tab="schedule" data-short="Scheduler">
+              <span class="nav-dd-it-title">Ops Scheduler</span>
+              <span class="nav-dd-it-sub">Availability &amp; best op times</span>
             </button>
           </div>
         </div>
@@ -1590,7 +1656,71 @@
       </div>
     </div>
 	
-	<!-- TAB 4D: DSACE FORMATTER -->
+	<!-- TAB 4F: OPS SCHEDULER -->
+    <div id="panel-schedule" class="hidden">
+      <div class="search-row" style="margin-bottom:12px; justify-content:space-between;">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <strong style="color:#f8fafc; font-size:13.5px; letter-spacing:0.4px;" id="sch-top-title">Ops Scheduler</strong>
+          <span id="sch-top-sub" class="sub" style="margin:0;">Select an operation poll or the weekly roster baseline</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-sch-tz" onclick="toggleSchTz()" title="Switch between your local time and UTC">Time: Local</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="loadScheduler().then(renderScheduler)">Refresh</button>
+          <button type="button" class="btn btn-sm hidden" id="btn-sch-new-poll" onclick="openSchPollModal()">+ New Op Poll</button>
+        </div>
+      </div>
+
+      <div class="db-layout">
+        <!-- LEFT RAIL (MATCHES DISPATCH & FLEET) -->
+        <aside class="db-rail">
+          <div class="db-rail-hdr">
+            <strong>Schedules</strong>
+            <span class="sub" id="sch-polls-cnt">0</span>
+          </div>
+          <div id="sch-rail-list" style="display:flex; flex-direction:column; gap:3px; width:100%;"></div>
+
+          <div class="sch-rail-sep" id="sch-resp-hdr">Logged Pilots (0)</div>
+          <div id="sch-resp-list" style="display:flex; flex-direction:column; gap:4px; width:100%; max-height:240px; overflow-y:auto;"></div>
+        </aside>
+
+        <!-- MAIN WORKSPACE -->
+        <div>
+          <!-- CHARACTER IDENTITY & BRUSH BAR -->
+          <div class="sch-id-bar" id="sch-id-bar"></div>
+
+          <!-- CONCLUSION & RECOMMENDATIONS -->
+          <div id="sch-concl" class="sch-concl"></div>
+
+          <!-- DUAL GRID: YOUR SCHEDULE + TEAM OVERLAP -->
+          <div class="sch-dual">
+            <div class="sch-card">
+              <div class="sch-card-head">
+                <strong><span class="arc-sec-code">YOU</span> Your Availability</strong>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <span class="sub" style="margin:0;">Drag across hours</span>
+                  <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-sch-24h" style="padding:2px 7px; font-size:10.5px;" onclick="toggleSch24h()">24h</button>
+                </div>
+              </div>
+              <div class="sch-grid-wrap">
+                <div id="sch-lock-mask" class="sch-lock-mask hidden"></div>
+                <div id="sch-my-table" class="sch-table"></div>
+              </div>
+            </div>
+
+            <div class="sch-card">
+              <div class="sch-card-head">
+                <strong><span class="arc-sec-code" style="color:var(--green-bright); border-color:rgba(16,185,129,0.35); background:rgba(16,185,129,0.08);">TEAM</span> Group Overlap</strong>
+                <span class="sub" style="margin:0;">Hover any cell for pilot breakdown</span>
+              </div>
+              <div class="sch-grid-wrap">
+                <div id="sch-team-table" class="sch-table"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+	
     <div id="panel-dsace" class="hidden">
       <!-- TOP STUDIO BAR -->
       <div class="dsa-head">
@@ -2373,6 +2503,50 @@
   </div>
 </div>
 
+<!-- OPS SCHEDULER: CHARACTER SELECTOR MODAL -->
+<div id="sch-char-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('sch-char-modal')">
+  <div class="modal-card" style="max-width:540px; max-height:85vh;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid #18202f;">
+      <strong style="color:var(--gold-bright); font-size:13.5px; letter-spacing:0.7px;">SELECT YOUR CHARACTER</strong>
+      <button class="btn btn-secondary btn-sm" onclick="closeModal('sch-char-modal')">Cancel (Esc)</button>
+    </div>
+    <div id="sch-char-cur-bar" class="hidden" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; background:#090d13; border:1px solid #243044; border-radius:6px; padding:8px 11px; margin-bottom:10px;"></div>
+    <input type="text" id="sch-char-q" placeholder="Search by character name, Subject ID, or department..." oninput="renderSchCharPicker()" style="width:100%; background:#080b10; border:1px solid #1f293a; color:#f1f5f9; padding:8px 11px; border-radius:6px; font-size:13px; margin-bottom:10px;">
+    <div id="sch-char-confirm" class="hidden" style="background:rgba(245,158,11,0.12); border:1px solid var(--amber); border-radius:6px; padding:10px 12px; margin-bottom:10px;"></div>
+    <div id="sch-char-list" class="modal-scroll" style="display:flex; flex-direction:column; gap:6px;"></div>
+  </div>
+</div>
+
+<!-- OPS SCHEDULER: ADMIN CREATE / EDIT OP POLL MODAL -->
+<div id="sch-poll-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('sch-poll-modal')">
+  <div class="modal-card" style="max-width:500px; padding:18px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid #18202f;">
+      <strong id="spm-title" style="color:var(--gold-bright); font-size:13.5px;">NEW OPERATION POLL</strong>
+      <button class="btn btn-secondary btn-sm" onclick="closeModal('sch-poll-modal')">Cancel (Esc)</button>
+    </div>
+    <div class="fgrid" style="margin-bottom:12px;">
+      <div class="field" style="grid-column:1/-1;"><label>Operation / Event Title *</label><input type="text" id="spm-name" placeholder="e.g. Tau-23 Convoy Escort"></div>
+      <div class="field"><label>Start Date (UTC) *</label><input type="date" id="spm-start"></div>
+      <div class="field"><label>Number of Days</label>
+        <select id="spm-days">
+          <option value="2">2 Days</option>
+          <option value="3" selected>3 Days</option>
+          <option value="4">4 Days</option>
+          <option value="5">5 Days</option>
+          <option value="7">7 Days (Full Week)</option>
+        </select>
+      </div>
+      <div class="field"><label>Window Start (UTC)</label><select id="spm-hstart"></select></div>
+      <div class="field"><label>Window End (UTC)</label><select id="spm-hend"></select></div>
+      <div class="field" style="grid-column:1/-1;"><label>Brief / Requirements (Optional)</label><input type="text" id="spm-note" placeholder="e.g. Need 2 trains + 2 gunboat/snub escorts"></div>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <button class="btn" id="spm-save-btn" onclick="saveSchPoll()">Save Poll</button>
+      <span id="spm-err" style="font-size:12px; color:#ff8093;"></span>
+    </div>
+  </div>
+</div>
+
 <!-- ADMIN SYSTEM DIAGNOSTICS MODAL -->
 <div id="diag-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('diag-modal')">
   <div class="modal-card" style="max-width:760px;">
@@ -2628,7 +2802,7 @@ window.memberPassLogin = async function() {
     applySession(json.access_token, json.refresh_token, json.user?.email || MEMBER_EMAIL, false);
     document.getElementById('gate-code').value = '';
     await fetchDossiers();
-    await loadCareerConfig(); await loadDispatchBoard(); await loadSecurityIntel(); await loadFleetRegistry(); await loadAdminTasks();
+    await loadCareerConfig(); await loadDispatchBoard(); await loadSecurityIntel(); await loadFleetRegistry(); await loadScheduler(); await loadAdminTasks();
     if (!document.getElementById('f-subject-id').value.trim()) generateSubjectId();
     renderAll();
   } catch (e) {
@@ -2648,7 +2822,7 @@ window.gateAdminLogin = async function() {
     applySession(json.access_token, json.refresh_token, actualEmail, true, !!document.getElementById('gate-adm-remember')?.checked);
     document.getElementById('gate-adm-pass').value = '';
     await fetchDossiers();
-    await loadCareerConfig(); await loadDispatchBoard(); await loadSecurityIntel(); await loadFleetRegistry(); await loadAdminTasks();
+    await loadCareerConfig(); await loadDispatchBoard(); await loadSecurityIntel(); await loadFleetRegistry(); await loadScheduler(); await loadAdminTasks();
     if (!document.getElementById('f-subject-id').value.trim()) generateSubjectId();
     renderAll();
   } catch (e) { errEl.textContent = e.message; }
@@ -2666,7 +2840,7 @@ window.adminLogin = async function() {
     applySession(json.access_token, json.refresh_token, actualEmail, true, !!document.getElementById('adm-remember')?.checked);
     document.getElementById('adm-pass').value = '';
     await fetchDossiers();
-    await loadCareerConfig(); await loadDispatchBoard(); await loadSecurityIntel(); await loadFleetRegistry(); await loadAdminTasks();
+    await loadCareerConfig(); await loadDispatchBoard(); await loadSecurityIntel(); await loadFleetRegistry(); await loadScheduler(); await loadAdminTasks();
     renderAll();
     if (state.editId) switchTab('submit');
   } catch (e) { errEl.textContent = e.message; }
@@ -2684,7 +2858,7 @@ window.adminLogout = function(reason = '') {
   state.refreshToken = '';
   state.userEmail = '';
   if (loadSavedSession()) {
-    fetchDossiers().then(() => Promise.all([loadCareerConfig(), loadDispatchBoard(), loadSecurityIntel(), loadFleetRegistry()]).then(() => {
+    fetchDossiers().then(() => Promise.all([loadCareerConfig(), loadDispatchBoard(), loadSecurityIntel(), loadFleetRegistry(), loadScheduler()]).then(() => {
       renderAll();
       if (reason) {
         switchTab('admin');
@@ -4035,7 +4209,7 @@ window.restoreDossiersJson = async function(file) {
   await sbUpsertJson('fleet_registry?on_conflict=id', parsed.fleet_registry);
 }
 
-    await Promise.all([fetchDossiers(), loadCareerConfig(), loadDispatchBoard(), loadSecurityIntel(), loadFleetRegistry()]);
+    await Promise.all([fetchDossiers(), loadCareerConfig(), loadDispatchBoard(), loadSecurityIntel(), loadFleetRegistry(), loadScheduler()]);
     renderAll();
     alert(`Full Corp Restore complete!\n(${dCount} dossiers, ${auxCount} aux ops, ${rtCount} dispatch routes, ${secCount} intel entries)`);
   } catch (e) {
@@ -4392,7 +4566,7 @@ function switchTab(name) {
     const sub = dd.querySelector('.nav-dd-sub');
     if (sub) sub.textContent = match ? `· ${match.dataset.short}` : '';
   });
-  ['dir', 'submit', 'careers', 'archives', 'dispatch', 'intel', 'fleet', 'dsace', 'admin'].forEach(p => document.getElementById('panel-' + p).classList.toggle('hidden', p !== name));
+  ['dir', 'submit', 'careers', 'archives', 'dispatch', 'intel', 'fleet', 'schedule', 'dsace', 'admin'].forEach(p => document.getElementById('panel-' + p).classList.toggle('hidden', p !== name));
 }
 
 function updateAdminAlertTitle() {
@@ -4425,6 +4599,7 @@ function renderAll() {
   renderDispatchBoard();
   renderSecurityIntel();
   renderFleetRegistry();
+  renderScheduler();
   renderAdmin();
   syncFormLocks();
   updateAdminAlertTitle();
@@ -4473,7 +4648,7 @@ document.getElementById('dir-status').addEventListener('change', renderDirectory
 document.getElementById('f-portrait').addEventListener('input', e => { document.getElementById('f-portrait-prev').src = imgOrDefault(e.target.value); });
 document.getElementById('panel-submit').addEventListener('input', saveFormDraft);
 document.getElementById('panel-submit').addEventListener('change', saveFormDraft);
-window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('reader-modal'); closeModal('vol-ops-modal'); closeModal('bbcode-modal'); closeModal('cal-modal'); closeModal('career-cell-modal'); closeModal('career-cfg-modal'); closeModal('dispatch-cat-modal'); closeModal('dispatch-route-modal'); closeModal('dispatch-recalc-modal'); closeModal('intel-pilot-modal'); closeModal('intel-sector-modal'); closeModal('passkey-modal'); closeModal('dsa-diff-modal'); closeModal('fleet-modal'); closeModal('diag-modal'); closeModal('admin-task-modal'); } });
+window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('reader-modal'); closeModal('vol-ops-modal'); closeModal('bbcode-modal'); closeModal('cal-modal'); closeModal('career-cell-modal'); closeModal('career-cfg-modal'); closeModal('dispatch-cat-modal'); closeModal('dispatch-route-modal'); closeModal('dispatch-recalc-modal'); closeModal('intel-pilot-modal'); closeModal('intel-sector-modal'); closeModal('passkey-modal'); closeModal('dsa-diff-modal'); closeModal('fleet-modal'); closeModal('diag-modal'); closeModal('admin-task-modal'); closeModal('sch-char-modal'); closeModal('sch-poll-modal'); } });
 
 // ---------- CAREERS TRACKER ENGINE ----------
 const DEFAULT_CAREER_NAMES = {
@@ -7476,7 +7651,8 @@ window.runDiagnostics = async function(includeWrites = false) {
     ['career_config', 'career_config?id=eq.1&select=id,names'],
     ['dispatch_board', 'dispatch_board?id=eq.1&select=id,board'],
     ['security_intel', 'security_intel?select=id,kind,updated_at&limit=500'],
-    ['fleet_registry', 'fleet_registry?select=id,created_at,updated_at&limit=500']
+    ['fleet_registry', 'fleet_registry?select=id,created_at,updated_at&limit=500'],
+    ['ops_schedule', 'ops_schedule?select=id,kind,updated_at&limit=500']
   ];
   for (const [name, path] of tables) {
     try {
@@ -8037,12 +8213,964 @@ function checkAdminHash() {
 }
 window.addEventListener('hashchange', checkAdminHash);
 
+// ---------- OPS SCHEDULER ENGINE ----------
+const SCH_CACHE_KEY = 'GatewayOpsSchedule_v1';
+const SCH_LAST_CHAR_KEY = 'GatewaySchedLastChar_v1';
+let schRows = [];
+let _schBoard = 'weekly';    // 'weekly' (Rolling 7 Days) or pollId
+let _schTz = 'local';        // 'local' | 'utc'
+let _schWk24h = false;       // false = 12:00..01:00, true = full 24h
+let _schBrush = 2;           // 2 = avail, 1 = maybe, 0 = erase
+let _schSelectedCharId = null; // Null by default -> forces character selection first
+let _schDraftSlots = {};
+let _schDraftNote = '';
+let _schDirty = false;
+let _schDragging = false;
+let _schDragVal = 2;
+let _schHighlightWin = null;
+let _schFocusPilotId = null;
+let _schEditPollId = null;
+
+function schKeyToUtcMs(k) {
+  const m = String(k || '').match(/^(\d{4})-(\d{2})-(\d{2})\|(\d{2})$/);
+  if (!m) return -1;
+  return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), 0, 0);
+}
+
+function getNowHourStartMs() {
+  const n = new Date();
+  return Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate(), n.getUTCHours(), 0, 0);
+}
+
+function getTodayUtcStartMs() {
+  const n = new Date();
+  return Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate(), 0, 0, 0);
+}
+
+function pruneExpiredSlots(slotsObj) {
+  const cutoff = getTodayUtcStartMs() - 12 * 3600000;
+  const out = {};
+  for (const [k, v] of Object.entries(slotsObj || {})) {
+    const ms = schKeyToUtcMs(k);
+    if (v && ms >= cutoff) out[k] = v;
+  }
+  return out;
+}
+
+async function loadScheduler(retried = false) {
+  if (!state.authToken) { schRows = []; return; }
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/ops_schedule?select=*&order=created_at.desc`, { headers: sbHeaders(false) });
+    if (res.status === 401 && !retried && await refreshSession()) return loadScheduler(true);
+    if (res.status === 401) { logoutAll(); return; }
+    if (!res.ok) return;
+    schRows = await res.json();
+    localStorage.setItem(SCH_CACHE_KEY, JSON.stringify(schRows));
+    if (state.isAdmin) autoCleanupExpiredSchedule();
+  } catch (e) {
+    try {
+      const cached = JSON.parse(localStorage.getItem(SCH_CACHE_KEY) || 'null');
+      if (Array.isArray(cached)) schRows = cached;
+    } catch (_) {}
+  }
+}
+
+let _schCleanedOnce = false;
+async function autoCleanupExpiredSchedule() {
+  if (_schCleanedOnce || !state.isAdmin) return;
+  _schCleanedOnce = true;
+  const cutoff = getTodayUtcStartMs() - 12 * 3600000;
+  const pollExpireCutoff = Date.now() - 7 * 86400000;
+  let changed = false;
+
+  // 1. Auto-delete expired rolling-7-day slots / empty stale weekly rows
+  for (const r of schRows.filter(x => x.kind === 'weekly')) {
+    const rawSlots = r.data?.slots || {};
+    const keys = Object.keys(rawSlots);
+    const cleaned = pruneExpiredSlots(rawSlots);
+    if (Object.keys(cleaned).length !== keys.length) {
+      changed = true;
+      if (Object.keys(cleaned).length === 0 && !(r.data?.note || '').trim()) {
+        await fetch(`${SUPABASE_URL}/rest/v1/ops_schedule?id=eq.${encodeURIComponent(r.id)}`, { method: 'DELETE', headers: sbHeaders(false) }).catch(() => {});
+      } else {
+        await fetch(`${SUPABASE_URL}/rest/v1/ops_schedule?id=eq.${encodeURIComponent(r.id)}`, {
+          method: 'PATCH',
+          headers: { ...sbHeaders(true), Prefer: 'return=minimal' },
+          body: JSON.stringify({ data: { ...r.data, slots: cleaned }, updated_at: new Date().toISOString() })
+        }).catch(() => {});
+      }
+    }
+  }
+
+  // 2. Auto-delete Op Polls that ended > 7 days ago
+  for (const p of schRows.filter(x => x.kind === 'poll')) {
+    const stamps = getPollUtcTimestamps(p.data || {});
+    const lastMs = stamps.length ? stamps[stamps.length - 1] : 0;
+    if (lastMs && lastMs < pollExpireCutoff) {
+      changed = true;
+      const toDel = [p.id, ...schRows.filter(r => r.kind === 'response' && r.data?.pollId === p.id).map(r => r.id)];
+      for (const id of toDel) {
+        await fetch(`${SUPABASE_URL}/rest/v1/ops_schedule?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', headers: sbHeaders(false) }).catch(() => {});
+      }
+    }
+  }
+
+  if (changed) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/ops_schedule?select=*&order=created_at.desc`, { headers: sbHeaders(false) }).catch(() => null);
+    if (res && res.ok) {
+      schRows = await res.json();
+      localStorage.setItem(SCH_CACHE_KEY, JSON.stringify(schRows));
+      renderScheduler();
+    }
+  }
+}
+
+async function upsertSchRow(id, kind, dataObj, retried = false) {
+  let res = await fetch(`${SUPABASE_URL}/rest/v1/ops_schedule?on_conflict=id`, {
+    method: 'POST',
+    headers: { ...sbHeaders(true), Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify({ id, kind, data: dataObj, updated_at: new Date().toISOString() })
+  });
+  if (res.status === 401 && !retried && await refreshSession()) return upsertSchRow(id, kind, dataObj, true);
+  if (res.status === 401) { logoutAll('Session expired — please log back in.'); throw new Error('Session expired.'); }
+  if (!res.ok) throw new Error(await res.text());
+  await loadScheduler();
+}
+
+function getSchPolls() {
+  return schRows.filter(r => r.kind === 'poll').sort((a, b) => String(a.data?.startDate || '').localeCompare(String(b.data?.startDate || '')));
+}
+
+function getSchActiveRowId() {
+  if (!_schSelectedCharId) return null;
+  return _schBoard === 'weekly' ? `wk_${_schSelectedCharId}` : `rsp_${_schBoard}_${_schSelectedCharId}`;
+}
+
+function loadDraftFromCurrentSelection() {
+  _schDirty = false;
+  const rowId = getSchActiveRowId();
+  const existing = rowId ? schRows.find(r => r.id === rowId) : null;
+  const rawSlots = existing?.data?.slots ? { ...existing.data.slots } : {};
+  _schDraftSlots = _schBoard === 'weekly' ? pruneExpiredSlots(rawSlots) : rawSlots;
+  _schDraftNote = existing?.data?.note || '';
+}
+
+function utcMsToKey(ms) {
+  const d = new Date(ms);
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}|${String(d.getUTCHours()).padStart(2, '0')}`;
+}
+
+function getPollUtcTimestamps(pollData) {
+  const [y, m, d] = String(pollData.startDate || '').split('-').map(Number);
+  if (!y || !m || !d) return [];
+  const days = Math.max(1, Math.min(7, Number(pollData.days) || 3));
+  const hStart = Number(pollData.hourStart) || 0;
+  const hEnd = Number(pollData.hourEnd) ?? 23;
+  const span = hEnd >= hStart ? (hEnd - hStart + 1) : (24 - hStart + hEnd + 1);
+  const set = new Set();
+  for (let di = 0; di < days; di++) {
+    for (let o = 0; o < span; o++) set.add(Date.UTC(y, m - 1, d + di, hStart + o, 0, 0));
+  }
+  return [...set].sort((a, b) => a - b);
+}
+
+function getRollingWeekTimeline(tzMode, full24h) {
+  const now = new Date();
+  const set = new Map();
+  const startH = full24h ? 0 : 12;
+  const countH = full24h ? 24 : 14;
+  for (let d = 0; d < 7; d++) {
+    for (let i = 0; i < countH; i++) {
+      const h = (startH + i) % 24;
+      const dayOff = (!full24h && (startH + i) >= 24) ? 1 : 0;
+      const ms = tzMode === 'utc'
+        ? Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + d + dayOff, h, 0, 0)
+        : new Date(now.getFullYear(), now.getMonth(), now.getDate() + d + dayOff, h, 0, 0).getTime();
+      const key = utcMsToKey(ms);
+      if (!set.has(key)) set.set(key, { key, ms });
+    }
+  }
+  return [...set.values()].sort((a, b) => a.ms - b.ms);
+}
+
+function getLocalTzShiftHrs() { return Math.round(-new Date().getTimezoneOffset() / 60); }
+function getShortTzTag() {
+  if (_schTz === 'utc') return 'UTC';
+  const s = getLocalTzShiftHrs();
+  return `UTC${s >= 0 ? '+' : ''}${s}`;
+}
+
+function formatSlotMeta(ms, tzMode) {
+  const d = new Date(ms);
+  if (tzMode === 'utc') {
+    const hh = d.getUTCHours();
+    return {
+      dateKey: `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`,
+      dateLabel: d.toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' }),
+      shortDay: d.toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', day: 'numeric' }),
+      hourVal: hh,
+      hourLabel: `${String(hh).padStart(2, '0')}:00`
+    };
+  }
+  const hh = d.getHours(), min = d.getMinutes();
+  return {
+    dateKey: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
+    dateLabel: d.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' }),
+    shortDay: d.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric' }),
+    hourVal: hh + min / 60,
+    hourLabel: `${String(hh).padStart(2, '0')}:${String(min).padStart(2, '0')}`
+  };
+}
+
+function hasFutureSlots(slotsObj, minMs) {
+  return Object.entries(slotsObj || {}).some(([k, v]) => v && schKeyToUtcMs(k) >= minMs);
+}
+
+function getActiveResponses() {
+  const approved = state.dossiers.filter(x => x.status === 'approved');
+  const dossierById = new Map(approved.map(x => [x.id, x]));
+  const nowHr = getNowHourStartMs();
+  const respRows = _schBoard === 'weekly'
+    ? schRows.filter(r => r.kind === 'weekly')
+    : schRows.filter(r => r.kind === 'response' && r.data?.pollId === _schBoard);
+
+  const list = [];
+  for (const r of respRows) {
+    const dId = r.data?.dossierId;
+    const p = dossierById.get(dId);
+    if (!p) continue;
+    const rawSlots = (dId === _schSelectedCharId && _schDirty) ? _schDraftSlots : (r.data?.slots || {});
+    const slots = _schBoard === 'weekly' ? pruneExpiredSlots(rawSlots) : rawSlots;
+    const note = (dId === _schSelectedCharId && _schDirty) ? _schDraftNote : (r.data?.note || '');
+    const activeOk = _schBoard === 'weekly' ? (hasFutureSlots(slots, nowHr) || !!note) : (Object.keys(slots).length > 0 || !!note);
+    if (activeOk) list.push({ dossier: p, slots, note, rowId: r.id });
+  }
+  if (_schSelectedCharId && _schDirty && !list.some(x => x.dossier.id === _schSelectedCharId)) {
+    const p = dossierById.get(_schSelectedCharId);
+    if (p && (_schBoard === 'weekly' ? hasFutureSlots(_schDraftSlots, nowHr) : Object.keys(_schDraftSlots).length > 0)) {
+      list.push({ dossier: p, slots: _schDraftSlots, note: _schDraftNote, rowId: getSchActiveRowId() });
+    }
+  }
+  return { list, approved };
+}
+
+function computeScheduleConclusions(timeline, respList) {
+  const nowHr = getNowHourStartMs();
+  const futureTimeline = timeline.filter(x => x.ms >= nowHr);
+  if (!futureTimeline.length || !respList.length) return { status: 'WAIT', windows: [] };
+  if (respList.length < 2) return { status: 'ONE', windows: [] };
+
+  const slotsInfo = futureTimeline.map(item => {
+    const avail = [], maybe = [];
+    for (const r of respList) {
+      const st = Number(r.slots[item.key]) || 0;
+      if (st === 2) avail.push(r.dossier);
+      else if (st === 1) maybe.push(r.dossier);
+    }
+    return { ...item, avail, maybe };
+  });
+
+  const candidates = [];
+  for (let i = 0; i < slotsInfo.length; i++) {
+    for (let len = 1; len <= 4 && (i + len - 1) < slotsInfo.length; len++) {
+      const j = i + len - 1;
+      let contiguous = true;
+      for (let k = i; k < j; k++) {
+        if (slotsInfo[k + 1].ms - slotsInfo[k].ms > 3900000) { contiguous = false; break; }
+      }
+      if (!contiguous) break;
+
+      const coreAvail = [], coreMaybe = [];
+      for (const r of respList) {
+        let minSt = 2;
+        for (let k = i; k <= j; k++) {
+          const st = Number(r.slots[slotsInfo[k].key]) || 0;
+          if (st < minSt) minSt = st;
+        }
+        if (minSt === 2) coreAvail.push(r.dossier);
+        else if (minSt === 1) coreMaybe.push(r.dossier);
+      }
+      const totalCore = coreAvail.length + coreMaybe.length;
+      if (totalCore < 2) continue;
+
+      const allCore = [...coreAvail, ...coreMaybe];
+      const depts = {
+        log: allCore.filter(p => (p.data?.department || '').toLowerCase() === 'logistics').length,
+        sec: allCore.filter(p => (p.data?.department || '').toLowerCase() === 'security').length,
+        exec: allCore.filter(p => (p.data?.department || '').toLowerCase() === 'executive').length
+      };
+      const bal = (depts.log > 0 && depts.sec > 0) ? 1.4 : 0;
+      const lenFactor = len === 1 ? 0.6 : (1 + Math.min(len, 4) * 0.35);
+      const score = (coreAvail.length * 3.0 + coreMaybe.length * 1.2) * lenFactor + bal;
+
+      candidates.push({
+        i, j, len,
+        keys: slotsInfo.slice(i, j + 1).map(x => x.key),
+        startMs: slotsInfo[i].ms,
+        endMs: slotsInfo[j].ms + 3600000,
+        coreAvail, coreMaybe, totalCore, depts, score
+      });
+    }
+  }
+
+  const filtered = candidates.filter(c => !candidates.some(o =>
+    o !== c && o.i <= c.i && o.j >= c.j && o.len > c.len && o.totalCore >= c.totalCore && o.coreAvail.length >= c.coreAvail.length
+  ));
+  filtered.sort((a, b) => b.score - a.score || b.coreAvail.length - a.coreAvail.length || b.len - a.len);
+
+  const top = [];
+  for (const w of filtered) {
+    if (top.some(t => !(w.j < t.i || w.i > t.j))) continue;
+    top.push(w);
+    if (top.length >= 3) break;
+  }
+  return { status: top.length ? (top[0].coreAvail.length >= 3 ? 'GO' : 'OK') : 'NONE', windows: top };
+}
+
+window.renderScheduler = function() {
+  const panel = document.getElementById('panel-schedule');
+  if (!panel) return;
+
+  const polls = getSchPolls();
+  if (_schBoard !== 'weekly' && !polls.some(p => p.id === _schBoard)) {
+    _schBoard = polls[0]?.id || 'weekly';
+    loadDraftFromCurrentSelection();
+  }
+  const activePoll = _schBoard === 'weekly' ? null : polls.find(p => p.id === _schBoard);
+  const nowHr = getNowHourStartMs();
+
+  document.getElementById('btn-sch-new-poll')?.classList.toggle('hidden', !state.isAdmin);
+  document.getElementById('btn-sch-tz').textContent = `Time: ${_schTz === 'local' ? `Local (${getShortTzTag()})` : 'UTC (Server)'}`;
+  document.getElementById('sch-top-title').textContent = activePoll ? (activePoll.data?.title || 'Operation Poll') : 'Next 7 Days (Rolling)';
+  document.getElementById('sch-top-sub').textContent = activePoll
+    ? `${activePoll.data?.startDate || ''} · ${activePoll.data?.days || 3} days${activePoll.data?.note ? ' · ' + activePoll.data.note : ''}`
+    : 'Starts from today · Past days auto-delete & roll forward every day';
+
+  // 1. Left Rail: Boards + Logged Pilots
+  const rollingCount = schRows.filter(r => r.kind === 'weekly' && hasFutureSlots(r.data?.slots, nowHr)).length;
+  document.getElementById('sch-polls-cnt').textContent = polls.length + 1;
+  document.getElementById('sch-rail-list').innerHTML = `
+    <button type="button" class="db-cat-btn ${_schBoard === 'weekly' ? 'active' : ''}" onclick="selectSchBoard('weekly')">
+      <span>Next 7 Days</span>
+      <span class="arc-cnt">${rollingCount}</span>
+    </button>
+    ${polls.length ? '<div class="sch-rail-sep" style="margin-top:6px;">Operation Polls</div>' : ''}
+    ${polls.map(p => {
+      const d = p.data || {};
+      const cnt = schRows.filter(r => r.kind === 'response' && r.data?.pollId === p.id && Object.keys(r.data?.slots || {}).length > 0).length;
+      const stamps = getPollUtcTimestamps(d);
+      const isEnded = stamps.length && (stamps[stamps.length - 1] + 3600000) < Date.now();
+      return `<div class="db-cat-row">
+        <button type="button" class="db-cat-btn ${_schBoard === p.id ? 'active' : ''}" onclick="selectSchBoard('${esc(p.id)}')">
+          <span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${d.status === 'CONFIRMED' ? '✓ ' : (isEnded ? '[Ended] ' : '')}${esc(d.title || 'Untitled Op')}</span>
+          <span class="arc-cnt">${cnt}</span>
+        </button>
+        ${state.isAdmin ? `<div class="db-cat-tools">
+          <button type="button" class="db-ico-btn" onclick="openSchPollModal('${esc(p.id)}')">✎</button>
+          <button type="button" class="db-ico-btn" style="color:#ff94a4;" onclick="deleteSchPoll('${esc(p.id)}')">×</button>
+        </div>` : ''}
+      </div>`;
+    }).join('')}
+  `;
+
+  const { list: respList } = getActiveResponses();
+  document.getElementById('sch-resp-hdr').textContent = `Logged Pilots (${respList.length})`;
+  document.getElementById('sch-resp-list').innerHTML = respList.length ? respList.map(r => `
+    <div class="sch-pilot-pill ${_schFocusPilotId === r.dossier.id ? 'active' : ''}" onclick="toggleFocusSchPilot('${esc(r.dossier.id)}')" title="Click to highlight ${esc(r.dossier.data.name)}'s hours on Team Overlap">
+      <div style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+        <strong style="color:#f1f5f9;">${esc(r.dossier.data.name)}</strong>
+        <span class="sub" style="display:inline;"> · ${esc(r.dossier.data.department)}</span>
+      </div>
+      ${state.isAdmin ? `<button type="button" class="db-ico-btn" style="color:#ff94a4;" onclick="event.stopPropagation(); adminDeleteSchResp('${esc(r.rowId)}')" title="Remove response">×</button>` : ''}
+    </div>
+  `).join('') : '<div class="sub" style="padding:4px 6px;">No pilots logged yet.</div>';
+
+  // 2. Character Identity & Action Bar
+  const selectedChar = _schSelectedCharId ? state.dossiers.find(x => x.id === _schSelectedCharId && x.status === 'approved') : null;
+  if (_schSelectedCharId && !selectedChar) _schSelectedCharId = null;
+
+  const idBar = document.getElementById('sch-id-bar');
+  if (!selectedChar) {
+    const lastId = localStorage.getItem(SCH_LAST_CHAR_KEY);
+    const lastChar = lastId ? state.dossiers.find(x => x.id === lastId && x.status === 'approved') : null;
+    idBar.innerHTML = `
+      <div class="sch-id-who">
+        <span class="tag tag-gold" style="margin:0;">LOCKED</span>
+        <div>
+          <div style="font-weight:700; color:#f8fafc;">Select Your Character</div>
+          <div class="sub">Required before you can enter availability</div>
+        </div>
+      </div>
+      <div class="sch-id-actions">
+        ${lastChar ? `<button type="button" class="btn btn-secondary btn-sm" onclick="resumeSchChar('${esc(lastChar.id)}')">Resume as ${esc(lastChar.data.name)}</button>` : ''}
+        <button type="button" class="btn btn-sm" onclick="openSchCharModal()">Choose Character</button>
+      </div>
+    `;
+  } else {
+    const cd = selectedChar.data;
+    idBar.innerHTML = `
+      <div class="sch-id-who">
+        <img class="sch-id-img" src="${esc(imgOrDefault(cd.portraitUrl))}" alt="" onerror="this.src='${DEFAULT_PORTRAIT}'">
+        <div style="min-width:0;">
+          <div style="font-weight:700; color:#f8fafc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(cd.name)}</div>
+          <div class="sub">${esc(cd.position || '-')} · ${esc(cd.department || '-')}</div>
+        </div>
+        <div style="display:flex; gap:5px; margin-left:4px; flex-shrink:0;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="openSchCharModal()">Switch</button>
+          <button type="button" class="btn btn-secondary btn-sm" style="color:#ff94a4;" onclick="deselectSchChar()" title="Deselect character and lock grid">Deselect</button>
+        </div>
+      </div>
+      <div class="sch-id-actions">
+        <div class="sch-brush-grp">
+          <button type="button" class="sch-brush ${_schBrush === 2 ? 'active-2' : ''}" onclick="setSchBrush(2)">Available</button>
+          <button type="button" class="sch-brush ${_schBrush === 1 ? 'active-1' : ''}" onclick="setSchBrush(1)">Maybe</button>
+          <button type="button" class="sch-brush ${_schBrush === 0 ? 'active-0' : ''}" onclick="setSchBrush(0)">Erase</button>
+        </div>
+        <input type="text" class="sch-note-inp" id="sch-char-note" placeholder="Optional note..." value="${esc(_schDraftNote)}" oninput="onSchNoteInput()">
+        ${_schBoard !== 'weekly' ? `<button type="button" class="btn btn-secondary btn-sm" onclick="importWeeklyIntoPoll()" title="Copy matching dates from Next 7 Days">Import 7-Day</button>` : ''}
+        <button type="button" class="btn btn-secondary btn-sm" onclick="clearMySchDraft()">Clear</button>
+        ${_schDirty ? `<button type="button" class="btn btn-secondary btn-sm" onclick="discardSchDraft()">Undo</button>` : ''}
+        <button type="button" class="btn btn-sm" id="btn-sch-save" ${_schDirty ? '' : 'disabled'} onclick="saveSchSchedule()">${_schDirty ? 'Save Schedule' : 'Saved'}</button>
+      </div>
+    `;
+  }
+
+  // 3. Timeline Generation
+  const timeline = _schBoard === 'weekly'
+    ? getRollingWeekTimeline(_schTz, _schWk24h)
+    : (activePoll ? getPollUtcTimestamps(activePoll.data).map(ms => ({ key: utcMsToKey(ms), ms })) : []);
+
+  // 4. Conclusions Card
+  const concl = computeScheduleConclusions(timeline, respList);
+  window._schLastWindows = concl.windows;
+  const conclEl = document.getElementById('sch-concl');
+  conclEl.className = `sch-concl ${concl.status === 'GO' ? 'v-go' : ''}`;
+
+  const fmtWinLabel = w => {
+    const s = formatSlotMeta(w.startMs, _schTz), e = formatSlotMeta(w.endMs, _schTz);
+    return `${s.dateLabel}, ${s.hourLabel}–${e.hourLabel}`;
+  };
+
+  let summaryText = '';
+  if (concl.status === 'WAIT') summaryText = 'No upcoming availability logged yet. Select your character above and drag across your free hours.';
+  else if (concl.status === 'ONE') summaryText = `${respList[0].dossier.data.name} logged availability. Waiting for at least 1 more pilot to find overlapping times.`;
+  else if (concl.status === 'NONE') summaryText = `${respList.length} pilots responded, but no shared time overlap was found yet.`;
+  else {
+    const b = concl.windows[0];
+    const roles = [b.depts.log ? `${b.depts.log} Logistics` : '', b.depts.sec ? `${b.depts.sec} Security` : '', b.depts.exec ? `${b.depts.exec} Exec` : ''].filter(Boolean).join(' · ');
+    summaryText = `Best match: ${fmtWinLabel(b)} (${b.len}h) with ${b.coreAvail.length} confirmed${b.coreMaybe.length ? ` + ${b.coreMaybe.length} maybe` : ''}${roles ? ` (${roles})` : ''}.`;
+    if (b.depts.log > 0 && b.depts.sec === 0) summaryText += ' Note: No Security escort in this window.';
+  }
+
+  const confHtml = activePoll?.data?.confirmedWindow
+    ? `<div style="margin-top:8px; padding:6px 10px; border-radius:5px; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.45); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <span style="color:var(--green-bright); font-weight:600; font-size:12px;">✓ Confirmed Time: ${esc(fmtWinLabel(activePoll.data.confirmedWindow))} (${getShortTzTag()})</span>
+        ${state.isAdmin ? `<button type="button" class="btn btn-secondary btn-sm" onclick="clearConfirmedWindow()">Reopen</button>` : ''}
+      </div>`
+    : '';
+
+  conclEl.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+      <div style="font-size:12.5px; color:#e2e8f0;"><strong style="color:var(--gold-bright); margin-right:6px;">SCHEDULE CONCLUSION</strong>${esc(summaryText)}</div>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="copySchDiscord(this)">Copy Discord</button>
+    </div>
+    ${confHtml}
+    ${concl.windows.length ? `<div class="sch-win-row">${concl.windows.map((w, idx) => {
+      const isHl = _schHighlightWin && w.keys.every(k => _schHighlightWin.has(k));
+      const roles = [w.depts.log ? `${w.depts.log} Log` : '', w.depts.sec ? `${w.depts.sec} Sec` : '', w.depts.exec ? `${w.depts.exec} Exec` : ''].filter(Boolean).join(' · ');
+      return `<div class="sch-win-card ${isHl ? 'active' : ''}" onclick="highlightSchWindow(${idx})">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <strong style="font-size:12px; color:${idx === 0 ? 'var(--gold-bright)' : '#f1f5f9'};">${idx === 0 ? '★ ' : `#${idx + 1} · `}${esc(fmtWinLabel(w))}</strong>
+          <span class="arc-cnt">${w.len}h</span>
+        </div>
+        <div class="sub" style="margin:0;">${w.coreAvail.length} confirmed${w.coreMaybe.length ? `, ${w.coreMaybe.length} maybe` : ''}${roles ? ` · ${roles}` : ''}</div>
+        ${(state.isAdmin && _schBoard !== 'weekly') ? `<button type="button" class="btn btn-secondary btn-sm" style="margin-top:4px; padding:2px 7px; font-size:10.5px; align-self:flex-start;" onclick="event.stopPropagation(); confirmSchWindow(${idx})">Confirm Time</button>` : ''}
+      </div>`;
+    }).join('')}</div>` : ''}
+  `;
+
+  // 5. Lock Mask + Grid Generation
+  const btn24h = document.getElementById('btn-sch-24h');
+  btn24h.classList.toggle('hidden', _schBoard !== 'weekly');
+  btn24h.textContent = _schWk24h ? 'Prime Hours' : 'Full 24h';
+
+  const lockMask = document.getElementById('sch-lock-mask');
+  if (!selectedChar) {
+    const lastId = localStorage.getItem(SCH_LAST_CHAR_KEY);
+    const lastChar = lastId ? state.dossiers.find(x => x.id === lastId && x.status === 'approved') : null;
+    lockMask.innerHTML = `<div class="sch-lock-box">
+      <div style="font-weight:700; color:#f8fafc; font-size:14px; margin-bottom:5px;">Choose Character to Unlock</div>
+      <div class="sub" style="margin-bottom:12px;">Pick your character first so nobody's schedule gets edited by accident.</div>
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <button type="button" class="btn btn-sm" style="justify-content:center;" onclick="openSchCharModal()">Choose Character</button>
+        ${lastChar ? `<button type="button" class="btn btn-secondary btn-sm" style="justify-content:center;" onclick="resumeSchChar('${esc(lastChar.id)}')">Resume as ${esc(lastChar.data.name)}</button>` : ''}
+      </div>
+    </div>`;
+    lockMask.classList.remove('hidden');
+  } else {
+    lockMask.classList.add('hidden');
+  }
+
+  const cols = [], colLabels = new Map(), rowsSet = new Map(), cellLookup = new Map();
+  let todayColKey = '';
+  if (_schBoard === 'weekly') {
+    const now = new Date();
+    const startH = _schWk24h ? 0 : 12;
+    const countH = _schWk24h ? 24 : 14;
+    for (let d = 0; d < 7; d++) {
+      const colMs = _schTz === 'utc'
+        ? Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + d, 12, 0, 0)
+        : new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, 12, 0, 0).getTime();
+      const cm = formatSlotMeta(colMs, _schTz);
+      cols.push(cm.dateKey);
+      colLabels.set(cm.dateKey, cm.shortDay);
+      if (d === 0) todayColKey = cm.dateKey;
+    }
+    for (let i = 0; i < countH; i++) {
+      const h = (startH + i) % 24;
+      const dayOff = (!_schWk24h && (startH + i) >= 24) ? 1 : 0;
+      const rKey = String(i).padStart(2, '0');
+      rowsSet.set(rKey, `${String(h).padStart(2, '0')}:00`);
+      for (let d = 0; d < 7; d++) {
+        const ms = _schTz === 'utc'
+          ? Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + d + dayOff, h, 0, 0)
+          : new Date(now.getFullYear(), now.getMonth(), now.getDate() + d + dayOff, h, 0, 0).getTime();
+        const cm = formatSlotMeta(ms, _schTz);
+        cellLookup.set(`${cols[d]}__${rKey}`, { key: utcMsToKey(ms), ms, colLbl: cm.dateLabel, hrLbl: `${String(h).padStart(2, '0')}:00` });
+      }
+    }
+  } else {
+    const todayMeta = formatSlotMeta(Date.now(), _schTz);
+    todayColKey = todayMeta.dateKey;
+    for (const t of timeline) {
+      const m = formatSlotMeta(t.ms, _schTz);
+      if (!colLabels.has(m.dateKey)) { cols.push(m.dateKey); colLabels.set(m.dateKey, m.shortDay); }
+      const rKey = String(m.hourVal).padStart(5, '0');
+      if (!rowsSet.has(rKey)) rowsSet.set(rKey, m.hourLabel);
+      cellLookup.set(`${m.dateKey}__${rKey}`, { ...t, colLbl: m.dateLabel, hrLbl: m.hourLabel });
+    }
+  }
+
+  const rowKeys = _schBoard === 'weekly' ? [...rowsSet.keys()] : [...rowsSet.keys()].sort((a, b) => Number(a) - Number(b));
+  const gridColsCss = `42px repeat(${cols.length}, minmax(34px, 1fr))`;
+
+  const overlapByKey = new Map();
+  let maxOv = 1;
+  for (const r of respList) {
+    for (const [k, v] of Object.entries(r.slots)) {
+      if (!v) continue;
+      if (!overlapByKey.has(k)) overlapByKey.set(k, { av: 0, mb: 0, items: [] });
+      const o = overlapByKey.get(k);
+      if (v === 2) o.av++; else o.mb++;
+      o.items.push({ dossier: r.dossier, st: v, note: r.note });
+      if (o.av + o.mb > maxOv) maxOv = o.av + o.mb;
+    }
+  }
+
+  const hdrHtml = `<div class="sch-hdr-corner"></div>` + cols.map(c => `<div class="sch-hdr-cell ${c === todayColKey ? 'is-today' : ''}" title="${c === todayColKey ? 'Today' : ''}">${esc(colLabels.get(c))}</div>`).join('');
+  let myHtml = hdrHtml, teamHtml = hdrHtml;
+
+  for (const rk of rowKeys) {
+    const lbl = `<div class="sch-time-lbl">${esc(rowsSet.get(rk))}</div>`;
+    myHtml += lbl;
+    teamHtml += lbl;
+    for (const c of cols) {
+      const slot = cellLookup.get(`${c}__${rk}`);
+      if (!slot) {
+        myHtml += `<div class="sch-cell off"></div>`;
+        teamHtml += `<div class="sch-cell off"></div>`;
+        continue;
+      }
+      const isPast = slot.ms < nowHr;
+      const mySt = Number(_schDraftSlots[slot.key]) || 0;
+      if (isPast) {
+        myHtml += `<div class="sch-cell past"></div>`;
+      } else {
+        myHtml += `<div class="sch-cell st-${mySt}" data-ukey="${esc(slot.key)}" onpointerdown="schCellDown(this, event)" onpointerenter="schCellEnter(this)"></div>`;
+      }
+
+      const ov = overlapByKey.get(slot.key) || { av: 0, mb: 0, items: [] };
+      const tot = ov.av + ov.mb;
+      const ratio = tot / maxOv;
+      const bg = isPast ? '#07090d'
+        : (tot === 0 ? '#090c12'
+        : (ov.av > 0 ? `rgba(16, 185, 129, ${(0.12 + ratio * 0.42).toFixed(2)})` : `rgba(197, 179, 88, ${(0.12 + ratio * 0.35).toFixed(2)})`));
+      const bdr = isPast ? '#121824' : (tot === 0 ? '#192130' : (ov.av > 0 ? 'rgba(16,185,129,0.52)' : 'rgba(197,179,88,0.48)'));
+      const hlCls = [
+        isPast ? 'past' : '',
+        (!isPast && _schHighlightWin?.has(slot.key)) ? 'hl-win' : '',
+        (!isPast && _schFocusPilotId && ov.items.some(x => x.dossier.id === _schFocusPilotId)) ? 'hl-pilot' : ''
+      ].filter(Boolean).join(' ');
+
+      teamHtml += `<div class="sch-cell ${hlCls}" style="background:${bg}; border-color:${bdr}; color:${tot ? '#f8fafc' : 'var(--muted)'};"
+        ${isPast ? '' : `onmouseenter="showSchTip(this, '${esc(slot.key)}', '${esc(slot.colLbl + ' · ' + slot.hrLbl)}')" onmouseleave="hideCarTip()"`}>${isPast ? '' : (tot ? (ov.mb && ov.av ? `${ov.av}+${ov.mb}` : tot) : '')}</div>`;
+    }
+  }
+
+  const myTbl = document.getElementById('sch-my-table');
+  const teamTbl = document.getElementById('sch-team-table');
+  myTbl.style.gridTemplateColumns = gridColsCss;
+  teamTbl.style.gridTemplateColumns = gridColsCss;
+  myTbl.innerHTML = myHtml;
+  teamTbl.innerHTML = teamHtml;
+};
+
+window.selectSchBoard = id => {
+  if (_schDirty && !confirm('Discard unsaved changes on the current schedule?')) return;
+  _schBoard = id; _schHighlightWin = null; _schFocusPilotId = null;
+  loadDraftFromCurrentSelection();
+  renderScheduler();
+};
+window.toggleSchTz = () => { _schTz = _schTz === 'local' ? 'utc' : 'local'; renderScheduler(); };
+window.toggleSch24h = () => { _schWk24h = !_schWk24h; renderScheduler(); };
+window.setSchBrush = b => { _schBrush = b; renderScheduler(); };
+window.toggleFocusSchPilot = id => { _schFocusPilotId = (_schFocusPilotId === id ? null : id); renderScheduler(); };
+
+window.schCellDown = function(el, ev) {
+  if (!_schSelectedCharId) return;
+  ev.preventDefault();
+  const key = el.dataset.ukey;
+  const cur = Number(_schDraftSlots[key]) || 0;
+  _schDragVal = (cur === _schBrush) ? 0 : _schBrush;
+  _schDragging = true;
+  applyPaintToCell(el, _schDragVal);
+};
+
+window.schCellEnter = function(el) {
+  if (!_schDragging || !_schSelectedCharId) return;
+  applyPaintToCell(el, _schDragVal);
+};
+
+const _stopSchDrag = () => { if (_schDragging) { _schDragging = false; renderScheduler(); } };
+window.addEventListener('pointerup', _stopSchDrag);
+window.addEventListener('pointercancel', _stopSchDrag);
+
+function applyPaintToCell(el, val) {
+  const key = el.dataset.ukey;
+  if (!key) return;
+  if (val === 0) delete _schDraftSlots[key];
+  else _schDraftSlots[key] = val;
+  _schDirty = true;
+  el.classList.remove('st-0', 'st-1', 'st-2');
+  el.classList.add('st-' + val);
+  const saveBtn = document.getElementById('btn-sch-save');
+  if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Save Schedule'; }
+}
+
+window.onSchNoteInput = function() {
+  _schDraftNote = document.getElementById('sch-char-note').value;
+  _schDirty = true;
+  const saveBtn = document.getElementById('btn-sch-save');
+  if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Save Schedule'; }
+};
+
+window.saveSchSchedule = async function() {
+  const rowId = getSchActiveRowId();
+  if (!rowId || !_schSelectedCharId) return;
+  const btn = document.getElementById('btn-sch-save');
+  btn.disabled = true;
+  try {
+    const kind = _schBoard === 'weekly' ? 'weekly' : 'response';
+    const slotsToSave = _schBoard === 'weekly' ? pruneExpiredSlots(_schDraftSlots) : _schDraftSlots;
+    const dataObj = _schBoard === 'weekly'
+      ? { dossierId: _schSelectedCharId, slots: slotsToSave, note: _schDraftNote.trim() }
+      : { pollId: _schBoard, dossierId: _schSelectedCharId, slots: slotsToSave, note: _schDraftNote.trim() };
+    await upsertSchRow(rowId, kind, dataObj);
+    _schDraftSlots = { ...slotsToSave };
+    localStorage.setItem(SCH_LAST_CHAR_KEY, _schSelectedCharId);
+    _schDirty = false;
+    renderScheduler();
+  } catch (e) {
+    alert('Save failed: ' + e.message);
+    btn.disabled = false;
+  }
+};
+
+window.discardSchDraft = function() { loadDraftFromCurrentSelection(); renderScheduler(); };
+
+window.clearMySchDraft = function() {
+  if (!_schSelectedCharId || !confirm('Clear all your slots on this schedule?')) return;
+  _schDraftSlots = {};
+  _schDraftNote = '';
+  _schDirty = true;
+  renderScheduler();
+};
+
+window.importWeeklyIntoPoll = function() {
+  if (_schBoard === 'weekly' || !_schSelectedCharId) return;
+  const wk = schRows.find(r => r.id === `wk_${_schSelectedCharId}`);
+  const wkSlots = pruneExpiredSlots(wk?.data?.slots || {});
+  if (!Object.keys(wkSlots).length) { alert('You have no upcoming hours saved in Next 7 Days yet.'); return; }
+  const poll = getSchPolls().find(p => p.id === _schBoard);
+  if (!poll) return;
+
+  let hits = 0;
+  for (const ms of getPollUtcTimestamps(poll.data)) {
+    const k = utcMsToKey(ms);
+    if (wkSlots[k]) { _schDraftSlots[k] = wkSlots[k]; hits++; }
+  }
+  if (!hits) { alert('None of your Next 7 Days hours overlap the dates of this Op Poll.'); return; }
+  _schDirty = true;
+  renderScheduler();
+};
+
+window.deselectSchChar = function() {
+  if (_schDirty && !confirm('You have unsaved schedule changes. Deselect character and discard unsaved edits?')) return;
+  _schSelectedCharId = null;
+  _schDraftSlots = {};
+  _schDraftNote = '';
+  _schDirty = false;
+  localStorage.removeItem(SCH_LAST_CHAR_KEY);
+  closeModal('sch-char-modal');
+  renderScheduler();
+};
+
+window.openSchCharModal = function() {
+  document.getElementById('sch-char-q').value = '';
+  document.getElementById('sch-char-confirm').classList.add('hidden');
+  const curBar = document.getElementById('sch-char-cur-bar');
+  const curChar = _schSelectedCharId ? state.dossiers.find(x => x.id === _schSelectedCharId) : null;
+  if (curChar) {
+    curBar.innerHTML = `
+      <span style="font-size:12px; color:#cbd5e1;">Active: <strong style="color:var(--gold-bright);">${esc(curChar.data.name)}</strong>${_schDirty ? ' <span class="tag tag-pending">UNSAVED</span>' : ''}</span>
+      <button type="button" class="btn btn-secondary btn-sm" style="color:#ff94a4;" onclick="deselectSchChar()">Deselect &amp; Lock Grid</button>
+    `;
+    curBar.classList.remove('hidden');
+  } else {
+    curBar.classList.add('hidden');
+  }
+  renderSchCharPicker();
+  document.getElementById('sch-char-modal').classList.remove('hidden');
+};
+
+window.renderSchCharPicker = function() {
+  const q = (document.getElementById('sch-char-q')?.value || '').trim().toLowerCase();
+  const nowHr = getNowHourStartMs();
+  const approved = state.dossiers.filter(x => x.status === 'approved')
+    .filter(x => !q || `${x.data.name} ${x.data.subjectId} ${x.data.department} ${x.data.position}`.toLowerCase().includes(q))
+    .sort((a, b) => (a.data.name || '').localeCompare(b.data.name || ''));
+
+  document.getElementById('sch-char-list').innerHTML = approved.map(p => {
+    const d = p.data;
+    const isCur = p.id === _schSelectedCharId;
+    const rId = _schBoard === 'weekly' ? `wk_${p.id}` : `rsp_${_schBoard}_${p.id}`;
+    const row = schRows.find(r => r.id === rId);
+    const hasSaved = row && (_schBoard === 'weekly' ? hasFutureSlots(row.data?.slots, nowHr) : Object.keys(row.data?.slots || {}).length > 0);
+    return `<div class="sch-char-pick-row" style="${isCur ? 'border-color:var(--gold); background:#141b28;' : ''}" onclick="pickSchChar('${esc(p.id)}')">
+      <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+        <img class="sch-id-img" style="width:34px; height:34px;" src="${esc(imgOrDefault(d.portraitUrl))}" alt="" onerror="this.src='${DEFAULT_PORTRAIT}'">
+        <div style="min-width:0;">
+          <div style="font-weight:700; color:#f8fafc;">${esc(d.name)} <span style="font-family:Consolas,monospace; font-size:10.5px; color:var(--gold);">[${esc(d.subjectId || '-')}]</span></div>
+          <div class="sub">${esc(d.position || '-')} · ${esc(d.department || '-')}</div>
+        </div>
+      </div>
+      ${isCur ? '<span class="tag tag-gold">CURRENT</span>' : (hasSaved ? '<span class="tag tag-active">LOGGED</span>' : '<span class="sub">Select →</span>')}
+    </div>`;
+  }).join('') || '<div class="empty-state">No approved characters match your search.</div>';
+};
+
+window.pickSchChar = function(id) {
+  if (id === _schSelectedCharId) { closeModal('sch-char-modal'); return; }
+  const lastId = localStorage.getItem(SCH_LAST_CHAR_KEY);
+  const nowHr = getNowHourStartMs();
+  const rId = _schBoard === 'weekly' ? `wk_${id}` : `rsp_${_schBoard}_${id}`;
+  const row = schRows.find(r => r.id === rId);
+  const existing = row && (_schBoard === 'weekly' ? hasFutureSlots(row.data?.slots, nowHr) : Object.keys(row.data?.slots || {}).length > 0);
+  const target = state.dossiers.find(x => x.id === id);
+  const current = _schSelectedCharId ? state.dossiers.find(x => x.id === _schSelectedCharId) : null;
+
+  if (current || (existing && lastId !== id)) {
+    const conf = document.getElementById('sch-char-confirm');
+    const warnMsg = current
+      ? `Switch from <strong>${esc(current.data.name)}</strong> to <strong>${esc(target?.data?.name)}</strong>?${_schDirty ? ' <span style="color:#fca5a5;">(Unsaved changes on ' + esc(current.data.name) + ' will be discarded!)</span>' : ''} Only switch to characters you play.`
+      : `<strong>${esc(target?.data?.name)}</strong> already has a saved schedule. Confirm this is your character so you don't overwrite a teammate's hours by mistake.`;
+    conf.innerHTML = `<div style="font-size:12.5px; color:#fef3c7; margin-bottom:9px;">
+      <strong>⚠ Confirm Character Switch:</strong> ${warnMsg}
+    </div>
+    <div style="display:flex; gap:7px; flex-wrap:wrap;">
+      <button type="button" class="btn btn-sm" onclick="confirmPickSchChar('${esc(id)}')">Confirm &amp; Switch to ${esc(target?.data?.name)}</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('sch-char-confirm').classList.add('hidden')">Cancel</button>
+    </div>`;
+    conf.classList.remove('hidden');
+    return;
+  }
+  confirmPickSchChar(id);
+};
+
+window.confirmPickSchChar = window.resumeSchChar = function(id) {
+  _schSelectedCharId = id;
+  localStorage.setItem(SCH_LAST_CHAR_KEY, id);
+  loadDraftFromCurrentSelection();
+  closeModal('sch-char-modal');
+  renderScheduler();
+};
+
+window.showSchTip = function(el, key, label) {
+  const tip = document.getElementById('car-tooltip');
+  if (!tip) return;
+  const { list: respList } = getActiveResponses();
+  const av = [], mb = [];
+  for (const r of respList) {
+    const st = Number(r.slots[key]) || 0;
+    if (st === 2) av.push(r);
+    else if (st === 1) mb.push(r);
+  }
+
+  tip.className = 'car-tooltip tip-log';
+  const row = (r, col, tag) => `<div style="display:flex; justify-content:space-between; gap:10px; font-size:12px; margin-bottom:3px;">
+    <span><strong style="color:${col};">${tag}</strong> ${esc(r.dossier.data.name)}</span>
+    <span style="color:var(--muted); font-size:11px;">${esc(r.dossier.data.department)}</span>
+  </div>${r.note ? `<div style="font-size:11px; color:#94a3b8; margin:-2px 0 4px 14px;">"${esc(r.note)}"</div>` : ''}`;
+
+  tip.innerHTML = `
+    <div class="ctip-head">
+      <span class="ctip-track" style="color:var(--gold-bright);">${esc(label)} (${getShortTzTag()})</span>
+      <span class="ctip-idx">${av.length + mb.length} PILOT${av.length + mb.length === 1 ? '' : 'S'}</span>
+    </div>
+    <div class="ctip-body">
+      ${av.length || mb.length
+        ? av.map(r => row(r, 'var(--green-bright)', '✓')).join('') + mb.map(r => row(r, 'var(--gold-bright)', '~')).join('')
+        : '<div class="ctip-desc" style="color:var(--muted);">No pilots available for this hour.</div>'}
+    </div>
+  `;
+  tip.classList.remove('hidden');
+  void tip.offsetWidth;
+  const rect = el.getBoundingClientRect();
+  let left = Math.max(10, Math.min(window.innerWidth - tip.offsetWidth - 10, rect.left + rect.width / 2 - tip.offsetWidth / 2));
+  let top = rect.top - tip.offsetHeight - 8;
+  if (top < 10) top = rect.bottom + 8;
+  tip.style.left = `${Math.round(left)}px`;
+  tip.style.top = `${Math.round(top)}px`;
+  tip.classList.add('visible');
+};
+
+window.highlightSchWindow = function(idx) {
+  const w = window._schLastWindows?.[idx];
+  if (!w) return;
+  const set = new Set(w.keys);
+  _schHighlightWin = (_schHighlightWin && w.keys.every(k => _schHighlightWin.has(k))) ? null : set;
+  renderScheduler();
+};
+
+window.confirmSchWindow = async function(idx) {
+  if (!state.isAdmin || _schBoard === 'weekly') return;
+  const w = window._schLastWindows?.[idx];
+  const poll = getSchPolls().find(p => p.id === _schBoard);
+  if (!w || !poll) return;
+  try {
+    await upsertSchRow(poll.id, 'poll', { ...poll.data, status: 'CONFIRMED', confirmedWindow: { startMs: w.startMs, endMs: w.endMs } });
+    renderScheduler();
+  } catch (e) { alert('Confirm failed: ' + e.message); }
+};
+
+window.clearConfirmedWindow = async function() {
+  if (!state.isAdmin || _schBoard === 'weekly') return;
+  const poll = getSchPolls().find(p => p.id === _schBoard);
+  if (!poll) return;
+  const next = { ...poll.data, status: 'OPEN' };
+  delete next.confirmedWindow;
+  try { await upsertSchRow(poll.id, 'poll', next); renderScheduler(); } catch (e) { alert(e.message); }
+};
+
+window.copySchDiscord = function(btn) {
+  const wins = window._schLastWindows || [];
+  const poll = _schBoard === 'weekly' ? null : getSchPolls().find(p => p.id === _schBoard);
+  const lines = [`### 📅 GSC Schedule Consensus — ${poll ? poll.data?.title : 'Next 7 Days'}`];
+  if (!wins.length) {
+    lines.push('> No overlapping windows found yet.');
+  } else {
+    wins.forEach((w, i) => {
+      const sU = formatSlotMeta(w.startMs, 'utc'), eU = formatSlotMeta(w.endMs, 'utc');
+      const tsTag = ` (<t:${Math.floor(w.startMs / 1000)}:F>)`;
+      const names = [...w.coreAvail.map(p => p.data.name), ...w.coreMaybe.map(p => `${p.data.name}?`)].join(', ');
+      lines.push(`**${i === 0 ? '★ Best' : `#${i + 1}`}:** \`${sU.dateLabel} ${sU.hourLabel}–${eU.hourLabel} UTC\`${tsTag} — **${w.coreAvail.length} Confirmed**${w.coreMaybe.length ? `, ${w.coreMaybe.length} Maybe` : ''}`);
+      lines.push(`> Pilots: ${names}`);
+    });
+  }
+  navigator.clipboard?.writeText(lines.join('\n')).then(() => {
+    const orig = btn.textContent; btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = orig, 1400);
+  });
+};
+
+window.openSchPollModal = function(pollId = null) {
+  if (!state.isAdmin) return;
+  _schEditPollId = pollId;
+  const poll = pollId ? getSchPolls().find(p => p.id === pollId) : null;
+  const d = poll?.data || {};
+  const hrsOpts = Array.from({ length: 24 }, (_, h) => `<option value="${h}">${String(h).padStart(2, '0')}:00 UTC</option>`).join('');
+  document.getElementById('spm-hstart').innerHTML = hrsOpts;
+  document.getElementById('spm-hend').innerHTML = hrsOpts;
+
+  document.getElementById('spm-title').textContent = poll ? `EDIT POLL: ${d.title}` : 'NEW OPERATION POLL';
+  document.getElementById('spm-name').value = d.title || '';
+  document.getElementById('spm-start').value = d.startDate || new Date().toISOString().slice(0, 10);
+  document.getElementById('spm-days').value = String(d.days || 3);
+  document.getElementById('spm-hstart').value = String(d.hourStart ?? 15);
+  document.getElementById('spm-hend').value = String(d.hourEnd ?? 23);
+  document.getElementById('spm-note').value = d.note || '';
+  document.getElementById('spm-err').textContent = '';
+  document.getElementById('sch-poll-modal').classList.remove('hidden');
+};
+
+window.saveSchPoll = async function() {
+  if (!state.isAdmin) return;
+  const title = document.getElementById('spm-name').value.trim();
+  const startDate = document.getElementById('spm-start').value;
+  const errEl = document.getElementById('spm-err');
+  if (!title || !startDate) { errEl.textContent = 'Title and Start Date are required.'; return; }
+  const prev = _schEditPollId ? getSchPolls().find(p => p.id === _schEditPollId)?.data : null;
+  const id = _schEditPollId || ('poll_' + Date.now());
+  const dataObj = {
+    ...(prev || {}), title, startDate,
+    days: Number(document.getElementById('spm-days').value) || 3,
+    hourStart: Number(document.getElementById('spm-hstart').value),
+    hourEnd: Number(document.getElementById('spm-hend').value),
+    note: document.getElementById('spm-note').value.trim(),
+    status: prev?.status || 'OPEN'
+  };
+  const btn = document.getElementById('spm-save-btn');
+  btn.disabled = true;
+  try {
+    await upsertSchRow(id, 'poll', dataObj);
+    _schBoard = id;
+    loadDraftFromCurrentSelection();
+    closeModal('sch-poll-modal');
+    renderScheduler();
+  } catch (e) { errEl.textContent = e.message; }
+  finally { btn.disabled = false; }
+};
+
+window.deleteSchPoll = async function(pollId) {
+  if (!state.isAdmin || !confirm('Delete this Op Poll and all its responses permanently?')) return;
+  try {
+    const toDel = [pollId, ...schRows.filter(r => r.kind === 'response' && r.data?.pollId === pollId).map(r => r.id)];
+    for (const id of toDel) {
+      await fetch(`${SUPABASE_URL}/rest/v1/ops_schedule?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', headers: sbHeaders(false) });
+    }
+    await loadScheduler();
+    if (_schBoard === pollId) _schBoard = 'weekly';
+    loadDraftFromCurrentSelection();
+    renderScheduler();
+  } catch (e) { alert('Delete failed: ' + e.message); }
+};
+
+window.adminDeleteSchResp = async function(rowId) {
+  if (!state.isAdmin || !rowId || !confirm('Remove this pilot response?')) return;
+  try {
+    await fetch(`${SUPABASE_URL}/rest/v1/ops_schedule?id=eq.${encodeURIComponent(rowId)}`, { method: 'DELETE', headers: sbHeaders(false) });
+    await loadScheduler();
+    if (_schSelectedCharId && rowId.endsWith('_' + _schSelectedCharId)) loadDraftFromCurrentSelection();
+    renderScheduler();
+  } catch (e) { alert('Delete failed: ' + e.message); }
+};
+
 window.addEventListener('DOMContentLoaded', async () => {
   renderMsgRows();
   const restored = loadFormDraft();
   if (loadSavedSession()) {
     await fetchDossiers();
-    await loadCareerConfig(); await loadDispatchBoard(); await loadSecurityIntel(); await loadFleetRegistry(); await loadAdminTasks();
+    await loadCareerConfig(); await loadDispatchBoard(); await loadSecurityIntel(); await loadFleetRegistry(); await loadScheduler(); await loadAdminTasks();
     if (!restored && !document.getElementById('f-subject-id').value.trim()) {
       generateSubjectId();
     }
