@@ -4571,7 +4571,16 @@ window.resetForm = function() {
   renderMsgRows();
 };
 
-function switchTab(name) {
+const PUBLIC_TABS = ['dir', 'submit', 'careers', 'archives', 'dispatch', 'intel', 'fleet', 'schedule', 'dsace'];
+let _pendingRoute = null;
+
+function setUrlHashSafe(hashStr) {
+  try {
+    if (location.hash !== hashStr) history.replaceState(null, '', hashStr);
+  } catch (_) {}
+}
+
+function switchTab(name, updateHash = true) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
   document.querySelectorAll('.nav-dd').forEach(dd => {
     const items = [...dd.querySelectorAll('.nav-dd-item')];
@@ -4583,6 +4592,10 @@ function switchTab(name) {
     if (sub) sub.textContent = match ? `· ${match.dataset.short}` : '';
   });
   ['dir', 'submit', 'careers', 'archives', 'dispatch', 'intel', 'fleet', 'schedule', 'dsace', 'admin'].forEach(p => document.getElementById('panel-' + p).classList.toggle('hidden', p !== name));
+  if (updateHash && PUBLIC_TABS.includes(name)) {
+    const suffix = (name === 'schedule' && _schBoard && _schBoard !== 'weekly') ? `/${_schBoard}` : '';
+    setUrlHashSafe(`#${name}${suffix}`);
+  }
 }
 
 function updateAdminAlertTitle() {
@@ -4620,6 +4633,11 @@ function renderAll() {
   syncFormLocks();
   updateAdminAlertTitle();
   refreshAttentionIndicator();
+  if (_pendingRoute && PUBLIC_TABS.includes(_pendingRoute.tab)) {
+    const route = _pendingRoute;
+    _pendingRoute = null;
+    applyRouteTarget(route.tab, route.sub);
+  }
 }
 
 async function pollAdminAlerts() {
@@ -8224,8 +8242,33 @@ window.addEventListener('keydown', e => {
   }
 });
 
+function applyRouteTarget(tab, sub = '') {
+  switchTab(tab, false);
+  if (tab === 'schedule' && sub) {
+    if (sub === 'weekly' || getSchPolls().some(p => p.id === sub)) {
+      _schBoard = sub;
+      loadDraftFromCurrentSelection();
+      renderScheduler();
+    }
+  } else if (tab === 'dir' && sub) {
+    if (state.dossiers.some(x => x.id === sub && x.status === 'approved')) openReader(sub);
+  }
+}
+
 function checkAdminHash() {
-  if (location.hash.toLowerCase() === '#cmd') revealAdminAccess();
+  const raw = location.hash.replace(/^#/, '').trim();
+  if (raw.toLowerCase() === 'cmd') { revealAdminAccess(); return; }
+  const qTab = new URLSearchParams(location.search).get('tab') || '';
+  const targetStr = raw || qTab;
+  if (!targetStr) return;
+  const [tabRaw, sub] = targetStr.split('/');
+  const tab = (tabRaw || '').toLowerCase();
+  if (!PUBLIC_TABS.includes(tab)) return;
+  if (!state.authToken) {
+    _pendingRoute = { tab, sub: sub || '' };
+  } else {
+    applyRouteTarget(tab, sub || '');
+  }
 }
 window.addEventListener('hashchange', checkAdminHash);
 
@@ -8836,6 +8879,7 @@ window.selectSchBoard = id => {
   _schBoard = id; _schHighlightWin = null; _schFocusPilotId = null;
   loadDraftFromCurrentSelection();
   renderScheduler();
+  setUrlHashSafe(id && id !== 'weekly' ? `#schedule/${id}` : '#schedule');
 };
 window.toggleSchTz = () => { _schTz = _schTz === 'local' ? 'utc' : 'local'; renderScheduler(); };
 window.toggleSch24h = () => { _schWk24h = !_schWk24h; renderScheduler(); };
