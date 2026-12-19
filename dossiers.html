@@ -1068,67 +1068,77 @@
   .atm-status-seg button.active.s-done { border-color: rgba(16,185,129,0.55); color: var(--green-bright); }
   .adm-task-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 5px; padding-top: 4px; border-top: 1px dashed #18202f; }
 
-  /* Ops Scheduler (Native GSC Dual-Grid) */
-  .sch-rail-sep { font-family: Consolas, monospace; font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); padding: 8px 6px 4px; margin-top: 4px; border-top: 1px solid #18202f; }
+  /* Ops Scheduler (Studio Layout) */
+  .sch-head {
+    background: linear-gradient(135deg, #111622 0%, #0b0e15 100%);
+    border: 1px solid var(--border); border-left: 2px solid var(--gold);
+    border-radius: 8px; padding: 10px 15px; margin-bottom: 12px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.38);
+  }
+  .sch-studio { display: grid; grid-template-columns: 278px minmax(0, 1fr); gap: 14px; align-items: start; }
+  @media (max-width: 960px) { .sch-studio { grid-template-columns: 1fr; } }
+
+  .sch-rail { display: flex; flex-direction: column; gap: 10px; position: sticky; top: 80px; }
+  @media (max-width: 960px) { .sch-rail { position: static; } }
+
+  .sch-box { background: var(--panel); border: 1px solid #1e2738; border-radius: 8px; padding: 11px 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.32); display: flex; flex-direction: column; gap: 8px; }
+  .sch-box-hdr { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid #18202f; }
+  .sch-box-hdr strong { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.8px; color: #e2e8f0; display: flex; align-items: center; gap: 7px; }
+
+  .sch-id-card { display: flex; align-items: center; gap: 10px; background: #090d13; border: 1px solid #1f293a; border-left: 2px solid var(--gold); border-radius: 6px; padding: 8px 9px; }
+  .sch-id-img { width: 38px; height: 38px; border-radius: 5px; object-fit: cover; border: 1px solid #283447; background: var(--bg); flex-shrink: 0; }
+  .sch-id-locked { background: #090d13; border: 1px dashed #2b384e; border-radius: 6px; padding: 12px 10px; text-align: center; display: flex; flex-direction: column; gap: 7px; }
+  .sch-note-inp { width: 100%; background: #070a0f; border: 1px solid #1c2536; color: #f1f5f9; padding: 6px 9px; border-radius: 5px; font-size: 12px; transition: border-color 0.15s; }
+  .sch-note-inp:focus { outline: none; border-color: var(--gold); }
+
   .sch-pilot-pill { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 8px; border-radius: 5px; background: #090d13; border: 1px solid #192130; cursor: pointer; font-size: 12px; transition: border-color 0.14s, background 0.14s; }
   .sch-pilot-pill:hover, .sch-pilot-pill.active { border-color: var(--gold); background: #131a26; }
 
-  .sch-id-bar { background: var(--panel); border: 1px solid var(--border); border-left: 2px solid var(--gold); border-radius: 8px; padding: 9px 13px; margin-bottom: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.35); }
-  .sch-id-who { display: flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: wrap; }
-  .sch-id-img { width: 36px; height: 36px; border-radius: 5px; object-fit: cover; border: 1px solid #283447; background: var(--bg); flex-shrink: 0; }
-  .sch-id-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; flex: 1; justify-content: flex-end; min-width: 240px; }
-  .sch-note-inp { background: #080b10; border: 1px solid #1f293a; color: #f1f5f9; padding: 5px 9px; border-radius: 5px; font-size: 12px; min-width: 140px; max-width: 220px; flex: 1; height: 28px; }
-  .sch-note-inp:focus { outline: none; border-color: var(--gold); }
+  .sch-concl { background: var(--panel); border: 1px solid #1e2738; border-left: 2px solid var(--gold); border-radius: 8px; padding: 11px 14px; margin-bottom: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.3); }
+  .sch-concl.v-go { border-left-color: var(--green); }
+  .sch-win-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+  .sch-win-card { background: #090d13; border: 1px solid #1c2434; border-radius: 6px; padding: 6px 10px; cursor: pointer; transition: border-color 0.14s, background 0.14s, transform 0.12s; display: flex; flex-direction: column; gap: 2px; flex: 0 1 245px; min-width: 190px; }
+  .sch-win-card:hover { border-color: var(--gold); background: #101622; transform: translateY(-1px); }
+  .sch-win-card.active { border-color: var(--green); background: rgba(16,185,129,0.08); }
+
+  .sch-dual { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 12px; align-items: start; }
+  .sch-card { background: var(--panel); border: 1px solid #1e2738; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.35); min-width: 0; }
+  .sch-card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; background: #0c1017; border-bottom: 1px solid #1b2333; min-height: 41px; }
+  .sch-card-head strong { font-size: 11px; text-transform: uppercase; letter-spacing: 0.85px; color: #e2e8f0; display: flex; align-items: center; gap: 7px; }
 
   .sch-brush-grp { display: inline-flex; background: #070a0f; border: 1px solid #1d2638; border-radius: 5px; padding: 2px; gap: 2px; }
-  .sch-brush { background: transparent; border: 1px solid transparent; color: var(--muted); padding: 3px 9px; border-radius: 4px; font-size: 11px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.12s; white-space: nowrap; }
+  .sch-brush-grp.dim { opacity: 0.4; pointer-events: none; }
+  .sch-brush { background: transparent; border: 1px solid transparent; color: var(--muted); padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.12s; white-space: nowrap; }
   .sch-brush:hover { color: #f8fafc; }
   .sch-brush.active-2 { background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.65); color: var(--green-bright); }
   .sch-brush.active-1 { background: rgba(197,179,88,0.16); border-color: var(--gold); color: var(--gold-bright); }
   .sch-brush.active-0 { background: rgba(200,30,51,0.16); border-color: #e11d48; color: #fca5a5; }
 
-  .sch-concl { background: var(--panel); border: 1px solid #1e2738; border-left: 2px solid var(--gold); border-radius: 8px; padding: 10px 14px; margin-bottom: 10px; box-shadow: 0 4px 14px rgba(0,0,0,0.3); }
-  .sch-concl.v-go { border-left-color: var(--green); }
-  .sch-win-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-  .sch-win-card { background: #090d13; border: 1px solid #1c2434; border-radius: 6px; padding: 7px 11px; cursor: pointer; transition: border-color 0.14s, background 0.14s, transform 0.12s; display: flex; flex-direction: column; gap: 2px; flex: 0 1 255px; min-width: 195px; }
-  .sch-win-card:hover { border-color: var(--gold); background: #101622; transform: translateY(-1px); }
-  .sch-win-card.active { border-color: var(--green); background: rgba(16,185,129,0.08); }
+  .sch-grid-wrap { position: relative; overflow: auto; max-height: clamp(270px, calc(100vh - 305px), 600px); padding: 8px 11px 11px; background: #080b10; user-select: none; touch-action: none; scrollbar-width: thin; scrollbar-color: #273246 #080b10; }
+  .sch-lock-mask { position: absolute; inset: 0; z-index: 20; background: rgba(7,9,13,0.74); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px; transition: opacity 0.2s ease; }
+  .sch-lock-box { background: #0c1017; border: 1px solid #2b384e; border-top: 2px solid var(--gold); border-radius: 8px; padding: 18px 20px; max-width: 310px; text-align: center; box-shadow: 0 14px 36px rgba(0,0,0,0.75); animation: volPopIn 0.2s cubic-bezier(0.22,1,0.36,1); }
 
-  .sch-dual { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr)); gap: 12px; align-items: start; }
-  .sch-card { background: var(--panel); border: 1px solid #1e2738; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.35); min-width: 0; }
-  .sch-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; background: #0c1017; border-bottom: 1px solid #1b2333; }
-  .sch-card-head strong { font-size: 11px; text-transform: uppercase; letter-spacing: 0.85px; color: #e2e8f0; display: flex; align-items: center; gap: 7px; }
-
-  .sch-grid-wrap { position: relative; overflow: auto; max-height: clamp(230px, calc(100vh - 375px), 540px); padding: 8px 10px 10px; background: #080b10; user-select: none; touch-action: none; scrollbar-width: thin; scrollbar-color: #273246 #080b10; }
-  .sch-lock-mask { position: absolute; inset: 0; z-index: 20; background: rgba(7,9,13,0.72); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px; transition: opacity 0.2s ease; }
-  .sch-lock-box { background: #0c1017; border: 1px solid #2b384e; border-top: 2px solid var(--gold); border-radius: 8px; padding: 18px 20px; max-width: 330px; text-align: center; box-shadow: 0 14px 36px rgba(0,0,0,0.75); animation: volPopIn 0.2s cubic-bezier(0.22,1,0.36,1); }
-
-  .sch-table { display: grid; gap: 3px; }
+  .sch-table { display: grid; gap: 4px; }
   .sch-hdr-corner { position: sticky; top: 0; z-index: 5; background: #080b10; }
-  .sch-hdr-cell { position: sticky; top: 0; z-index: 5; background: #0b0f16; font-family: Consolas, monospace; font-size: 10.5px; font-weight: 700; color: #94a3b8; text-align: center; padding: 5px 2px; border-bottom: 1px solid #1e2738; border-radius: 3px 3px 0 0; white-space: nowrap; }
-  .sch-time-lbl { font-family: Consolas, monospace; font-size: 10px; color: var(--muted); display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; }
-
-  /* Matte tactical cells matching .mcell in Careers */
-  .sch-cell { position: relative; height: clamp(19px, 2.3vh, 24px); border-radius: 3px; border: 1px solid #192130; background: #090c12; cursor: pointer; display: flex; align-items: center; justify-content: center; font-family: Consolas, monospace; font-size: 10px; font-weight: 700; color: var(--muted); transition: background 0.08s ease, border-color 0.08s ease; overflow: hidden; }
-  .sch-cell:hover { border-color: var(--gold-bright); z-index: 2; }
+  .sch-hdr-cell { position: sticky; top: 0; z-index: 5; background: #0a0e14; font-family: Consolas, monospace; font-size: 10.5px; font-weight: 700; color: #8b9bb4; text-align: center; padding: 5px 2px 6px; border-bottom: 1px solid #1a2232; white-space: nowrap; }
   .sch-hdr-cell.is-today { color: var(--gold-bright); border-bottom-color: var(--gold); }
+  .sch-time-lbl { font-family: Consolas, monospace; font-size: 10px; color: #5b6b82; display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; }
+
+  .sch-cell { position: relative; height: clamp(20px, 2.4vh, 25px); border-radius: 4px; border: 1px solid #151c28; background: #0a0e14; cursor: pointer; display: flex; align-items: center; justify-content: center; font-family: Consolas, monospace; font-size: 10px; font-weight: 700; color: var(--muted); transition: background 0.08s ease, border-color 0.08s ease; overflow: hidden; }
+  .sch-cell:hover { border-color: var(--gold-bright); z-index: 2; }
   .sch-cell.off { background: transparent; border-color: transparent; cursor: default; pointer-events: none; }
-  .sch-cell.past { opacity: 0.25; cursor: default; pointer-events: none; background: #07090d; }
-  .sch-cell.st-2 { background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.52); color: #6ee7b7; }
+  .sch-cell.past { opacity: 0.24; cursor: default; pointer-events: none; background: #07090d; border-color: #10151f; }
+  .sch-cell.st-2 { background: rgba(16,185,129,0.18); border-color: rgba(16,185,129,0.5); color: #6ee7b7; }
   .sch-cell.st-2::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--green); }
-  .sch-cell.st-1 { background: rgba(197,179,88,0.11); border-color: rgba(197,179,88,0.45); color: var(--gold-bright); }
+  .sch-cell.st-1 { background: rgba(197,179,88,0.12); border-color: rgba(197,179,88,0.45); color: var(--gold-bright); }
   .sch-cell.st-1::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--gold); }
   .sch-cell.hl-win { box-shadow: inset 0 0 0 1px var(--gold-bright), 0 0 8px rgba(254,240,138,0.28); }
   .sch-cell.hl-pilot { box-shadow: inset 0 0 0 1px #93c5fd; }
 
   .sch-char-pick-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; background: #090d13; border: 1px solid #1c2434; border-radius: 6px; cursor: pointer; transition: border-color 0.12s, background 0.12s; }
   .sch-char-pick-row:hover { border-color: var(--gold); background: #121824; }
-
-  @media (max-width: 720px) {
-    .sch-id-actions { justify-content: flex-start; min-width: 0; width: 100%; }
-    .sch-note-inp { max-width: none; min-width: 120px; }
-    .sch-win-card { flex: 1 1 100%; }
-  }
+  .btn-sch-dirty { background: var(--crimson); border-color: var(--gold); color: var(--gold-bright); box-shadow: 0 0 12px rgba(197,179,88,0.25); }
 </style>
 </head>
 <body>
@@ -1658,10 +1668,10 @@
 	
 	<!-- TAB 4F: OPS SCHEDULER -->
     <div id="panel-schedule" class="hidden">
-      <div class="search-row" style="margin-bottom:12px; justify-content:space-between;">
-        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-          <strong style="color:#f8fafc; font-size:13.5px; letter-spacing:0.4px;" id="sch-top-title">Ops Scheduler</strong>
-          <span id="sch-top-sub" class="sub" style="margin:0;">Select an operation poll or the weekly roster baseline</span>
+      <div class="sch-head">
+        <div style="display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;">
+          <strong style="color:#f8fafc; font-size:14px; letter-spacing:0.4px;" id="sch-top-title">Next 7 Days</strong>
+          <span id="sch-top-sub" class="sub" style="margin:0;"></span>
         </div>
         <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
           <button type="button" class="btn btn-secondary btn-sm" id="btn-sch-tz" onclick="toggleSchTz()" title="Switch between your local time and UTC">Time: Local</button>
@@ -1670,36 +1680,37 @@
         </div>
       </div>
 
-      <div class="db-layout">
-        <!-- LEFT RAIL (MATCHES DISPATCH & FLEET) -->
-        <aside class="db-rail">
-          <div class="db-rail-hdr">
-            <strong>Schedules</strong>
-            <span class="sub" id="sch-polls-cnt">0</span>
-          </div>
-          <div id="sch-rail-list" style="display:flex; flex-direction:column; gap:3px; width:100%;"></div>
+      <div class="sch-studio">
+        <!-- LEFT RAIL: CHARACTER + SCHEDULES + PILOTS -->
+        <aside class="sch-rail">
+          <div class="sch-box" id="sch-char-box"></div>
 
-          <div class="sch-rail-sep" id="sch-resp-hdr">Logged Pilots (0)</div>
-          <div id="sch-resp-list" style="display:flex; flex-direction:column; gap:4px; width:100%; max-height:240px; overflow-y:auto;"></div>
+          <div class="sch-box">
+            <div class="sch-box-hdr">
+              <strong><span class="arc-sec-code">OPS</span> Schedules</strong>
+              <span class="arc-cnt" id="sch-polls-cnt">0</span>
+            </div>
+            <div id="sch-rail-list" style="display:flex; flex-direction:column; gap:3px;"></div>
+          </div>
+
+          <div class="sch-box">
+            <div class="sch-box-hdr">
+              <strong><span class="arc-sec-code">LOG</span> Pilots</strong>
+              <span class="arc-cnt" id="sch-resp-cnt">0</span>
+            </div>
+            <div id="sch-resp-list" style="display:flex; flex-direction:column; gap:4px; max-height:190px; overflow-y:auto;"></div>
+          </div>
         </aside>
 
         <!-- MAIN WORKSPACE -->
         <div>
-          <!-- CHARACTER IDENTITY & BRUSH BAR -->
-          <div class="sch-id-bar" id="sch-id-bar"></div>
-
-          <!-- CONCLUSION & RECOMMENDATIONS -->
           <div id="sch-concl" class="sch-concl"></div>
 
-          <!-- DUAL GRID: YOUR SCHEDULE + TEAM OVERLAP -->
           <div class="sch-dual">
             <div class="sch-card">
               <div class="sch-card-head">
                 <strong><span class="arc-sec-code">YOU</span> Your Availability</strong>
-                <div style="display:flex; align-items:center; gap:6px;">
-                  <span class="sub" style="margin:0;">Drag across hours</span>
-                  <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-sch-24h" style="padding:2px 7px; font-size:10.5px;" onclick="toggleSch24h()">24h</button>
-                </div>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;" id="sch-paint-tools"></div>
               </div>
               <div class="sch-grid-wrap">
                 <div id="sch-lock-mask" class="sch-lock-mask hidden"></div>
@@ -1710,7 +1721,11 @@
             <div class="sch-card">
               <div class="sch-card-head">
                 <strong><span class="arc-sec-code" style="color:var(--green-bright); border-color:rgba(16,185,129,0.35); background:rgba(16,185,129,0.08);">TEAM</span> Group Overlap</strong>
-                <span class="sub" style="margin:0;">Hover any cell for pilot breakdown</span>
+                <div style="display:flex; align-items:center; gap:10px; font-size:11px; color:var(--muted);">
+                  <span><span class="car-dot" style="background:rgba(16,185,129,0.45); border:1px solid var(--green);"></span>Avail</span>
+                  <span><span class="car-dot" style="background:rgba(197,179,88,0.4); border:1px solid var(--gold);"></span>Maybe</span>
+                  <span style="hidden-xs">· Hover cell</span>
+                </div>
               </div>
               <div class="sch-grid-wrap">
                 <div id="sch-team-table" class="sch-table"></div>
@@ -8544,9 +8559,54 @@ window.renderScheduler = function() {
   document.getElementById('sch-top-title').textContent = activePoll ? (activePoll.data?.title || 'Operation Poll') : 'Next 7 Days (Rolling)';
   document.getElementById('sch-top-sub').textContent = activePoll
     ? `${activePoll.data?.startDate || ''} · ${activePoll.data?.days || 3} days${activePoll.data?.note ? ' · ' + activePoll.data.note : ''}`
-    : 'Starts from today · Past days auto-delete & roll forward every day';
+    : 'Starts today · Past days roll off & auto-clean';
 
-  // 1. Left Rail: Boards + Logged Pilots
+  // 1. Character Card in Left Rail
+  const selectedChar = _schSelectedCharId ? state.dossiers.find(x => x.id === _schSelectedCharId && x.status === 'approved') : null;
+  if (_schSelectedCharId && !selectedChar) _schSelectedCharId = null;
+
+  const charBox = document.getElementById('sch-char-box');
+  if (!selectedChar) {
+    const lastId = localStorage.getItem(SCH_LAST_CHAR_KEY);
+    const lastChar = lastId ? state.dossiers.find(x => x.id === lastId && x.status === 'approved') : null;
+    charBox.innerHTML = `
+      <div class="sch-box-hdr">
+        <strong><span class="arc-sec-code">ID</span> Active Character</strong>
+        <span class="tag tag-gold" style="margin:0;">LOCKED</span>
+      </div>
+      <div class="sch-id-locked">
+        <div class="sub">Pick your character before marking hours so nobody's schedule gets overwritten.</div>
+        <button type="button" class="btn btn-sm" style="justify-content:center;" onclick="openSchCharModal()">Choose Character</button>
+        ${lastChar ? `<button type="button" class="btn btn-secondary btn-sm" style="justify-content:center;" onclick="resumeSchChar('${esc(lastChar.id)}')">Resume as ${esc(lastChar.data.name)}</button>` : ''}
+      </div>
+    `;
+  } else {
+    const cd = selectedChar.data;
+    charBox.innerHTML = `
+      <div class="sch-box-hdr">
+        <strong><span class="arc-sec-code">ID</span> Active Character</strong>
+        <div style="display:flex; gap:4px;">
+          <button type="button" class="db-ico-btn" style="color:var(--gold);" onclick="openSchCharModal()">Switch</button>
+          <button type="button" class="db-ico-btn" style="color:#ff94a4;" onclick="deselectSchChar()" title="Deselect & lock">Lock</button>
+        </div>
+      </div>
+      <div class="sch-id-card">
+        <img class="sch-id-img" src="${esc(imgOrDefault(cd.portraitUrl))}" alt="" onerror="this.src='${DEFAULT_PORTRAIT}'">
+        <div style="min-width:0; flex:1;">
+          <div style="font-weight:700; color:#f8fafc; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(cd.name)}</div>
+          <div class="sub" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(cd.position || '-')} · ${esc(cd.department || '-')}</div>
+        </div>
+      </div>
+      <input type="text" class="sch-note-inp" id="sch-char-note" placeholder="Optional note (e.g. Bringing Shetland)..." value="${esc(_schDraftNote)}" oninput="onSchNoteInput()">
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button type="button" class="btn btn-sm ${_schDirty ? 'btn-sch-dirty' : ''}" id="btn-sch-save" style="flex:1; justify-content:center;" ${_schDirty ? '' : 'disabled'} onclick="saveSchSchedule()">${_schDirty ? 'Save Schedule' : '✓ Saved'}</button>
+        ${_schDirty ? `<button type="button" class="btn btn-secondary btn-sm" onclick="discardSchDraft()" title="Discard unsaved edits">Undo</button>` : ''}
+        <button type="button" class="btn btn-secondary btn-sm" style="color:#ff94a4;" onclick="clearMySchDraft()" title="Clear all my hours">Clear</button>
+      </div>
+    `;
+  }
+
+  // 2. Schedules & Logged Pilots in Left Rail
   const rollingCount = schRows.filter(r => r.kind === 'weekly' && hasFutureSlots(r.data?.slots, nowHr)).length;
   document.getElementById('sch-polls-cnt').textContent = polls.length + 1;
   document.getElementById('sch-rail-list').innerHTML = `
@@ -8554,7 +8614,7 @@ window.renderScheduler = function() {
       <span>Next 7 Days</span>
       <span class="arc-cnt">${rollingCount}</span>
     </button>
-    ${polls.length ? '<div class="sch-rail-sep" style="margin-top:6px;">Operation Polls</div>' : ''}
+    ${polls.length ? '<div class="sch-rail-sep">Operation Polls</div>' : ''}
     ${polls.map(p => {
       const d = p.data || {};
       const cnt = schRows.filter(r => r.kind === 'response' && r.data?.pollId === p.id && Object.keys(r.data?.slots || {}).length > 0).length;
@@ -8574,73 +8634,33 @@ window.renderScheduler = function() {
   `;
 
   const { list: respList } = getActiveResponses();
-  document.getElementById('sch-resp-hdr').textContent = `Logged Pilots (${respList.length})`;
+  document.getElementById('sch-resp-cnt').textContent = respList.length;
   document.getElementById('sch-resp-list').innerHTML = respList.length ? respList.map(r => `
-    <div class="sch-pilot-pill ${_schFocusPilotId === r.dossier.id ? 'active' : ''}" onclick="toggleFocusSchPilot('${esc(r.dossier.id)}')" title="Click to highlight ${esc(r.dossier.data.name)}'s hours on Team Overlap">
+    <div class="sch-pilot-pill ${_schFocusPilotId === r.dossier.id ? 'active' : ''}" onclick="toggleFocusSchPilot('${esc(r.dossier.id)}')" title="Click to highlight ${esc(r.dossier.data.name)}'s hours">
       <div style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
         <strong style="color:#f1f5f9;">${esc(r.dossier.data.name)}</strong>
         <span class="sub" style="display:inline;"> · ${esc(r.dossier.data.department)}</span>
       </div>
       ${state.isAdmin ? `<button type="button" class="db-ico-btn" style="color:#ff94a4;" onclick="event.stopPropagation(); adminDeleteSchResp('${esc(r.rowId)}')" title="Remove response">×</button>` : ''}
     </div>
-  `).join('') : '<div class="sub" style="padding:4px 6px;">No pilots logged yet.</div>';
+  `).join('') : '<div class="sub" style="padding:2px 4px;">No pilots logged yet.</div>';
 
-  // 2. Character Identity & Action Bar
-  const selectedChar = _schSelectedCharId ? state.dossiers.find(x => x.id === _schSelectedCharId && x.status === 'approved') : null;
-  if (_schSelectedCharId && !selectedChar) _schSelectedCharId = null;
+  // 3. Paint Tools inside Your Availability Card Head
+  document.getElementById('sch-paint-tools').innerHTML = `
+    <div class="sch-brush-grp ${selectedChar ? '' : 'dim'}">
+      <button type="button" class="sch-brush ${_schBrush === 2 ? 'active-2' : ''}" onclick="setSchBrush(2)">Available</button>
+      <button type="button" class="sch-brush ${_schBrush === 1 ? 'active-1' : ''}" onclick="setSchBrush(1)">Maybe</button>
+      <button type="button" class="sch-brush ${_schBrush === 0 ? 'active-0' : ''}" onclick="setSchBrush(0)">Erase</button>
+    </div>
+    ${(_schBoard !== 'weekly' && selectedChar) ? `<button type="button" class="btn btn-secondary btn-sm" style="padding:2px 7px; font-size:10.5px;" onclick="importWeeklyIntoPoll()" title="Copy matching dates from Next 7 Days">Import 7-Day</button>` : ''}
+    ${_schBoard === 'weekly' ? `<button type="button" class="btn btn-secondary btn-sm" style="padding:2px 7px; font-size:10.5px;" onclick="toggleSch24h()">${_schWk24h ? 'Prime Hours' : 'Full 24h'}</button>` : ''}
+  `;
 
-  const idBar = document.getElementById('sch-id-bar');
-  if (!selectedChar) {
-    const lastId = localStorage.getItem(SCH_LAST_CHAR_KEY);
-    const lastChar = lastId ? state.dossiers.find(x => x.id === lastId && x.status === 'approved') : null;
-    idBar.innerHTML = `
-      <div class="sch-id-who">
-        <span class="tag tag-gold" style="margin:0;">LOCKED</span>
-        <div>
-          <div style="font-weight:700; color:#f8fafc;">Select Your Character</div>
-          <div class="sub">Required before you can enter availability</div>
-        </div>
-      </div>
-      <div class="sch-id-actions">
-        ${lastChar ? `<button type="button" class="btn btn-secondary btn-sm" onclick="resumeSchChar('${esc(lastChar.id)}')">Resume as ${esc(lastChar.data.name)}</button>` : ''}
-        <button type="button" class="btn btn-sm" onclick="openSchCharModal()">Choose Character</button>
-      </div>
-    `;
-  } else {
-    const cd = selectedChar.data;
-    idBar.innerHTML = `
-      <div class="sch-id-who">
-        <img class="sch-id-img" src="${esc(imgOrDefault(cd.portraitUrl))}" alt="" onerror="this.src='${DEFAULT_PORTRAIT}'">
-        <div style="min-width:0;">
-          <div style="font-weight:700; color:#f8fafc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(cd.name)}</div>
-          <div class="sub">${esc(cd.position || '-')} · ${esc(cd.department || '-')}</div>
-        </div>
-        <div style="display:flex; gap:5px; margin-left:4px; flex-shrink:0;">
-          <button type="button" class="btn btn-secondary btn-sm" onclick="openSchCharModal()">Switch</button>
-          <button type="button" class="btn btn-secondary btn-sm" style="color:#ff94a4;" onclick="deselectSchChar()" title="Deselect character and lock grid">Deselect</button>
-        </div>
-      </div>
-      <div class="sch-id-actions">
-        <div class="sch-brush-grp">
-          <button type="button" class="sch-brush ${_schBrush === 2 ? 'active-2' : ''}" onclick="setSchBrush(2)">Available</button>
-          <button type="button" class="sch-brush ${_schBrush === 1 ? 'active-1' : ''}" onclick="setSchBrush(1)">Maybe</button>
-          <button type="button" class="sch-brush ${_schBrush === 0 ? 'active-0' : ''}" onclick="setSchBrush(0)">Erase</button>
-        </div>
-        <input type="text" class="sch-note-inp" id="sch-char-note" placeholder="Optional note..." value="${esc(_schDraftNote)}" oninput="onSchNoteInput()">
-        ${_schBoard !== 'weekly' ? `<button type="button" class="btn btn-secondary btn-sm" onclick="importWeeklyIntoPoll()" title="Copy matching dates from Next 7 Days">Import 7-Day</button>` : ''}
-        <button type="button" class="btn btn-secondary btn-sm" onclick="clearMySchDraft()">Clear</button>
-        ${_schDirty ? `<button type="button" class="btn btn-secondary btn-sm" onclick="discardSchDraft()">Undo</button>` : ''}
-        <button type="button" class="btn btn-sm" id="btn-sch-save" ${_schDirty ? '' : 'disabled'} onclick="saveSchSchedule()">${_schDirty ? 'Save Schedule' : 'Saved'}</button>
-      </div>
-    `;
-  }
-
-  // 3. Timeline Generation
+  // 4. Timeline & Conclusions
   const timeline = _schBoard === 'weekly'
     ? getRollingWeekTimeline(_schTz, _schWk24h)
     : (activePoll ? getPollUtcTimestamps(activePoll.data).map(ms => ({ key: utcMsToKey(ms), ms })) : []);
 
-  // 4. Conclusions Card
   const concl = computeScheduleConclusions(timeline, respList);
   window._schLastWindows = concl.windows;
   const conclEl = document.getElementById('sch-concl');
@@ -8652,13 +8672,13 @@ window.renderScheduler = function() {
   };
 
   let summaryText = '';
-  if (concl.status === 'WAIT') summaryText = 'No upcoming availability logged yet. Select your character above and drag across your free hours.';
+  if (concl.status === 'WAIT') summaryText = 'No upcoming availability logged yet. Select your character on the left and drag across your free hours.';
   else if (concl.status === 'ONE') summaryText = `${respList[0].dossier.data.name} logged availability. Waiting for at least 1 more pilot to find overlapping times.`;
   else if (concl.status === 'NONE') summaryText = `${respList.length} pilots responded, but no shared time overlap was found yet.`;
   else {
     const b = concl.windows[0];
     const roles = [b.depts.log ? `${b.depts.log} Logistics` : '', b.depts.sec ? `${b.depts.sec} Security` : '', b.depts.exec ? `${b.depts.exec} Exec` : ''].filter(Boolean).join(' · ');
-    summaryText = `Best match: ${fmtWinLabel(b)} (${b.len}h) with ${b.coreAvail.length} confirmed${b.coreMaybe.length ? ` + ${b.coreMaybe.length} maybe` : ''}${roles ? ` (${roles})` : ''}.`;
+    summaryText = `Best match: ${fmtWinLabel(b)} (${b.len}h) — ${b.coreAvail.length} confirmed${b.coreMaybe.length ? ` + ${b.coreMaybe.length} maybe` : ''}${roles ? ` (${roles})` : ''}.`;
     if (b.depts.log > 0 && b.depts.sec === 0) summaryText += ' Note: No Security escort in this window.';
   }
 
@@ -8671,7 +8691,7 @@ window.renderScheduler = function() {
 
   conclEl.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-      <div style="font-size:12.5px; color:#e2e8f0;"><strong style="color:var(--gold-bright); margin-right:6px;">SCHEDULE CONCLUSION</strong>${esc(summaryText)}</div>
+      <div style="font-size:12.5px; color:#e2e8f0;"><strong style="color:var(--gold-bright); margin-right:6px;">CONCLUSION</strong>${esc(summaryText)}</div>
       <button type="button" class="btn btn-secondary btn-sm" onclick="copySchDiscord(this)">Copy Discord</button>
     </div>
     ${confHtml}
@@ -8689,11 +8709,7 @@ window.renderScheduler = function() {
     }).join('')}</div>` : ''}
   `;
 
-  // 5. Lock Mask + Grid Generation
-  const btn24h = document.getElementById('btn-sch-24h');
-  btn24h.classList.toggle('hidden', _schBoard !== 'weekly');
-  btn24h.textContent = _schWk24h ? 'Prime Hours' : 'Full 24h';
-
+  // 5. Lock Mask + Dual Grids
   const lockMask = document.getElementById('sch-lock-mask');
   if (!selectedChar) {
     const lastId = localStorage.getItem(SCH_LAST_CHAR_KEY);
@@ -8740,8 +8756,7 @@ window.renderScheduler = function() {
       }
     }
   } else {
-    const todayMeta = formatSlotMeta(Date.now(), _schTz);
-    todayColKey = todayMeta.dateKey;
+    todayColKey = formatSlotMeta(Date.now(), _schTz).dateKey;
     for (const t of timeline) {
       const m = formatSlotMeta(t.ms, _schTz);
       if (!colLabels.has(m.dateKey)) { cols.push(m.dateKey); colLabels.set(m.dateKey, m.shortDay); }
@@ -8793,9 +8808,9 @@ window.renderScheduler = function() {
       const tot = ov.av + ov.mb;
       const ratio = tot / maxOv;
       const bg = isPast ? '#07090d'
-        : (tot === 0 ? '#090c12'
+        : (tot === 0 ? '#0a0e14'
         : (ov.av > 0 ? `rgba(16, 185, 129, ${(0.12 + ratio * 0.42).toFixed(2)})` : `rgba(197, 179, 88, ${(0.12 + ratio * 0.35).toFixed(2)})`));
-      const bdr = isPast ? '#121824' : (tot === 0 ? '#192130' : (ov.av > 0 ? 'rgba(16,185,129,0.52)' : 'rgba(197,179,88,0.48)'));
+      const bdr = isPast ? '#10151f' : (tot === 0 ? '#151c28' : (ov.av > 0 ? 'rgba(16,185,129,0.52)' : 'rgba(197,179,88,0.48)'));
       const hlCls = [
         isPast ? 'past' : '',
         (!isPast && _schHighlightWin?.has(slot.key)) ? 'hl-win' : '',
@@ -8845,23 +8860,29 @@ const _stopSchDrag = () => { if (_schDragging) { _schDragging = false; renderSch
 window.addEventListener('pointerup', _stopSchDrag);
 window.addEventListener('pointercancel', _stopSchDrag);
 
+function markSchDirtyBtn() {
+  _schDirty = true;
+  const saveBtn = document.getElementById('btn-sch-save');
+  if (saveBtn) {
+    saveBtn.disabled = false;
+    saveBtn.textContent = 'Save Schedule';
+    saveBtn.classList.add('btn-sch-dirty');
+  }
+}
+
 function applyPaintToCell(el, val) {
   const key = el.dataset.ukey;
   if (!key) return;
   if (val === 0) delete _schDraftSlots[key];
   else _schDraftSlots[key] = val;
-  _schDirty = true;
+  markSchDirtyBtn();
   el.classList.remove('st-0', 'st-1', 'st-2');
   el.classList.add('st-' + val);
-  const saveBtn = document.getElementById('btn-sch-save');
-  if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Save Schedule'; }
 }
 
 window.onSchNoteInput = function() {
   _schDraftNote = document.getElementById('sch-char-note').value;
-  _schDirty = true;
-  const saveBtn = document.getElementById('btn-sch-save');
-  if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Save Schedule'; }
+  markSchDirtyBtn();
 };
 
 window.saveSchSchedule = async function() {
