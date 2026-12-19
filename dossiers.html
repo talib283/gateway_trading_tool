@@ -3084,7 +3084,7 @@ async function fetchDossiers(retried = false) {
   if (!state.authToken) { state.dossiers = []; return; }
   try {
     const filter = state.isAdmin ? '' : '&status=eq.approved';
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/dossiers?select=*&order=created_at.desc${filter}`, { headers: sbHeaders(false) });
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/dossiers?select=id,status,parent_id,data,created_at&order=created_at.desc${filter}`, { headers: sbHeaders(false) });
     if (res.status === 401 && !retried && await refreshSession()) {
       return fetchDossiers(true);
     }
@@ -3106,6 +3106,23 @@ async function fetchDossiers(retried = false) {
     } catch (_) {}
     setDbError('Could not reach: ' + e.message);
   }
+}
+
+async function fetchDossierRowById(id, retried = false) {
+  const res = await fetch(
+    `${SUPABASE_URL}/rest/v1/dossiers?id=eq.${encodeURIComponent(id)}&select=id,status,parent_id,data,created_at`,
+    { headers: sbHeaders(false) }
+  );
+  if (res.status === 401 && !retried && await refreshSession()) {
+    return fetchDossierRowById(id, true);
+  }
+  if (res.status === 401) {
+    adminLogout('Admin session expired — please log in again.');
+    throw new Error('Admin session expired — please log in again.');
+  }
+  if (!res.ok) throw new Error(await res.text());
+  const rows = await res.json();
+  return rows[0] || null;
 }
 
 async function createSubmission(dataObj, parentId = null) {
@@ -4057,8 +4074,9 @@ window.approveDossier = async function(id) {
     const cleanData = { ...item.data };
     delete cleanData._pendingKeyHash;
 
-    const parent = item.parent_id ? state.dossiers.find(p => p.id === item.parent_id) : null;
-    if (parent) {
+    if (item.parent_id) {
+      const parent = await fetchDossierRowById(item.parent_id);
+      if (!parent) throw new Error('Parent dossier no longer exists.');
       cleanData.career = parent.data?.career || null;
       cleanData.hasPasskey = !!(pendingHash || parent.data?.hasPasskey);
       cleanData.selfUpdateUnseen = false;
@@ -4436,6 +4454,17 @@ window.submitDossier = async function() {
   btn.disabled = true;
   try {
     if (state.editId && state.isAdmin) {
+      const freshItem = await fetchDossierRowById(state.editId);
+      if (freshItem?.data) {
+        data.career = freshItem.data.career || null;
+        data.hasPasskey = !!freshItem.data.hasPasskey;
+        if (freshItem.data.selfUpdateUnseen) {
+          data.selfUpdateUnseen = freshItem.data.selfUpdateUnseen;
+          if (freshItem.data.selfUpdatePrev) data.selfUpdatePrev = freshItem.data.selfUpdatePrev;
+          if (freshItem.data.selfUpdateSummary) data.selfUpdateSummary = freshItem.data.selfUpdateSummary;
+          if (freshItem.data.selfUpdatedAt) data.selfUpdatedAt = freshItem.data.selfUpdatedAt;
+        }
+      }
       await updateDossier(state.editId, { data });
       cancelEdit();
       msgEl.style.color = 'var(--green-bright)';
@@ -5026,6 +5055,27 @@ window.openVolOpEditor = function(branch = null, id = null) {
   document.getElementById('vol-edit-view').classList.remove('hidden');
 };
 
+let _cfgImportedAux = false;
+let _dirtyRosterLinks = new Set();
+
+async function fetchLatestCareerConfig(retried = false) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/career_config?id=eq.1&select=names`, { headers: sbHeaders(false) });
+  if (res.status === 401 && !retried && await refreshSession()) return fetchLatestCareerConfig(true);
+  if (res.status === 401) {
+    adminLogout('Admin session expired — please log in again.');
+    throw new Error('Admin session expired.');
+  }
+  if (!res.ok) throw new Error(await res.text());
+  const rows = await res.json();
+  return cloneCareerNames({ ...DEFAULT_CAREER_NAMES, ...(rows[0]?.names || careerNames) });
+}
+
+async function mutateCareerConfig(mutator) {
+  const latest = await fetchLatestCareerConfig();
+  mutator(latest);
+  await persistCareerConfigAll(latest);
+}
+
 async function persistCareerConfigAll(nextNames, retried = false) {
   let res = await fetch(`${SUPABASE_URL}/rest/v1/career_config?on_conflict=id`, {
     method: 'POST',
@@ -5052,7 +5102,6 @@ window.saveVolOp = async function() {
   const errEl = document.getElementById('ved-err');
   if (!title || !desc) { errEl.textContent = 'Title and Mission Description are required.'; return; }
 
-  const nextNames = cloneCareerNames(careerNames);
   const entry = {
     id: _volEdit?.id || ('ax_' + Date.now()),
     code: document.getElementById('ved-code').value.trim(),
@@ -5064,23 +5113,23 @@ window.saveVolOp = async function() {
     desc
   };
 
-  if (_volEdit) {
-    if (_volEdit.branch === newBranch) {
-      const idx = nextNames.aux[newBranch].findIndex(x => x.id === _volEdit.id);
-      if (idx >= 0) nextNames.aux[newBranch][idx] = entry;
-      else nextNames.aux[newBranch].push(entry);
-    } else {
-      nextNames.aux[_volEdit.branch] = nextNames.aux[_volEdit.branch].filter(x => x.id !== _volEdit.id);
-      nextNames.aux[newBranch].push(entry);
-    }
-  } else {
-    nextNames.aux[newBranch].push(entry);
-  }
-
   const btn = document.getElementById('ved-save-btn');
   btn.disabled = true; errEl.textContent = '';
   try {
-    await persistCareerConfigAll(nextNames);
+    await mutateCareerConfig(latest => {
+      if (_volEdit) {
+        if (_volEdit.branch === newBranch) {
+          const idx = latest.aux[newBranch].findIndex(x => x.id === _volEdit.id);
+          if (idx >= 0) latest.aux[newBranch][idx] = entry;
+          else latest.aux[newBranch].push(entry);
+        } else {
+          latest.aux[_volEdit.branch] = latest.aux[_volEdit.branch].filter(x => x.id !== _volEdit.id);
+          latest.aux[newBranch].push(entry);
+        }
+      } else {
+        latest.aux[newBranch].push(entry);
+      }
+    });
     showVolListView();
     renderVolOps();
   } catch (e) {
@@ -5092,22 +5141,21 @@ window.saveVolOp = async function() {
 
 window.toggleVolPaid = async function(branch, id) {
   if (!state.isAdmin) return;
-  const nextNames = cloneCareerNames(careerNames);
-  const item = nextNames.aux[branch]?.find(x => x.id === id);
-  if (!item) return;
-  item.status = /PAID/i.test(item.status) ? 'ACTIVE' : 'PAID';
   try {
-    await persistCareerConfigAll(nextNames);
+    await mutateCareerConfig(latest => {
+      const item = latest.aux[branch]?.find(x => x.id === id);
+      if (item) item.status = /PAID/i.test(item.status) ? 'ACTIVE' : 'PAID';
+    });
     renderVolOps();
   } catch (e) { alert('Update failed: ' + e.message); }
 };
 
 window.deleteVolOp = async function(branch, id) {
   if (!state.isAdmin || !confirm('Delete this Voluntary Assignment permanently?')) return;
-  const nextNames = cloneCareerNames(careerNames);
-  nextNames.aux[branch] = (nextNames.aux[branch] || []).filter(x => x.id !== id);
   try {
-    await persistCareerConfigAll(nextNames);
+    await mutateCareerConfig(latest => {
+      latest.aux[branch] = (latest.aux[branch] || []).filter(x => x.id !== id);
+    });
     renderVolOps();
   } catch (e) { alert('Delete failed: ' + e.message); }
 };
@@ -5227,16 +5275,19 @@ window.openCareerCell = function(id, track, idx) {
 window.saveCareerCell = async function(newStatus, overrideNote) {
   if (!_curCareerCell || !state.isAdmin) return;
   const { id, track, idx } = _curCareerCell;
-  const item = state.dossiers.find(x => x.id === id);
-  if (!item) return;
-  const c = normCareer(item.data.career);
+  if (!state.dossiers.some(x => x.id === id)) return;
+
   let note = overrideNote !== undefined ? String(overrideNote) : document.getElementById('ccm-note').value.trim();
   if ((newStatus === 0 || newStatus === 2) && overrideNote === undefined && /^\d+$/.test(note)) {
     note = '';
   }
-  c[track][idx] = { s: newStatus, n: note };
+
   try {
-    await updateDossier(id, { data: { ...item.data, career: c } });
+    const freshItem = await fetchDossierRowById(id);
+    if (!freshItem) throw new Error('Dossier no longer exists.');
+    const c = normCareer(freshItem.data?.career);
+    c[track][idx] = { s: newStatus, n: note };
+    await updateDossier(id, { data: { ...freshItem.data, career: c } });
     closeModal('career-cell-modal');
     renderCareers();
   } catch (e) { alert('Save failed: ' + e.message); }
@@ -5269,6 +5320,7 @@ function renderCareerCfgCards() {
 
 window.openCareerCfgModal = function() {
   if (!state.isAdmin) return;
+  _cfgImportedAux = false;
   _draftCareerNames = cloneCareerNames(careerNames);
   toggleCareerCfgBulk(false);
   toggleCareerCfgBB(false);
@@ -5468,7 +5520,7 @@ window.applyForumBBCodeImport = function() {
   }
 
   const auxHits = newAux.log.length + newAux.sec.length + newAux.strat.length;
-  if (auxHits > 0) _draftCareerNames.aux = newAux;
+  if (auxHits > 0) { _draftCareerNames.aux = newAux; _cfgImportedAux = true; }
 
   if (!careerHits && !auxHits) {
     msgBB.style.color = '#ff8093';
@@ -5483,54 +5535,30 @@ window.applyForumBBCodeImport = function() {
   msgEl.textContent = `Imported ${careerHits} Career mission(s) + ${auxHits} Auxiliary Op(s)! Click "Save Mission Titles" to commit.`;
 };
 
-window.saveCareerConfig = async function(retried = false) {
+window.saveCareerConfig = async function() {
   if (!state.isAdmin) return;
   const bulkWrap = document.getElementById('ccfg-bulk-wrap');
-  if (bulkWrap && !bulkWrap.classList.contains('hidden')) {
-    parseBulkTextIntoDraft();
-  } else {
-    syncInputsToDraftCareerNames();
-  }
+  if (bulkWrap && !bulkWrap.classList.contains('hidden')) parseBulkTextIntoDraft();
+  else syncInputsToDraftCareerNames();
 
-  const nextNames = cloneCareerNames(_draftCareerNames || careerNames);
+  const edited = cloneCareerNames(_draftCareerNames || careerNames);
   const msgEl = document.getElementById('ccfg-msg');
   const btn = document.getElementById('btn-save-cfg');
   if (btn) btn.disabled = true;
 
   try {
-    let res = await fetch(`${SUPABASE_URL}/rest/v1/career_config?on_conflict=id`, {
-      method: 'POST',
-      headers: { ...sbHeaders(true), Prefer: 'resolution=merge-duplicates,return=minimal' },
-      body: JSON.stringify({ id: 1, names: nextNames })
+    await mutateCareerConfig(latest => {
+      for (const k of Object.keys(DEFAULT_CAREER_NAMES)) latest[k] = edited[k];
+      if (_cfgImportedAux) latest.aux = edited.aux;
     });
-    if (res.status === 401 && !retried && await refreshSession()) {
-      res = await fetch(`${SUPABASE_URL}/rest/v1/career_config?on_conflict=id`, {
-        method: 'POST',
-        headers: { ...sbHeaders(true), Prefer: 'resolution=merge-duplicates,return=minimal' },
-        body: JSON.stringify({ id: 1, names: nextNames })
-      });
-    }
-    if (res.status === 401) {
-      closeModal('career-cfg-modal');
-      adminLogout();
-      alert('Admin session expired — please log in again.');
-      return;
-    }
-    careerNames = nextNames;
-    localStorage.setItem('GatewayCareerNames_v1', JSON.stringify(careerNames));
-    if (!res.ok) {
-      const errTxt = await res.text();
-      msgEl.style.color = 'var(--amber)';
-      msgEl.textContent = `Saved locally (Supabase error ${res.status}: ${errTxt.slice(0, 120)}).`;
-    } else {
-      msgEl.style.color = 'var(--green-bright)';
-      msgEl.textContent = 'Saved to Supabase for everyone!';
-    }
+    _cfgImportedAux = false;
+    msgEl.style.color = 'var(--green-bright)';
+    msgEl.textContent = 'Saved to Supabase for everyone!';
   } catch (e) {
-    careerNames = nextNames;
+    careerNames = edited;
     localStorage.setItem('GatewayCareerNames_v1', JSON.stringify(careerNames));
     msgEl.style.color = 'var(--amber)';
-    msgEl.textContent = 'Network error — saved locally: ' + e.message;
+    msgEl.textContent = 'Saved locally only (' + e.message.slice(0, 120) + ').';
   } finally {
     if (btn) btn.disabled = false;
   }
@@ -5821,6 +5849,7 @@ window.updateRosterLinkInput = function(id, field, val) {
   cur[field] = val.trim();
   if (!cur.acct && !cur.dossier) delete careerNames.rosterLinks[id];
   else careerNames.rosterLinks[id] = cur;
+  _dirtyRosterLinks.add(id);
   localStorage.setItem('GatewayCareerNames_v1', JSON.stringify(careerNames));
   document.getElementById('rl-msg').style.color = 'var(--amber)';
   document.getElementById('rl-msg').textContent = 'Unsaved — click Save Links';
@@ -5833,7 +5862,14 @@ window.saveRosterLinks = async function() {
   const msgEl = document.getElementById('rl-msg');
   btn.disabled = true;
   try {
-    await persistCareerConfigAll(cloneCareerNames(careerNames));
+    await mutateCareerConfig(latest => {
+      if (!latest.rosterLinks) latest.rosterLinks = {};
+      for (const id of _dirtyRosterLinks) {
+        if (careerNames.rosterLinks?.[id]) latest.rosterLinks[id] = careerNames.rosterLinks[id];
+        else delete latest.rosterLinks[id];
+      }
+    });
+    _dirtyRosterLinks.clear();
     msgEl.style.color = 'var(--green-bright)';
     msgEl.textContent = 'Saved to Supabase!';
   } catch (e) {
@@ -5865,6 +5901,7 @@ function renderRosterLinksEditor() {
 
 window.openRosterBBCodeModal = function(archiveOnly = false) {
   if (!state.isAdmin) return;
+  _dirtyRosterLinks.clear();
   const visBtn = document.getElementById('bb-sw-vis');
   const detBtn = document.getElementById('bb-sw-det');
   visBtn.textContent = 'Active Roster';
@@ -6011,6 +6048,29 @@ async function saveDispatchBoardToServer(retried = false) {
   }
   if (!res.ok) throw new Error(await res.text());
   return true;
+}
+
+async function fetchLatestDispatchBoard(retried = false) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/dispatch_board?id=eq.1&select=board`, { headers: sbHeaders(false) });
+  if (res.status === 401 && !retried && await refreshSession()) return fetchLatestDispatchBoard(true);
+  if (res.status === 401) {
+    adminLogout('Admin session expired — please log in again.');
+    throw new Error('Admin session expired.');
+  }
+  if (!res.ok) throw new Error(await res.text());
+  const rows = await res.json();
+  const b = rows[0]?.board || dispatchBoard;
+  return {
+    categories: Array.isArray(b.categories) ? b.categories.map(c => ({ ...c })) : [],
+    routes: Array.isArray(b.routes) ? b.routes.map(r => ({ ...r, legs: (r.legs || []).map(l => ({ ...l })) })) : []
+  };
+}
+
+async function mutateDispatchBoard(mutator) {
+  const latest = await fetchLatestDispatchBoard();
+  mutator(latest);
+  dispatchBoard = latest;
+  await saveDispatchBoardToServer();
 }
 
 function fmtCompactHr(v) {
@@ -6306,14 +6366,15 @@ window.saveDispatchCategory = async function() {
   const name = document.getElementById('dcm-name').value.trim();
   const desc = document.getElementById('dcm-desc').value.trim();
   if (!name) return alert('Category name is required.');
-  if (_dbEditCatId) {
-    const c = dispatchBoard.categories.find(x => x.id === _dbEditCatId);
-    if (c) { c.name = name; c.desc = desc; }
-  } else {
-    dispatchBoard.categories.push({ id: 'cat_' + Date.now(), name, desc });
-  }
   try {
-    await saveDispatchBoardToServer();
+    await mutateDispatchBoard(b => {
+      if (_dbEditCatId) {
+        const c = b.categories.find(x => x.id === _dbEditCatId);
+        if (c) { c.name = name; c.desc = desc; }
+      } else {
+        b.categories.push({ id: 'cat_' + Date.now(), name, desc });
+      }
+    });
     closeModal('dispatch-cat-modal');
     renderDispatchBoard();
   } catch (e) { alert('Save failed: ' + e.message); }
@@ -6321,11 +6382,18 @@ window.saveDispatchCategory = async function() {
 
 window.moveDispatchCat = async function(idx, delta) {
   if (!state.isAdmin) return;
-  const to = idx + delta;
-  if (to < 0 || to >= dispatchBoard.categories.length) return;
-  const arr = dispatchBoard.categories;
-  [arr[idx], arr[to]] = [arr[to], arr[idx]];
-  try { await saveDispatchBoardToServer(); renderDispatchBoard(); } catch (e) { alert(e.message); }
+  const catId = dispatchBoard.categories[idx]?.id;
+  if (!catId) return;
+  try {
+    await mutateDispatchBoard(b => {
+      const i = b.categories.findIndex(c => c.id === catId);
+      const to = i + delta;
+      if (i >= 0 && to >= 0 && to < b.categories.length) {
+        [b.categories[i], b.categories[to]] = [b.categories[to], b.categories[i]];
+      }
+    });
+    renderDispatchBoard();
+  } catch (e) { alert(e.message); }
 };
 
 window.deleteDispatchCat = async function(catId) {
@@ -6333,9 +6401,13 @@ window.deleteDispatchCat = async function(catId) {
   const c = dispatchBoard.categories.find(x => x.id === catId);
   const cnt = dispatchBoard.routes.filter(r => r.catId === catId).length;
   if (!confirm(`Delete category "${c?.name || catId}"${cnt ? ` and its ${cnt} route(s)` : ''}?`)) return;
-  dispatchBoard.categories = dispatchBoard.categories.filter(x => x.id !== catId);
-  dispatchBoard.routes = dispatchBoard.routes.filter(r => r.catId !== catId);
-  try { await saveDispatchBoardToServer(); renderDispatchBoard(); } catch (e) { alert(e.message); }
+  try {
+    await mutateDispatchBoard(b => {
+      b.categories = b.categories.filter(x => x.id !== catId);
+      b.routes = b.routes.filter(r => r.catId !== catId);
+    });
+    renderDispatchBoard();
+  } catch (e) { alert(e.message); }
 };
 
 // --- Admin Route Import, Parse & CRUD ---
@@ -6540,14 +6612,16 @@ window.saveDispatchRoute = async function() {
     updatedAt: `${dd}/${mm}/${now.getFullYear() - 1190} AS`,
     legs: _dbDraftLegs.filter(l => (l.fromName || '').trim() || (l.toName || '').trim())
   };
-  if (_dbEditRouteId) {
-    const idx = dispatchBoard.routes.findIndex(x => x.id === _dbEditRouteId);
-    if (idx >= 0) dispatchBoard.routes[idx] = obj;
-  } else {
-    dispatchBoard.routes.push(obj);
-  }
   try {
-    await saveDispatchBoardToServer();
+    await mutateDispatchBoard(b => {
+      if (_dbEditRouteId) {
+        const idx = b.routes.findIndex(x => x.id === _dbEditRouteId);
+        if (idx >= 0) b.routes[idx] = obj;
+        else b.routes.push(obj);
+      } else {
+        b.routes.push(obj);
+      }
+    });
     closeModal('dispatch-route-modal');
     renderDispatchBoard();
   } catch (e) { document.getElementById('drm-save-msg').textContent = e.message; }
@@ -6555,17 +6629,26 @@ window.saveDispatchRoute = async function() {
 
 window.moveDispatchRoute = async function(id, delta) {
   if (!state.isAdmin) return;
-  const idx = dispatchBoard.routes.findIndex(r => r.id === id);
-  const to = idx + delta;
-  if (idx < 0 || to < 0 || to >= dispatchBoard.routes.length) return;
-  [dispatchBoard.routes[idx], dispatchBoard.routes[to]] = [dispatchBoard.routes[to], dispatchBoard.routes[idx]];
-  try { await saveDispatchBoardToServer(); renderDispatchBoard(); } catch (e) { alert(e.message); }
+  try {
+    await mutateDispatchBoard(b => {
+      const idx = b.routes.findIndex(r => r.id === id);
+      const to = idx + delta;
+      if (idx >= 0 && to >= 0 && to < b.routes.length) {
+        [b.routes[idx], b.routes[to]] = [b.routes[to], b.routes[idx]];
+      }
+    });
+    renderDispatchBoard();
+  } catch (e) { alert(e.message); }
 };
 
 window.deleteDispatchRoute = async function(id) {
   if (!state.isAdmin || !confirm('Delete this route from the Dispatch Board?')) return;
-  dispatchBoard.routes = dispatchBoard.routes.filter(r => r.id !== id);
-  try { await saveDispatchBoardToServer(); renderDispatchBoard(); } catch (e) { alert(e.message); }
+  try {
+    await mutateDispatchBoard(b => {
+      b.routes = b.routes.filter(r => r.id !== id);
+    });
+    renderDispatchBoard();
+  } catch (e) { alert(e.message); }
 };
 
 window.openRouteInTerminal = function(id) {
