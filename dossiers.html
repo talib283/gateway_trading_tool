@@ -3541,12 +3541,14 @@ function buildUpdateDiffHtml(oldD, newD, heading = 'Changes Requested (Compared 
   </div>`;
 }
 
-window.openCareerForPerson = function(query) {
+window.openCareerForPerson = function(idOrQuery) {
   closeModal('reader-modal');
   switchTab('careers');
   document.getElementById('car-dept').value = 'ALL';
   document.getElementById('car-status').value = 'ALL';
-  document.getElementById('car-q').value = query || '';
+  const item = state.dossiers.find(x => x.id === idOrQuery);
+  const query = item ? (item.data?.subjectId || item.data?.name || '') : (idOrQuery || '');
+  document.getElementById('car-q').value = query;
   renderCareers();
 };
 
@@ -3591,7 +3593,7 @@ window.openReader = function(id) {
 
   const linksGridHtml = item.status === 'approved' ? `
     <div class="dossier-links-grid">
-      <button type="button" class="dossier-link-card" onclick="openCareerForPerson('${esc(d.subjectId || d.name)}')" title="Jump to ${esc(d.name)} in Careers Matrix">
+      <button type="button" class="dossier-link-card" onclick="openCareerForPerson('${esc(item.id)}')" title="Jump to ${esc(d.name)} in Careers Matrix">
         <div class="dossier-link-top">
           <span class="dossier-cell-lbl">Career Matrix</span>
           <span class="dossier-link-act">View Progress ↗</span>
