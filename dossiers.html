@@ -4981,7 +4981,7 @@ async function pollAdminAlerts() {
   }
   await refreshAttentionIndicator();
 }
-setInterval(pollAdminAlerts, 45000);
+setInterval(pollAdminAlerts, 90000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) pollAdminAlerts(); });
 
 document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => {
@@ -8170,7 +8170,7 @@ window.runDiagnostics = async function(includeWrites = false) {
 
   const dbPayloadBytes = tableSizes.reduce((s, [, b]) => s + b, 0);
   const pollBytes = (tableSizes.find(([k]) => k === 'dossiers')?.[1] || 0) + (tableSizes.find(([k]) => k === 'fleet_registry')?.[1] || 0);
-  const estEgressMoBytes = pollBytes * (3600 / 45) * 4 * 30; // est. if Admin tab is open ~4 hrs/day
+  const estEgressMoBytes = pollBytes * (3600 / 90) * 4 * 30; // est. if Admin tab is open ~4 hrs/day
 
   let lsBytes = 0;
   try {
@@ -8208,7 +8208,7 @@ window.runDiagnostics = async function(includeWrites = false) {
       </div>
       ${meterRow('Supabase JSON Payload (Est.)', dbPayloadBytes, 500 * 1048576, `Raw JSON only (actual DB adds small Postgres index overhead).${prevSnapCnt ? ` · ${prevSnapCnt} self-update snapshot(s) awaiting dismiss.` : ''}`)}
       ${meterRow('Browser localStorage (This Device)', lsBytes, 5 * 1048576, 'Offline caches, drafts, speaker presets & session tokens.')}
-      ${meterRow('Admin Poll Egress (4h/day × 30d)', estEgressMoBytes, 5 * 1073741824, `~${fmtBytes(pollBytes)} every 45s while an Admin tab is open & visible.`)}
+      ${meterRow('Admin Poll Egress (4h/day × 30d)', estEgressMoBytes, 5 * 1073741824, `~${fmtBytes(pollBytes)} every 90s while an Admin tab is open & visible.`)}
       ${pageBytes > 0 ? meterRow('Page Size (GitHub Pages)', pageBytes, 1024 * 1048576, 'Single HTML file footprint vs 1 GB published site limit.') : ''}
       <div style="display:flex; flex-wrap:wrap; gap:6px 12px; padding-top:6px; border-top:1px solid #18202f; font-family:Consolas,monospace; font-size:10.5px; color:var(--muted);">
         ${tableSizes.map(([nm, sz]) => `<span>${esc(nm)}: <strong style="color:#cbd5e1;">${esc(fmtBytes(sz))}</strong></span>`).join('')}
