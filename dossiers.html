@@ -2795,7 +2795,7 @@
       </div>
     </div>
     <div class="sub" style="margin-bottom:10px;">
-      Checks JWT session, read access on all 5 tables, RPC exposure, and caches. <strong>Test Write + Delete</strong> inserts a temporary test row and immediately deletes it.
+      Checks JWT session, read access on all 7 tables, RPC exposure, and caches. <strong>Test Write + Delete</strong> inserts a temporary test row and immediately deletes it.
     </div>
     <div id="diag-results" class="modal-scroll" style="display:flex; flex-direction:column; gap:6px;"></div>
   </div>
@@ -2897,6 +2897,40 @@
       </div>
       <div id="rl-list" style="max-height:190px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; padding-right:4px;"></div>
     </div>
+    <div id="bbcode-forum-banner" class="hidden" style="background:#090c12; border:1px solid #1e2738; border-radius:6px; padding:10px 12px; margin-bottom:10px; display:flex; flex-direction:column; gap:8px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+        <div style="display:flex; gap:5px; align-items:center;">
+          <button type="button" class="btn btn-sm" id="fb-mode-banner" onclick="switchForumModalMode('banner')">Header Banner PNG</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="fb-mode-sig" onclick="switchForumModalMode('sig')">Signature Slicer (700px)</button>
+        </div>
+        <div id="fb-hdr-actions" style="display:flex; gap:6px; align-items:center;">
+          <span class="sub" style="font-family:Consolas,monospace; margin:0;">1440×208 (2×)</span>
+          <button type="button" class="btn btn-sm" id="fb-dl-btn" onclick="downloadForumBannerPng()">Download PNG</button>
+        </div>
+      </div>
+
+      <!-- MODE A: CLEAN HEADER BANNER PNG -->
+      <div id="fb-banner-view">
+        <canvas id="fb-canvas" width="1440" height="208" style="width:100%; height:auto; display:block; border-radius:6px; background:#07090d;"></canvas>
+      </div>
+
+      <!-- MODE B: 700px SLICED SIGNATURE GENERATOR -->
+      <div id="fb-sig-view" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px;">
+          <span class="sub" style="margin:0;">1400×200 (2×) → displays seamlessly at <strong style="color:#e2e8f0;">700×100</strong>. Each slice links to its thread.</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <select id="fsig-count" onchange="onSigConfigChange()" style="background:var(--bg); border:1px solid var(--border); color:#e2e8f0; padding:4px 7px; border-radius:4px; font-size:11.5px;">
+              <option value="2">2 Link Slices</option>
+              <option value="3" selected>3 Link Slices</option>
+              <option value="4">4 Link Slices</option>
+            </select>
+            <button type="button" class="btn btn-sm" id="fsig-dl-all" onclick="downloadAllSigSlices()">Download All Slices</button>
+          </div>
+        </div>
+        <canvas id="fsig-canvas" width="1400" height="200" style="width:100%; height:auto; display:block; border-radius:6px; background:#07090d;"></canvas>
+        <div id="fsig-rows" style="display:flex; flex-direction:column; gap:5px; max-height:170px; overflow-y:auto; padding-right:2px;"></div>
+      </div>
+    </div>
     <pre id="bbcode-pre" class="modal-pre"></pre>
     <div style="display:flex; gap:8px; margin-top:10px;">
       <button class="btn" id="bbcode-copy-btn" onclick="copyBBCode()">Copy BBCode</button>
@@ -2930,7 +2964,10 @@ const state = {
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const closeModal = id => {
   document.getElementById(id).classList.add('hidden');
-  if (id === 'bbcode-modal') document.getElementById('bbcode-roster-links')?.classList.add('hidden');
+  if (id === 'bbcode-modal') {
+    document.getElementById('bbcode-roster-links')?.classList.add('hidden');
+    document.getElementById('bbcode-forum-banner')?.classList.add('hidden');
+  }
 };
 const imgOrDefault = url => (url && url.trim()) ? url.trim() : DEFAULT_PORTRAIT;
 const safeHref = u => /^https?:\/\//i.test(u) ? u : 'https://' + u;
@@ -4381,16 +4418,22 @@ window.exportDossiersJson = async function() {
   try { intelRows = await sbGetJson('security_intel?select=*&order=updated_at.desc'); } catch (e) { warnings.push('security_intel (used cache)'); }
   
   let fleetRowsBackup = fleetRows;
-try { fleetRowsBackup = await sbGetJson('fleet_registry?select=*&order=created_at.desc'); } catch (e) { warnings.push('fleet_registry (used cache)'); }
+  try { fleetRowsBackup = await sbGetJson('fleet_registry?select=*&order=created_at.desc'); } catch (e) { warnings.push('fleet_registry (used cache)'); }
+  let schRowsBackup = schRows;
+  try { schRowsBackup = await sbGetJson('ops_schedule?select=*&order=created_at.desc'); } catch (e) { warnings.push('ops_schedule (used cache)'); }
+  let adminTasksBackup = adminTasks;
+  try { adminTasksBackup = await sbGetJson('admin_tasks?select=*&order=created_at.desc'); } catch (e) { warnings.push('admin_tasks (used cache)'); }
 
   const bundle = {
-    _gscBackup: 2,
-	fleet_registry: fleetRowsBackup,
+    _gscBackup: 3,
     exportedAt: new Date().toISOString(),
     dossiers,
     career_config: { id: 1, names: cfgNames },
     dispatch_board: { id: 1, board: boardData },
-    security_intel: intelRows
+    security_intel: intelRows,
+    fleet_registry: fleetRowsBackup,
+    ops_schedule: schRowsBackup,
+    admin_tasks: adminTasksBackup
   };
 
   const stamp = new Date().toISOString().slice(0, 10);
@@ -4422,7 +4465,7 @@ window.restoreDossiersJson = async function(file) {
       return;
     }
 
-    if (!parsed || typeof parsed !== 'object' || (!parsed.dossiers && !parsed.career_config && !parsed.dispatch_board && !parsed.security_intel)) {
+    if (!parsed || typeof parsed !== 'object' || (!parsed.dossiers && !parsed.career_config && !parsed.dispatch_board && !parsed.security_intel && !parsed.fleet_registry && !parsed.ops_schedule && !parsed.admin_tasks)) {
       throw new Error('Unrecognized backup format.');
     }
 
@@ -4432,12 +4475,18 @@ window.restoreDossiersJson = async function(file) {
     const auxCount = aux.log.length + aux.sec.length + aux.strat.length;
     const rtCount = Array.isArray(parsed.dispatch_board?.board?.routes) ? parsed.dispatch_board.board.routes.length : 0;
     const secCount = Array.isArray(parsed.security_intel) ? parsed.security_intel.length : 0;
+    const fltCount = Array.isArray(parsed.fleet_registry) ? parsed.fleet_registry.length : 0;
+    const schCount = Array.isArray(parsed.ops_schedule) ? parsed.ops_schedule.length : 0;
+    const taskCount = Array.isArray(parsed.admin_tasks) ? parsed.admin_tasks.length : 0;
 
     const msg = `Restore Full Corp Backup into Supabase?\n\n` +
       `• Dossiers: ${dCount}\n` +
       `• Career Missions + Voluntary Ops: ${cfgNames ? `Yes (${auxCount} aux ops)` : 'Skipped'}\n` +
       `• Dispatch Board: ${parsed.dispatch_board?.board ? `Yes (${rtCount} routes)` : 'Skipped'}\n` +
-      `• Security Intel: ${secCount} entries`;
+      `• Security Intel: ${secCount} entries\n` +
+      `• Fleet Registry: ${fltCount} vessels\n` +
+      `• Ops Schedule: ${schCount} entries\n` +
+      `• Admin Worklist: ${taskCount} tasks`;
     if (!confirm(msg)) return;
 
     if (dCount) {
@@ -4461,13 +4510,24 @@ window.restoreDossiersJson = async function(file) {
     if (secCount) {
       await sbUpsertJson('security_intel?on_conflict=id', parsed.security_intel);
     }
-	if (Array.isArray(parsed.fleet_registry) && parsed.fleet_registry.length) {
-  await sbUpsertJson('fleet_registry?on_conflict=id', parsed.fleet_registry);
-}
+    if (fltCount) {
+      await sbUpsertJson('fleet_registry?on_conflict=id', parsed.fleet_registry);
+    }
+    if (schCount) {
+      await sbUpsertJson('ops_schedule?on_conflict=id', parsed.ops_schedule);
+    }
+    let taskWarn = '';
+    if (taskCount) {
+      try {
+        await sbUpsertJson('admin_tasks?on_conflict=id', parsed.admin_tasks);
+      } catch (te) {
+        taskWarn = '\n(Note: admin_tasks restore skipped — ' + te.message + ')';
+      }
+    }
 
-    await Promise.all([fetchDossiers(), loadCareerConfig(), loadDispatchBoard(), loadSecurityIntel(), loadFleetRegistry(), loadScheduler()]);
+    await Promise.all([fetchDossiers(), loadCareerConfig(), loadDispatchBoard(), loadSecurityIntel(), loadFleetRegistry(), loadScheduler(), loadAdminTasks()]);
     renderAll();
-    alert(`Full Corp Restore complete!\n(${dCount} dossiers, ${auxCount} aux ops, ${rtCount} dispatch routes, ${secCount} intel entries)`);
+    alert(`Full Corp Restore complete!\n(${dCount} dossiers, ${auxCount} aux ops, ${rtCount} dispatch routes, ${secCount} intel, ${fltCount} fleet, ${schCount} schedule, ${taskCount} tasks)${taskWarn}`);
   } catch (e) {
     alert('Restore failed: ' + e.message);
   } finally {
@@ -4900,12 +4960,19 @@ async function pollAdminAlerts() {
   if (state.isAdmin) {
     try {
       const prevKey = state.dossiers.map(x => `${x.id}:${x.status}:${!!x.data?.selfUpdateUnseen}:${x.data?.selfUpdatedAt || ''}`).join('|');
-      await fetchDossiers();
+      const prevFleetKey = fleetRows.map(x => `${x.id}:${x.approval_status || ''}:${x.parent_id || ''}:${x.updated_at || ''}`).join('|');
+      await Promise.all([fetchDossiers(), loadFleetRegistry()]);
       const nextKey = state.dossiers.map(x => `${x.id}:${x.status}:${!!x.data?.selfUpdateUnseen}:${x.data?.selfUpdatedAt || ''}`).join('|');
+      const nextFleetKey = fleetRows.map(x => `${x.id}:${x.approval_status || ''}:${x.parent_id || ''}:${x.updated_at || ''}`).join('|');
+      const dosChanged = prevKey !== nextKey;
+      const fltChanged = prevFleetKey !== nextFleetKey;
       updateAdminAlertTitle();
-      if (prevKey !== nextKey && !state.editId && !state.updateTargetId) {
-        renderDirectory();
-        renderCareers();
+      if ((dosChanged || fltChanged) && !state.editId && !state.updateTargetId) {
+        if (dosChanged) {
+          renderDirectory();
+          renderCareers();
+        }
+        if (fltChanged) renderFleetRegistry();
         renderAdmin();
       }
     } catch (_) {}
@@ -7709,7 +7776,7 @@ function renderDsaceSpeakers(rows) {
     const cfg = dsaSpeakers[spk] || { color: '#968d6e', alias: '', enabled: true };
     const isOn = cfg.enabled !== false;
     const safeSpk = esc(spk);
-    const jsSpk = spk.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    const jsSpk = esc(spk.replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
     return `<div class="dsa-spk-card ${isOn ? '' : 'muted'}" style="--spk-col:${esc(cfg.color)};">
       <div class="dsa-spk-top">
         <span class="dsa-spk-name" title="${safeSpk}">${safeSpk}</span>
@@ -7989,14 +8056,15 @@ window.runDiagnostics = async function(includeWrites = false) {
     push(false, 'Auth JWT Session', 'Could not decode token: ' + e.message);
   }
 
-  // 2. Read checks on all 5 tables
+  // 2. Read checks on all 7 tables
   const tables = [
     ['dossiers', 'dossiers?select=id,status,created_at&limit=500'],
     ['career_config', 'career_config?id=eq.1&select=id,names'],
     ['dispatch_board', 'dispatch_board?id=eq.1&select=id,board'],
     ['security_intel', 'security_intel?select=id,kind,updated_at&limit=500'],
     ['fleet_registry', 'fleet_registry?select=id,created_at,updated_at&limit=500'],
-    ['ops_schedule', 'ops_schedule?select=id,kind,updated_at&limit=500']
+    ['ops_schedule', 'ops_schedule?select=id,kind,updated_at&limit=500'],
+    ['admin_tasks', 'admin_tasks?select=id,created_at,updated_at&limit=500']
   ];
   for (const [name, path] of tables) {
     try {
@@ -8030,7 +8098,7 @@ window.runDiagnostics = async function(includeWrites = false) {
   }
 
   // 4. Local cache check
-  const cacheKeys = [DOSSIERS_CACHE_KEY, 'GatewayCareerNames_v1', DISPATCH_LOCAL_KEY, INTEL_CACHE_KEY, FLEET_CACHE_KEY];
+  const cacheKeys = [DOSSIERS_CACHE_KEY, 'GatewayCareerNames_v1', DISPATCH_LOCAL_KEY, INTEL_CACHE_KEY, FLEET_CACHE_KEY, SCH_CACHE_KEY, ADMIN_TASKS_CACHE_KEY];
   const cachedCnt = cacheKeys.filter(k => !!localStorage.getItem(k)).length;
   push(cachedCnt === cacheKeys.length, 'Local Offline Caches', `${cachedCnt}/${cacheKeys.length} localStorage caches populated`);
 
@@ -9726,6 +9794,7 @@ function normForumPortal(fp) {
     id: String(x?.id || ('fs_' + Math.random().toString(36).slice(2, 8))),
     title: String(x?.title || ''),
     url: String(x?.url || ''),
+    bannerUrl: String(x?.bannerUrl || ''),
     tag: String(x?.tag || ''),
     author: String(x?.author || ''),
     desc: String(x?.desc || ''),
@@ -9742,9 +9811,10 @@ function normForumPortal(fp) {
     pinned: !!x?.pinned
   }));
   if (!fp || typeof fp !== 'object') {
-    return { subforums: [], threads: mkThr(DEFAULT_FORUM_PORTAL.threads) };
+    return { bannerUrl: '', subforums: [], threads: mkThr(DEFAULT_FORUM_PORTAL.threads) };
   }
   return {
+    bannerUrl: String(fp.bannerUrl || ''),
     subforums: mkSub(fp.subforums),
     threads: Array.isArray(fp.threads) ? mkThr(fp.threads) : mkThr(DEFAULT_FORUM_PORTAL.threads)
   };
@@ -10046,7 +10116,10 @@ window.saveForumItem = async function() {
       const arr = kind === 'subforum' ? fp.subforums : fp.threads;
       if (_frmEdit) {
         const idx = arr.findIndex(x => x.id === _frmEdit.id);
-        if (idx >= 0) arr[idx] = entry; else arr.push(entry);
+        if (idx >= 0) {
+          if (kind === 'subforum' && arr[idx].bannerUrl) entry.bannerUrl = arr[idx].bannerUrl;
+          arr[idx] = entry;
+        } else arr.push(entry);
       } else {
         arr.push(entry);
       }
@@ -10184,8 +10257,168 @@ ${rows || '[tr][td][size=10][color=#616470]No threads listed.[/color][/size][/td
 [/table]`;
 }
 
-window.openForumBBCodeModal = function() {
-  if (!state.isAdmin) return;
+function _canvasRoundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  if (ctx.roundRect) { ctx.roundRect(x, y, w, h, r); return; }
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function _loadCorsLogo(url) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = url + (url.includes('?') ? '&' : '?') + 'cors=1';
+  });
+}
+
+let _fbLogoCache = null;
+let _fbModalMode = 'banner';
+let _fsigSlices = []; // [{ threadId, label, linkUrl, imgUrl }]
+
+async function ensureBannerLogo() {
+  if (_fbLogoCache === null) {
+    _fbLogoCache = await _loadCorsLogo('https://i.imgur.com/nVQIztp.png');
+  }
+  return _fbLogoCache;
+}
+
+function _drawLogoHQ(ctx, img, boxX, boxY, maxW, maxH) {
+  if (!img || !img.naturalWidth || !img.naturalHeight) return;
+  const scale = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight);
+  const dw = Math.max(1, Math.round(img.naturalWidth * scale));
+  const dh = Math.max(1, Math.round(img.naturalHeight * scale));
+  const dx = Math.round(boxX + (maxW - dw) / 2);
+  const dy = Math.round(boxY + (maxH - dh) / 2);
+
+  // Progressive 2x step-downscaling (mipmap) for razor-sharp anti-aliased edges
+  let src = img;
+  let sw = img.naturalWidth;
+  let sh = img.naturalHeight;
+  while (sw > dw * 1.8 && sh > dh * 1.8) {
+    const nw = Math.max(dw, Math.round(sw * 0.5));
+    const nh = Math.max(dh, Math.round(sh * 0.5));
+    const step = document.createElement('canvas');
+    step.width = nw;
+    step.height = nh;
+    const sctx = step.getContext('2d');
+    sctx.imageSmoothingEnabled = true;
+    sctx.imageSmoothingQuality = 'high';
+    sctx.drawImage(src, 0, 0, sw, sh, 0, 0, nw, nh);
+    src = step;
+    sw = nw;
+    sh = nh;
+  }
+
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(src, 0, 0, sw, sh, dx, dy, dw, dh);
+  ctx.restore();
+}
+
+async function renderForumBannerCanvas(meta) {
+  const cv = document.getElementById('fb-canvas');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const W = 1440, H = 208, R = 20;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.save();
+  _canvasRoundRect(ctx, 1, 1, W - 2, H - 2, R);
+  ctx.clip();
+
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#111622');
+  bg.addColorStop(0.65, '#0a0e15');
+  bg.addColorStop(1, '#160c12');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  const glow = ctx.createRadialGradient(W - 140, 20, 10, W - 140, 20, 420);
+  glow.addColorStop(0, 'rgba(200, 30, 51, 0.22)');
+  glow.addColorStop(1, 'rgba(200, 30, 51, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+
+  const sheen = ctx.createLinearGradient(320, 0, 960, H);
+  sheen.addColorStop(0, 'rgba(255,255,255,0)');
+  sheen.addColorStop(0.45, 'rgba(197,179,88,0.035)');
+  sheen.addColorStop(0.50, 'rgba(255,255,255,0.055)');
+  sheen.addColorStop(0.55, 'rgba(200,30,51,0.03)');
+  sheen.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = sheen;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.06)';
+  ctx.fillRect(0, 0, W, 2);
+
+  const accCol = meta.accent === 'gold' ? '#c5b358'
+    : (meta.accent === 'steel' ? '#60a5fa'
+    : (meta.accent === 'green' ? '#10b981' : '#c81e33'));
+  ctx.fillStyle = accCol;
+  ctx.fillRect(0, 0, 6, H);
+
+  const logo = await ensureBannerLogo();
+  if (logo) {
+    ctx.save();
+    ctx.globalAlpha = 0.055;
+    _drawLogoHQ(ctx, logo, W - 275, -24, 260, 260);
+    ctx.restore();
+  }
+
+  const ex = 44, ey = 44, es = 120;
+  const eGrad = ctx.createRadialGradient(ex + es / 2, ey + es / 2 - 6, 8, ex + es / 2, ey + es / 2, es * 0.65);
+  eGrad.addColorStop(0, '#1b2230');
+  eGrad.addColorStop(1, '#080b10');
+  _canvasRoundRect(ctx, ex, ey, es, es, 18);
+  ctx.fillStyle = eGrad;
+  ctx.fill();
+  ctx.strokeStyle = '#2c384e';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  if (logo) {
+    // Subtle crimson aura behind the logo (keeps edges sharp)
+    const aura = ctx.createRadialGradient(ex + es / 2, ey + es / 2, 4, ex + es / 2, ey + es / 2, es * 0.45);
+    aura.addColorStop(0, 'rgba(200, 30, 51, 0.28)');
+    aura.addColorStop(1, 'rgba(200, 30, 51, 0)');
+    ctx.fillStyle = aura;
+    ctx.fillRect(ex + 2, ey + 2, es - 4, es - 4);
+    _drawLogoHQ(ctx, logo, ex + 10, ey + 10, es - 20, es - 20);
+  }
+
+  const tx = ex + es + 30;
+  const maxTextW = W - tx - 64;
+
+  ctx.textBaseline = 'top';
+  ctx.font = '700 20px Consolas, "Courier New", monospace';
+  ctx.fillStyle = '#c5b358';
+  ctx.fillText(String(meta.eyebrow || '').toUpperCase(), tx, 50, maxTextW);
+
+  ctx.font = '700 40px "Segoe UI", system-ui, -apple-system, sans-serif';
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillText(String(meta.title || ''), tx, 80, maxTextW);
+
+  ctx.font = '500 22px "Segoe UI", system-ui, -apple-system, sans-serif';
+  ctx.fillStyle = '#8b9bb4';
+  ctx.fillText(String(meta.sub || ''), tx, 134, maxTextW);
+
+  ctx.restore();
+
+  _canvasRoundRect(ctx, 1, 1, W - 2, H - 2, R);
+  ctx.strokeStyle = '#222c3e';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+function buildForumFullBBCode() {
   const fp = getForumPortal();
   const curSub = _frmCurBoard !== 'root' ? fp.subforums.find(s => s.id === _frmCurBoard) : null;
   const boardSub = curSub ? curSub.title : 'Gateway Shipping Company';
@@ -10193,16 +10426,436 @@ window.openForumBBCodeModal = function() {
   const pinned = boardThreads.filter(x => x.pinned);
   const normal = boardThreads.filter(x => !x.pinned);
 
-  const bb = [
+  return [
     buildForumTableBBCode(pinned, 'Pinned Sources', boardSub, 'Priority'),
     buildForumTableBBCode(normal, 'Other Sources', boardSub, 'Directory')
   ].join('\n\n');
+}
+
+window.downloadForumBannerPng = function() {
+  const cv = document.getElementById('fb-canvas');
+  if (!cv) return;
+  const btn = document.getElementById('fb-dl-btn');
+  const fp = getForumPortal();
+  const curSub = _frmCurBoard !== 'root' ? fp.subforums.find(s => s.id === _frmCurBoard) : null;
+  const slug = curSub ? curSub.title.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') : 'main';
+  try {
+    const a = document.createElement('a');
+    a.href = cv.toDataURL('image/png');
+    a.download = `gsc_forum_banner_${slug || 'main'}_2x.png`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    const orig = btn.textContent;
+    btn.textContent = 'Downloaded!';
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  } catch (e) {
+    alert('Could not export PNG (CORS blocked emblem image).');
+  }
+};
+
+// --- 700px SLICED SIGNATURE GENERATOR ---
+function getSigLayout(nLinks) {
+  // Exact integers totaling 700px at 1× (1400px at 2×)
+  if (nLinks === 2) return [340, 180, 180];
+  if (nLinks === 4) return [240, 115, 115, 115, 115];
+  return [280, 140, 140, 140]; // 3 link slices
+}
+
+function shortSigLabel(title) {
+  return String(title || 'LINK')
+    .replace(/^GSC\|\s*[-–—]\s*/i, '')
+    .replace(/^KP\s*[-–—]\s*/i, '')
+    .trim()
+    .toUpperCase()
+    .slice(0, 16);
+}
+
+function initSigSlices(nLinks) {
+  const fp = getForumPortal();
+  const pool = [...fp.threads.filter(x => x.pinned), ...fp.threads.filter(x => !x.pinned)];
+  const totalSlices = nLinks + 1; // slice 0 = brand, 1..N = links
+  const prev = _fsigSlices.slice();
+  const next = [];
+  for (let i = 0; i < totalSlices; i++) {
+    if (prev[i]) { next.push(prev[i]); continue; }
+    if (i === 0) {
+      const mainThr = pool[0];
+      next.push({ label: 'GATEWAY SHIPPING', sub: 'GSC|', linkUrl: mainThr?.url || '', imgUrl: '' });
+    } else {
+      const thr = pool[i] || pool[i - 1];
+      next.push({
+        threadId: thr?.id || '',
+        label: thr ? shortSigLabel(thr.title) : `LINK ${i}`,
+        sub: thr?.tag || '',
+        linkUrl: thr?.url || '',
+        imgUrl: ''
+      });
+    }
+  }
+  _fsigSlices = next;
+}
+
+async function renderSigCanvas() {
+  const cv = document.getElementById('fsig-canvas');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const nLinks = Number(document.getElementById('fsig-count')?.value) || 3;
+  const widths1x = getSigLayout(nLinks);
+  const W = 1400, H = 200, R = 16;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.save();
+  _canvasRoundRect(ctx, 1, 1, W - 2, H - 2, R);
+  ctx.clip();
+
+  // Seamless continuous background across ALL slices
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#111622');
+  bg.addColorStop(0.55, '#0a0e15');
+  bg.addColorStop(1, '#160c12');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  const glow = ctx.createRadialGradient(W - 80, H / 2, 10, W - 80, H / 2, 460);
+  glow.addColorStop(0, 'rgba(200, 30, 51, 0.22)');
+  glow.addColorStop(1, 'rgba(200, 30, 51, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+
+  const sheen = ctx.createLinearGradient(260, 0, 1020, H);
+  sheen.addColorStop(0, 'rgba(255,255,255,0)');
+  sheen.addColorStop(0.47, 'rgba(197,179,88,0.035)');
+  sheen.addColorStop(0.50, 'rgba(255,255,255,0.055)');
+  sheen.addColorStop(0.53, 'rgba(200,30,51,0.03)');
+  sheen.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = sheen;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.06)';
+  ctx.fillRect(0, 0, W, 2);
+
+  // Crimson left edge bar on Slice 0
+  ctx.fillStyle = '#c81e33';
+  ctx.fillRect(0, 0, 6, H);
+
+  const logo = await ensureBannerLogo();
+
+  // Slice 0: Brand emblem + title
+  const w0 = widths1x[0] * 2;
+  const ex = 30, ey = 46, es = 108;
+  const eGrad = ctx.createRadialGradient(ex + es / 2, ey + es / 2 - 4, 8, ex + es / 2, ey + es / 2, es * 0.65);
+  eGrad.addColorStop(0, '#1b2230');
+  eGrad.addColorStop(1, '#080b10');
+  _canvasRoundRect(ctx, ex, ey, es, es, 16);
+  ctx.fillStyle = eGrad;
+  ctx.fill();
+  ctx.strokeStyle = '#2c384e';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  if (logo) {
+    const aura = ctx.createRadialGradient(ex + es / 2, ey + es / 2, 4, ex + es / 2, ey + es / 2, es * 0.45);
+    aura.addColorStop(0, 'rgba(200, 30, 51, 0.28)');
+    aura.addColorStop(1, 'rgba(200, 30, 51, 0)');
+    ctx.fillStyle = aura;
+    ctx.fillRect(ex + 2, ey + 2, es - 4, es - 4);
+    _drawLogoHQ(ctx, logo, ex + 8, ey + 8, es - 16, es - 16);
+  }
+
+  const s0 = _fsigSlices[0] || { label: 'GATEWAY SHIPPING', sub: 'GSC|' };
+  const bx = ex + es + 22;
+  const bMaxW = w0 - bx - 18;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.font = '700 18px Consolas, "Courier New", monospace';
+  ctx.fillStyle = '#c5b358';
+  ctx.fillText(String(s0.sub || 'GSC|').toUpperCase(), bx, 58, bMaxW);
+  ctx.font = '700 32px "Segoe UI", system-ui, sans-serif';
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillText(String(s0.label || 'GATEWAY SHIPPING'), bx, 86, bMaxW);
+  ctx.font = '600 15px Consolas, "Courier New", monospace';
+  ctx.fillStyle = '#64748b';
+  ctx.fillText('SIRIUS LOGISTICS & SECURITY', bx, 128, bMaxW);
+
+  // Slices 1..N: Clean clickable link tabs
+  let curX = w0;
+  for (let i = 1; i < widths1x.length; i++) {
+    const sw = widths1x[i] * 2;
+    const s = _fsigSlices[i] || { label: `LINK ${i}`, sub: '' };
+
+    // Subtle vertical divider line
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    ctx.fillRect(curX, 34, 2, H - 68);
+
+    // Subtle bottom gold accent tick centered inside tab
+    ctx.fillStyle = 'rgba(197, 179, 88, 0.55)';
+    ctx.fillRect(curX + sw / 2 - 22, H - 38, 44, 3);
+
+    const cx = curX + sw / 2;
+    const maxW = sw - 26;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    if (s.sub) {
+      ctx.font = '700 15px Consolas, "Courier New", monospace';
+      ctx.fillStyle = '#c5b358';
+      ctx.fillText(String(s.sub).toUpperCase(), cx, H / 2 - 26, maxW);
+      ctx.font = '700 24px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillText(String(s.label || ''), cx, H / 2 + 8, maxW);
+    } else {
+      ctx.font = '700 25px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillText(String(s.label || ''), cx, H / 2 - 4, maxW);
+    }
+
+    curX += sw;
+  }
+
+  ctx.restore();
+
+  _canvasRoundRect(ctx, 1, 1, W - 2, H - 2, R);
+  ctx.strokeStyle = '#222c3e';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+function buildSigBBCode() {
+  const nLinks = Number(document.getElementById('fsig-count')?.value) || 3;
+  const widths1x = getSigLayout(nLinks);
+  const parts = widths1x.map((w, i) => {
+    const s = _fsigSlices[i] || {};
+    const imgSrc = (s.imgUrl || '').trim() || `SLICE_${i + 1}_IMGUR_URL`;
+    const imgTag = `[img=${w}x100]${imgSrc}[/img]`;
+    const href = (s.linkUrl || '').trim();
+    return (href && href !== '##') ? `[url=${href}]${imgTag}[/url]` : imgTag;
+  });
+  return `[align=center]${parts.join('')}[/align]`;
+}
+
+function renderSigRowsUI() {
+  const box = document.getElementById('fsig-rows');
+  if (!box) return;
+  const nLinks = Number(document.getElementById('fsig-count')?.value) || 3;
+  const widths1x = getSigLayout(nLinks);
+  box.innerHTML = widths1x.map((w, i) => {
+    const s = _fsigSlices[i] || {};
+    return `<div style="display:grid; grid-template-columns:110px 1fr 1fr 1fr auto; gap:5px; align-items:center;">
+      <span style="font-family:Consolas,monospace; font-size:10.5px; color:${i === 0 ? 'var(--gold-bright)' : '#cbd5e1'};">${i === 0 ? 'BRAND' : `TAB ${i}`} (${w}×100)</span>
+      <input type="text" placeholder="Label" value="${esc(s.label || '')}" oninput="_fsigSlices[${i}].label=this.value; renderSigCanvas();" style="background:var(--bg); border:1px solid var(--border); color:#e2e8f0; padding:4px 7px; border-radius:4px; font-size:11px;">
+      <input type="url" placeholder="Target thread URL" value="${esc(s.linkUrl || '')}" oninput="_fsigSlices[${i}].linkUrl=this.value; if(_fbModalMode==='sig') document.getElementById('bbcode-pre').textContent=buildSigBBCode();" style="background:var(--bg); border:1px solid var(--border); color:#cbd5e1; padding:4px 7px; border-radius:4px; font-size:11px; font-family:Consolas,monospace;">
+      <input type="url" placeholder="Slice ${i + 1} Imgur URL" value="${esc(s.imgUrl || '')}" oninput="_fsigSlices[${i}].imgUrl=this.value; if(_fbModalMode==='sig') document.getElementById('bbcode-pre').textContent=buildSigBBCode();" style="background:var(--bg); border:1px solid var(--border); color:var(--gold); padding:4px 7px; border-radius:4px; font-size:11px; font-family:Consolas,monospace;">
+      <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 7px; font-size:10.5px;" onclick="downloadSigSlice(${i})">PNG</button>
+    </div>`;
+  }).join('');
+}
+
+window.onSigConfigChange = function() {
+  const nLinks = Number(document.getElementById('fsig-count')?.value) || 3;
+  initSigSlices(nLinks);
+  renderSigRowsUI();
+  renderSigCanvas();
+  if (_fbModalMode === 'sig') document.getElementById('bbcode-pre').textContent = buildSigBBCode();
+};
+
+function _triggerBlobDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+function _sliceToBlob(cv, x, w, h) {
+  return new Promise((resolve, reject) => {
+    const tmp = document.createElement('canvas');
+    tmp.width = w;
+    tmp.height = h;
+    tmp.getContext('2d').drawImage(cv, x, 0, w, h, 0, 0, w, h);
+    try {
+      tmp.toBlob(b => b ? resolve(b) : reject(new Error('PNG export failed.')), 'image/png');
+    } catch (e) {
+      reject(e);
+    }
+  });
+}
+
+function _crc32(bytes) {
+  let c = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) {
+    c ^= bytes[i];
+    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
+  }
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+function _buildZipBlob(files) {
+  // files: [{ name: string, data: Uint8Array }]
+  const enc = new TextEncoder();
+  const localParts = [];
+  const cdParts = [];
+  let offset = 0;
+
+  for (const f of files) {
+    const nameBytes = enc.encode(f.name);
+    const data = f.data;
+    const crc = _crc32(data);
+
+    const lh = new ArrayBuffer(30 + nameBytes.length);
+    const lv = new DataView(lh);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0, true);
+    lv.setUint16(8, 0, true);
+    lv.setUint16(10, 0, true);
+    lv.setUint16(12, 0, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, data.length, true);
+    lv.setUint32(22, data.length, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lv.setUint16(28, 0, true);
+    new Uint8Array(lh, 30).set(nameBytes);
+    localParts.push(new Uint8Array(lh), data);
+
+    const cd = new ArrayBuffer(46 + nameBytes.length);
+    const cv = new DataView(cd);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, 0, true);
+    cv.setUint16(14, 0, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, data.length, true);
+    cv.setUint32(24, data.length, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    new Uint8Array(cd, 46).set(nameBytes);
+    cdParts.push(new Uint8Array(cd));
+
+    offset += 30 + nameBytes.length + data.length;
+  }
+
+  const cdSize = cdParts.reduce((a, b) => a + b.length, 0);
+  const eocd = new ArrayBuffer(22);
+  const ev = new DataView(eocd);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(4, 0, true);
+  ev.setUint16(6, 0, true);
+  ev.setUint16(8, files.length, true);
+  ev.setUint16(10, files.length, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, offset, true);
+  ev.setUint16(20, 0, true);
+
+  return new Blob([...localParts, ...cdParts, new Uint8Array(eocd)], { type: 'application/zip' });
+}
+
+window.downloadSigSlice = async function(idx) {
+  const cv = document.getElementById('fsig-canvas');
+  if (!cv) return;
+  const nLinks = Number(document.getElementById('fsig-count')?.value) || 3;
+  const widths1x = getSigLayout(nLinks);
+  let x = 0;
+  for (let i = 0; i < idx; i++) x += widths1x[i] * 2;
+  const w = widths1x[idx] * 2;
+  try {
+    const blob = await _sliceToBlob(cv, x, w, 200);
+    _triggerBlobDownload(blob, `gsc_sig_slice_${idx + 1}_${widths1x[idx]}x100_2x.png`);
+  } catch (e) {
+    alert('Could not export slice PNG: ' + e.message);
+  }
+};
+
+window.downloadAllSigSlices = async function() {
+  const cv = document.getElementById('fsig-canvas');
+  const btn = document.getElementById('fsig-dl-all');
+  if (!cv) return;
+  const nLinks = Number(document.getElementById('fsig-count')?.value) || 3;
+  const widths1x = getSigLayout(nLinks);
+  const orig = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Zipping…';
+  try {
+    const files = [];
+    let x = 0;
+    for (let i = 0; i < widths1x.length; i++) {
+      const w = widths1x[i] * 2;
+      const blob = await _sliceToBlob(cv, x, w, 200);
+      files.push({
+        name: `gsc_sig_slice_${i + 1}_${widths1x[i]}x100_2x.png`,
+        data: new Uint8Array(await blob.arrayBuffer())
+      });
+      x += w;
+    }
+    const zipBlob = _buildZipBlob(files);
+    _triggerBlobDownload(zipBlob, `gsc_signature_slices_2x.zip`);
+    btn.textContent = 'Downloaded ZIP!';
+    setTimeout(() => { btn.textContent = orig; }, 1600);
+  } catch (e) {
+    alert('Could not export signature ZIP: ' + e.message);
+    btn.textContent = orig;
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+window.switchForumModalMode = function(mode) {
+  _fbModalMode = mode;
+  document.getElementById('fb-mode-banner').className = mode === 'banner' ? 'btn btn-sm' : 'btn btn-secondary btn-sm';
+  document.getElementById('fb-mode-sig').className = mode === 'sig' ? 'btn btn-sm' : 'btn btn-secondary btn-sm';
+  document.getElementById('fb-banner-view').classList.toggle('hidden', mode !== 'banner');
+  document.getElementById('fb-hdr-actions').classList.toggle('hidden', mode !== 'banner');
+  document.getElementById('fb-sig-view').classList.toggle('hidden', mode !== 'sig');
+
+  if (mode === 'sig') {
+    const nLinks = Number(document.getElementById('fsig-count')?.value) || 3;
+    initSigSlices(nLinks);
+    renderSigRowsUI();
+    renderSigCanvas();
+    document.getElementById('bbcode-pre').textContent = buildSigBBCode();
+  } else {
+    document.getElementById('bbcode-pre').textContent = buildForumFullBBCode();
+  }
+};
+
+window.openForumBBCodeModal = function() {
+  if (!state.isAdmin) return;
+  const fp = getForumPortal();
+  const curSub = _frmCurBoard !== 'root' ? fp.subforums.find(s => s.id === _frmCurBoard) : null;
+  const boardThreads = fp.threads.filter(x => (x.boardId || 'root') === _frmCurBoard);
+  const pinCnt = boardThreads.filter(x => x.pinned).length;
+  const norCnt = boardThreads.length - pinCnt;
 
   document.getElementById('bbcode-career-switch')?.classList.add('hidden');
   document.getElementById('bbcode-roster-links')?.classList.add('hidden');
-  document.getElementById('bbcode-pre').textContent = bb;
+  document.getElementById('bbcode-forum-banner')?.classList.remove('hidden');
+  _fsigSlices = [];
+  switchForumModalMode('banner');
   document.getElementById('bbcode-copy-btn').textContent = 'Copy BBCode';
   document.getElementById('bbcode-modal').classList.remove('hidden');
+
+  renderForumBannerCanvas(curSub ? {
+    eyebrow: `SUBFORUM // ${(curSub.tag || curSub.title).toUpperCase()}`,
+    title: curSub.title,
+    sub: curSub.desc || `${pinCnt} Pinned · ${norCnt} Threads`,
+    accent: curSub.accent || 'gold'
+  } : {
+    eyebrow: 'GATEWAY SHIPPING COMPANY',
+    title: 'GSC| — Faction Forum & Links',
+    sub: `${pinCnt} Pinned · ${norCnt} Threads · Official Directory`,
+    accent: 'crimson'
+  });
 };
 
 window.addEventListener('DOMContentLoaded', async () => {
