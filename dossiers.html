@@ -5877,26 +5877,35 @@ window.saveCareerConfig = async function() {
 
 let _careerBBPair = null;
 
-function bbCellSquare(s, doneCol) {
-  const col = s === 2 ? doneCol : (s === 1 ? '#d49b42' : '#262b36');
+function bbCellSquare(s, doneCol, progCol) {
+  const col = s === 2 ? doneCol : (s === 1 ? progCol : '#262b36');
   return `[color=${col}]■[/color]`;
+}
+
+function bbDeptColor(dept) {
+  const k = (dept || '').trim().toLowerCase();
+  if (k === 'security') return '#b83346';
+  if (k === 'executive') return '#9b72b5';
+  if (k === 'logistics') return '#968d6e';
+  return '#878992';
 }
 
 function buildCareerTableOnlyBBCode(items) {
   const rows = items.map(item => {
     const d = item.data;
     const c = normCareer(d.career);
-    const l1 = c.l1.map(x => bbCellSquare(x.s, '#c5b358')).join(' ');
-    const s1 = c.s1.map(x => bbCellSquare(x.s, '#b83346')).join(' ');
-    const g1 = c.g1[0].s === 2 ? '[color=#cbd5e1][b]✓[/b][/color]' : (c.g1[0].s === 1 ? '[color=#d49b42][b]●[/b][/color]' : '[color=#3a4152]★[/color]');
-    const l2 = c.l2.map(x => bbCellSquare(x.s, '#c5b358')).join(' ');
-    const s2 = c.s2.map(x => bbCellSquare(x.s, '#b83346')).join(' ');
-    const f3 = c.f3.map(x => bbCellSquare(x.s, '#cbd5e1')).join(' ');
+    const dCol = bbDeptColor(d.department);
+    const l1 = c.l1.map(x => bbCellSquare(x.s, '#d4be59', '#756835')).join(' ');
+    const s1 = c.s1.map(x => bbCellSquare(x.s, '#cf384e', '#852b39')).join(' ');
+    const g1 = c.g1[0].s === 2 ? '[color=#cbd5e1][b]✓[/b][/color]' : (c.g1[0].s === 1 ? '[color=#968d6e][b]◈[/b][/color]' : '[color=#3a4152]★[/color]');
+    const l2 = c.l2.map(x => bbCellSquare(x.s, '#d4be59', '#756835')).join(' ');
+    const s2 = c.s2.map(x => bbCellSquare(x.s, '#cf384e', '#852b39')).join(' ');
+    const f3 = c.f3.map(x => bbCellSquare(x.s, '#cbd5e1', '#647082')).join(' ');
 
     return `  [tr]
     [td][color=transparent][size=2].[/size][/color]
-[font=Open Sans][color=transparent]..[/color][size=10][color=#ced5e0][b]${d.name || ''}[/b][/color]
-[color=transparent]..[/color][color=#968d6e]${d.position || '-'}[/color] [color=#616470]· ${d.department || '-'}[/color][/size][color=transparent].[/color][/font]
+[font=Open Sans][color=transparent]..[/color][size=10][color=${dCol}]»[/color] [color=#878992][b]${d.name || ''}[/b][/color][/size]
+[color=transparent]....[/color][size=9][color=#616470]${d.position || '-'} ·[/color] [color=${dCol}]${d.department || '-'}[/color][/size][color=transparent]..[/color][/font]
 [color=transparent][size=2].[/size][/color][/td]
     [td][font=Consolas][color=transparent]..[/color][size=10]${l1}
 [color=transparent]..[/color]${s1}[/size][color=transparent]..[/color][/font][/td]
@@ -5938,7 +5947,7 @@ ${rightBot}[color=transparent]...[/color][/align][/float]
   [/tr]
 [/table]
 ${buildCareerTableOnlyBBCode(items)}
-[size=9][color=#616470][color=transparent]..[/color]Legend: [color=#c5b358]■[/color] Logistics  [color=#b83346]■[/color] Security  [color=#cbd5e1]■[/color] Gate / Stage 3  [color=#d49b42]■[/color] In Progress  [color=#262b36]■[/color] Not Started[/color][/size]`;
+[size=9][color=#616470][color=transparent]..[/color]Legend: [color=#d4be59]■[/color] Logistics  [color=#cf384e]■[/color] Security  [color=#cbd5e1]■[/color] Gate / Stage 3  ·  Dim = In Progress ([color=#756835]■[/color][color=#852b39]■[/color][color=#647082]■[/color])  ·  [color=#262b36]■[/color] Not Started[/color][/size]`;
 }
 
 function buildIndividualCareerDetailBBCode(item) {
@@ -6092,12 +6101,7 @@ function buildRosterBBCode(archiveOnly = false) {
     return '#b83346';
   };
 
-  const deptColor = dept => {
-    const k = (dept || '').toLowerCase();
-    if (k === 'security') return '#8f2434';
-    if (k === 'logistics') return '#968d6e';
-    return '#878992';
-  };
+  const deptColor = dept => bbDeptColor(dept);
 
   const rows = list.map(item => {
     const d = item.data || {};
@@ -6108,9 +6112,9 @@ function buildRosterBBCode(archiveOnly = false) {
     const dossierUrl = lnk.dossier || '##';
     return `[tr]
   [td][color=transparent][size=2].[/size][/color]
-[font=Consolas][color=transparent]..[/color][size=9][color=#968d6e]${d.subjectId || 'NO-ID'}[url=${dossierUrl}]*[/url][/color][/size][color=transparent]..[/color][/font]
+[font=Consolas][color=transparent]..[/color][size=9][color=#737b82]${d.subjectId || 'NO-ID'}[url=${dossierUrl}]*[/url][/color][/size][color=transparent]..[/color][/font]
 [color=transparent][size=2].[/size][/color][/td]
-  [td][font=Open Sans][color=transparent]..[/color][size=10][color=#968d6e]»[/color] [color=#878992][b]${d.name || 'Unnamed'}[/b][url=${acctUrl}]*[/url][/color][/size][color=transparent]..[/color][/font][/td]
+  [td][font=Open Sans][color=transparent]..[/color][size=10][color=${deptColor(dept)}]»[/color] [color=#878992][b]${d.name || 'Unnamed'}[/b][url=${acctUrl}]*[/url][/color][/size][color=transparent]..[/color][/font][/td]
   [td][font=Open Sans][color=transparent]..[/color][size=10][color=${deptColor(dept)}]${dept}[/color][/size][color=transparent]..[/color][/font][/td]
   [td][font=Open Sans][color=transparent]..[/color][size=10][color=#616470]${d.position || '-'}[/color][/size][color=transparent]..[/color][/font][/td]
   [td][font=Open Sans][color=transparent]..[/color][size=10][color=${stColor(st)}]${st}[/color][/size][color=transparent]..[/color][/font][/td]
