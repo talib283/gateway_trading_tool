@@ -1226,6 +1226,22 @@
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 18px;
     box-shadow: 0 8px 26px rgba(0,0,0,0.45);
   }
+  @keyframes frmHeroSheen {
+    0%, 58% { transform: translateX(-115%); }
+    100%    { transform: translateX(115%); }
+  }
+  .frm-hero::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+    background: linear-gradient(
+      108deg,
+      transparent 38%,
+      rgba(197, 179, 88, 0.04) 47%,
+      rgba(255, 255, 255, 0.055) 50%,
+      rgba(200, 30, 51, 0.035) 53%,
+      transparent 62%
+    );
+    animation: frmHeroSheen 9.5s ease-in-out infinite;
+  }
   .frm-hero::after {
     content: ''; position: absolute; right: -40px; top: -40px; width: 200px; height: 200px;
     background: radial-gradient(circle, rgba(200,30,51,0.12) 0%, transparent 70%);
@@ -1302,7 +1318,7 @@
   .frm-copy-btn:hover { border-color: var(--gold); color: var(--gold-bright); }
   @media (hover: none) { .frm-copy-btn { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) {
-    .frm-emblem-wrap img, .frm-sub-card, .frm-row, .frm-crumb-bar { animation: none; }
+    .frm-hero::before, .frm-emblem-wrap img, .frm-sub-card, .frm-row, .frm-crumb-bar { animation: none; }
   }
 </style>
 </head>
@@ -1876,6 +1892,7 @@
           </div>
         </div>
         <div class="frm-hero-right">
+          <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-frm-bbcode" onclick="openForumBBCodeModal()">BBCode</button>
           <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-frm-edit-sub" onclick="editCurrentSubforum()">Edit Subforum</button>
           <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-frm-add-sub" onclick="openForumItemModal('subforum')">+ Add Subforum</button>
           <button type="button" class="btn btn-sm hidden" id="btn-frm-add-thr" onclick="openForumItemModal('thread')">+ Add Thread</button>
@@ -9697,8 +9714,8 @@ const DEFAULT_FORUM_PORTAL = {
     { id: 'ft_recruit',   boardId: 'root', title: 'GSC| - Recruitment Office',        url: '', tag: 'RECRUIT',  author: 'Gateway Shipping', desc: 'Enlistment information & apprentice intake',     pinned: true },
     { id: 'ft_personnel', boardId: 'root', title: 'GSC| - Personnel Files',           url: '', tag: 'FILES',    author: 'Gateway Shipping', desc: 'Public personnel dossiers & service records',    pinned: false },
     { id: 'ft_missions',  boardId: 'root', title: 'GSC| - Mission Board',             url: '', tag: 'MISSIONS', author: 'Gateway Shipping', desc: 'Corporate contracts & auxiliary operations',     pinned: false },
-    { id: 'ft_feedback',  boardId: 'root', title: 'GSC| - Feedback',                  url: '', tag: 'COMMS',    author: 'Gateway Shipping', desc: 'Client inquiries & operational feedback thread', pinned: false },
-    { id: 'ft_press',     boardId: 'root', title: 'KP - Kensington Press',            url: '', tag: 'PRESS',    author: 'Kensington Press', desc: 'News dispatches, bulletins & public releases',   pinned: false }
+    { id: 'ft_feedback',  boardId: 'root', title: 'GSC| - Feedback',                  url: '', tag: 'COMMS',    author: 'Gateway Shipping', desc: 'Client inquiries', pinned: false },
+    { id: 'ft_press',     boardId: 'root', title: 'KP - Kensington Press',            url: '', tag: 'PRESS',    author: 'Kensington Press', desc: 'Public releases',   pinned: false }
   ]
 };
 let _frmCurBoard = 'root'; // 'root' or subforum.id
@@ -9762,6 +9779,7 @@ window.renderForumPortal = function() {
   if (_frmCurBoard !== 'root' && !curSub) _frmCurBoard = 'root';
   const isRoot = !curSub;
 
+  document.getElementById('btn-frm-bbcode')?.classList.toggle('hidden', !state.isAdmin);
   document.getElementById('btn-frm-edit-sub')?.classList.toggle('hidden', !state.isAdmin || isRoot);
   document.getElementById('btn-frm-add-sub')?.classList.toggle('hidden', !state.isAdmin || !isRoot);
   document.getElementById('btn-frm-add-thr')?.classList.toggle('hidden', !state.isAdmin);
@@ -10121,6 +10139,70 @@ window.resetForumDefaults = async function() {
     _frmCurBoard = 'root';
     renderForumPortal();
   } catch (e) { alert('Reset failed: ' + e.message); }
+};
+
+function buildForumTableBBCode(items, hdrTitle, hdrSub, rightTop) {
+  const rightBot = `${items.length} ${items.length === 1 ? 'Thread' : 'Threads'}`;
+  const rows = items.map(t => {
+    const url = (t.url && t.url.trim() && t.url.trim() !== '##') ? t.url.trim() : '##';
+    const tagTxt = t.tag ? `[color=#968d6e]${t.tag}[/color]` : `[color=#616470]—[/color]`;
+    const authorTxt = t.author || 'Gateway Shipping';
+    const descLine = t.desc ? `\n[color=transparent]..[/color][size=9][color=#616470]${t.desc}[/color][/size]` : '';
+    return `[tr]
+  [td][color=transparent][size=2].[/size][/color]
+[font=Open Sans][color=transparent]..[/color][size=10][url=${url}][color=#968d6e]»[/color] [color=#878992][b]${t.title || ''}[/b][/color][/url][/size]${descLine}[color=transparent]..[/color][/font]
+[color=transparent][size=2].[/size][/color][/td]
+  [td][font=Consolas][color=transparent]..[/color][size=9]${tagTxt}[/size][color=transparent]..[/color][/font][/td]
+  [td][font=Open Sans][color=transparent]..[/color][size=10][color=#616470]${authorTxt}[/color][/size][color=transparent]..[/color][/font][/td]
+[/tr]`;
+  }).join('\n');
+
+  return `[table=#282b47]
+[tr]
+  [td][font=Open Sans][color=#616470][align=justify]
+[float=right][color=transparent][size=4].[/size][/color]
+[align=center]${rightTop}[color=transparent]...[/color]
+${rightBot}[color=transparent]...[/color][/align][/float]
+[float=left][color=transparent][size=0].[/size][/color]
+[font=Montserrat][color=transparent].....[/color][size=13][b][color=#968d6e]»[/color][/b] [color=#8b2332]${hdrTitle}[/color][/size]
+[color=transparent].......[/color] [color=transparent]»[/color][size=10][color=#878992]${hdrSub}[/color][/size][/font][/float]
+
+
+
+[color=transparent][size=5].[/size][/color][/align][/color][/font][/td]
+[/tr]
+[/table]
+[table=#282b47]
+[tr]
+  [td][color=transparent][size=2].[/size][/color]
+[font=Open Sans][color=transparent]..[/color][size=10][color=#878992][color=#8b2332]»[/color] Thread[/color][/size][color=transparent]..[/color][/font]
+[color=transparent][size=2].[/size][/color][/td]
+  [td][font=Open Sans][color=transparent]..[/color][size=10][color=#878992][color=#8b2332]»[/color] Category[/color][/size][color=transparent]..[/color][/font][/td]
+  [td][font=Open Sans][color=transparent]..[/color][size=10][color=#878992][color=#8b2332]»[/color] Source[/color][/size][color=transparent]..[/color][/font][/td]
+[/tr]
+${rows || '[tr][td][size=10][color=#616470]No threads listed.[/color][/size][/td][/tr]'}
+[/table]`;
+}
+
+window.openForumBBCodeModal = function() {
+  if (!state.isAdmin) return;
+  const fp = getForumPortal();
+  const curSub = _frmCurBoard !== 'root' ? fp.subforums.find(s => s.id === _frmCurBoard) : null;
+  const boardSub = curSub ? curSub.title : 'Gateway Shipping Company';
+  const boardThreads = fp.threads.filter(x => (x.boardId || 'root') === _frmCurBoard);
+  const pinned = boardThreads.filter(x => x.pinned);
+  const normal = boardThreads.filter(x => !x.pinned);
+
+  const bb = [
+    buildForumTableBBCode(pinned, 'Pinned Sources', boardSub, 'Priority'),
+    buildForumTableBBCode(normal, 'Other Sources', boardSub, 'Directory')
+  ].join('\n\n');
+
+  document.getElementById('bbcode-career-switch')?.classList.add('hidden');
+  document.getElementById('bbcode-roster-links')?.classList.add('hidden');
+  document.getElementById('bbcode-pre').textContent = bb;
+  document.getElementById('bbcode-copy-btn').textContent = 'Copy BBCode';
+  document.getElementById('bbcode-modal').classList.remove('hidden');
 };
 
 window.addEventListener('DOMContentLoaded', async () => {
