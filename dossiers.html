@@ -46,11 +46,11 @@
     background: #090d13; border: 1px solid #192130; border-radius: 6px; padding: 9px 12px;
     text-align: left; cursor: pointer; transition: all 0.15s ease; display: flex; flex-direction: column; gap: 3px;
   }
-  .dossier-link-card:hover { border-color: var(--gold); background: #111722; box-shadow: 0 0 12px rgba(197,179,88,0.12); }
+  .dossier-link-card:hover { border-color: #3b4861; background: #111722; box-shadow: 0 4px 14px rgba(0,0,0,0.4); }
   .dossier-link-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .dossier-link-top .dossier-cell-lbl { margin-bottom: 0; }
-  .dossier-link-act { font-family: Consolas, monospace; font-size: 10.5px; color: var(--gold); font-weight: 600; transition: color 0.15s; }
-  .dossier-link-card:hover .dossier-link-act { color: var(--gold-bright); }
+  .dossier-link-act { font-family: Consolas, monospace; font-size: 10.5px; color: #94a3b8; font-weight: 600; transition: color 0.15s; }
+  .dossier-link-card:hover .dossier-link-act { color: #f8fafc; }
   body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; font-size: 13.5px; line-height: 1.5; }
   .sub { font-size: 11.5px; color: var(--muted); }
 
@@ -275,17 +275,17 @@
   @media (max-width: 740px) { .card-grid { grid-template-columns: 1fr; } }
 
   .dcard { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; cursor: pointer; transition: all 0.16s ease; box-shadow: 0 4px 14px rgba(0,0,0,0.32); position: relative; }
-  .dcard:hover { transform: translateY(-3px); border-color: var(--gold); box-shadow: 0 10px 28px rgba(0,0,0,0.55); }
+  .dcard:hover { transform: translateY(-3px); border-top-color: #3b4861; border-right-color: #3b4861; border-bottom-color: #3b4861; box-shadow: 0 10px 28px rgba(0,0,0,0.55); }
   
   /* Department Edge Indicator */
   .dcard.dept-logistics { border-left: 2px solid rgba(197,179,88,0.65); }
-  .dcard.dept-security { border-left: 2px solid rgba(248,113,113,0.65); }
-  .dcard.dept-executive { border-left: 2px solid rgba(147,197,253,0.6); }
+  .dcard.dept-security { border-left: 2px solid rgba(225,29,72,0.72); }
+  .dcard.dept-executive { border-left: 2px solid rgba(168,85,247,0.72); }
 
   .dcard-head { display: flex; gap: 13px; padding: 13px 14px; background: linear-gradient(135deg, #131924 0%, #0c0f16 100%); border-bottom: 1px solid var(--border); align-items: center; }
   .dcard-img { width: 72px; height: 74px; border-radius: 6px; object-fit: cover; border: 1px solid #283447; background: var(--bg); flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.4); }
   .dcard-meta { min-width: 0; flex: 1; }
-  .dcard-id { font-family: Consolas, monospace; font-size: 11px; color: var(--gold); letter-spacing: 0.6px; }
+  .dcard-id { font-family: Consolas, monospace; font-size: 11px; color: #8b9bb4; letter-spacing: 0.6px; }
   .dcard-name { font-size: 15.5px; font-weight: 700; color: #f8fafc; margin: 1px 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* Spec Grid */
@@ -295,8 +295,8 @@
   .dcard-stat-val { font-size: 12px; color: #e2e8f0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: Consolas, monospace; }
 
   .dcard-foot { padding: 8px 13px; background: var(--panel2); border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); }
-  .dcard-view-hint { color: var(--gold); font-weight: 700; font-size: 11px; display: inline-flex; align-items: center; gap: 3px; transition: color 0.12s; }
-  .dcard:hover .dcard-view-hint { color: var(--gold-bright); text-shadow: 0 0 6px rgba(254,240,138,0.4); }
+  .dcard-view-hint { color: #94a3b8; font-weight: 700; font-size: 11px; display: inline-flex; align-items: center; gap: 3px; transition: color 0.12s; }
+  .dcard:hover .dcard-view-hint { color: #f8fafc; text-shadow: 0 0 8px rgba(248,250,252,0.28); }
 
   .tag { display: inline-block; padding: 2px 6px; font-size: 10px; border-radius: 4px; background: #1e2634; color: var(--text); font-weight: 600; letter-spacing: 0.3px; }
   .tag-active { background: #064e3b; color: #6ee7b7; border: 1px solid #065f46; }
@@ -304,6 +304,9 @@
   .tag-inactive { background: #451a24; color: #fca5a5; border: 1px solid #7f1d2d; }
   .tag-illegal { background: #451a24; color: #fca5a5; border: 1px solid #7f1d2d; }
   .tag-gold { background: #422006; color: var(--gold-bright); border: 1px solid var(--gold); }
+  .tag-dept-log { background: rgba(197,179,88,0.12); color: var(--gold-bright); border: 1px solid rgba(197,179,88,0.42); }
+  .tag-dept-sec { background: rgba(225,29,72,0.16); color: #fda4af; border: 1px solid rgba(225,29,72,0.45); }
+  .tag-dept-exec { background: rgba(168,85,247,0.14); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.45); }
 
   .form-card { background: #0c1017; border: 1px solid #1e2738; border-radius: 10px; padding: 26px 28px; max-width: 980px; margin: 0 auto; box-shadow: 0 10px 32px rgba(0,0,0,0.45); }
   .form-sec { margin-bottom: 24px; padding-bottom: 22px; border-bottom: 1px solid #18202f; }
@@ -411,7 +414,7 @@
   .dossier-img { width: 112px; height: 115px; object-fit: cover; border-radius: 7px; border: 1px solid #263246; background: var(--bg); flex-shrink: 0; }
   .dossier-hero-info { flex: 1; min-width: 240px; }
   .dossier-sub-id { font-family: Consolas, monospace; font-size: 11px; color: #7e8fa8; letter-spacing: 0.6px; margin-bottom: 3px; }
-  .dossier-sub-id span { color: var(--gold); }
+  .dossier-sub-id span { color: #cbd5e1; }
   .dossier-title-name { font-size: 21px; font-weight: 700; color: #f8fafc; margin: 0 0 8px; letter-spacing: 0.3px; }
 
   /* Spec Matrix */
@@ -3672,6 +3675,12 @@ function statusBadge(st) {
   return `<span class="tag ${cls}">${esc(st || 'Active')}</span>`;
 }
 
+function deptBadge(dept) {
+  const k = (dept || '').trim().toLowerCase();
+  const cls = k === 'security' ? 'tag-dept-sec' : (k === 'executive' ? 'tag-dept-exec' : 'tag-dept-log');
+  return `<span class="tag ${cls}">${esc(dept || '-')}</span>`;
+}
+
 function renderDirectory() {
   const RANK_ORDER = { 'director': 0, 'deputy director': 1, 'executive': 2, 'coordinator': 3, 'officer': 4, 'apprentice': 5 };
   const rankOf = item => {
@@ -3722,7 +3731,7 @@ function renderDirectory() {
           <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center;">
             ${statusBadge(d.charStatus)}
             <span class="tag" style="background:#171f2e; color:#e2e8f0; border:1px solid #29364d;">${esc(d.position || '-')}</span>
-            <span class="tag">${esc(d.department || '-')}</span>
+            ${deptBadge(d.department)}
           </div>
         </div>
       </div>
@@ -3866,7 +3875,7 @@ window.openReader = function(id) {
           <span class="dossier-cell-lbl">Registered Fleet</span>
           <span class="dossier-link-act">${ownedCount ? 'View Vessels ↗' : 'Fleet Registry ↗'}</span>
         </div>
-        <div class="dossier-cell-val" style="color:${ownedCount ? 'var(--gold-bright)' : 'var(--muted)'};">
+        <div class="dossier-cell-val" style="color:${ownedCount ? '#e2e8f0' : 'var(--muted)'};">
           ${ownedCount} ${ownedCount === 1 ? 'Vessel Assigned' : 'Vessels Assigned'}
         </div>
       </button>
@@ -3884,7 +3893,7 @@ window.openReader = function(id) {
             <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
               ${statusBadge(d.charStatus)}
               <span class="tag" style="background:#171f2e; color:#e2e8f0; border:1px solid #29364d;">${esc(d.position || '-')}</span>
-              <span class="tag">${esc(d.department || '-')}</span>
+              ${deptBadge(d.department)}
               <span class="tag" style="background:transparent; border:1px solid #222c3d; color:var(--muted);">${esc(d.affiliation || 'Gateway (GSC)')}</span>
             </div>
           </div>
@@ -5172,11 +5181,16 @@ const auxData = normAux(careerNames.aux);
   html += list.map(item => {
     const d = item.data;
     const c = normCareer(d.career);
-    const deptCol = (d.department || '').toLowerCase() === 'security' ? '#f87171' : 'var(--gold)';
+    const deptKey = (d.department || '').trim().toLowerCase();
+    const [posCol, deptCol] = deptKey === 'security'
+      ? ['#fda4af', '#fb7185']
+      : (deptKey === 'executive'
+        ? ['#d8b4fe', '#a855f7']
+        : ['var(--gold-bright)', 'var(--gold)']);
 
     return `<div class="car-row">
       <div class="car-rank">
-        <div class="car-rank-pos">${esc(d.position || '-')}</div>
+        <div class="car-rank-pos" style="color:${posCol};">${esc(d.position || '-')}</div>
         <div class="car-rank-dept" style="color:${deptCol};">${esc(d.department || '-')}</div>
       </div>
 
