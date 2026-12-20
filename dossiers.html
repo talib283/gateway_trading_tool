@@ -3130,6 +3130,8 @@ window.adminLogout = function(reason = '') {
   state.authToken = '';
   state.refreshToken = '';
   state.userEmail = '';
+  adminTasks = [];
+  _awEditId = null;
   if (loadSavedSession()) {
     fetchDossiers().then(() => Promise.all([loadCareerConfig(), loadDispatchBoard(), loadSecurityIntel(), loadFleetRegistry(), loadScheduler()]).then(() => {
       renderAll();
@@ -8151,7 +8153,70 @@ window.runDiagnostics = async function(includeWrites = false) {
     }
   }
 
-  box.innerHTML = rows.map(r => `
+  // 6. Storage, Cache & Egress Footprint Meters (zero extra DB requests)
+  const enc = new TextEncoder();
+  const utf8Bytes = val => enc.encode(typeof val === 'string' ? val : JSON.stringify(val ?? '')).length;
+  const fmtBytes = b => b >= 1048576 ? (b / 1048576).toFixed(2) + ' MB' : (b >= 1024 ? (b / 1024).toFixed(1) + ' KB' : b + ' B');
+
+  const tableSizes = [
+    ['dossiers', utf8Bytes(state.dossiers)],
+    ['career_config', utf8Bytes(careerNames)],
+    ['dispatch_board', utf8Bytes(dispatchBoard)],
+    ['security_intel', utf8Bytes(securityIntelRows)],
+    ['fleet_registry', utf8Bytes(fleetRows)],
+    ['ops_schedule', utf8Bytes(schRows)],
+    ['admin_tasks', utf8Bytes(adminTasks)]
+  ].sort((a, b) => b[1] - a[1]);
+
+  const dbPayloadBytes = tableSizes.reduce((s, [, b]) => s + b, 0);
+  const pollBytes = (tableSizes.find(([k]) => k === 'dossiers')?.[1] || 0) + (tableSizes.find(([k]) => k === 'fleet_registry')?.[1] || 0);
+  const estEgressMoBytes = pollBytes * (3600 / 45) * 4 * 30; // est. if Admin tab is open ~4 hrs/day
+
+  let lsBytes = 0;
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i) || '';
+      lsBytes += (k.length + (localStorage.getItem(k) || '').length) * 2; // conservative UTF-16 estimate
+    }
+  } catch (_) {}
+
+  const navEntry = performance.getEntriesByType?.('navigation')?.[0];
+  const pageBytes = navEntry ? (navEntry.encodedBodySize || navEntry.decodedBodySize || 0) : 0;
+  const prevSnapCnt = state.dossiers.filter(x => x.data?.selfUpdatePrev).length;
+
+  const meterRow = (label, used, limit, note) => {
+    const pct = limit > 0 ? Math.min(100, (used / limit) * 100) : 0;
+    const col = pct >= 80 ? '#e11d48' : (pct >= 50 ? 'var(--amber)' : 'var(--green)');
+    const w = used > 0 ? Math.max(1.2, pct) : 0;
+    return `<div style="display:flex; flex-direction:column; gap:3px;">
+      <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:11.5px;">
+        <span style="color:#e2e8f0; font-weight:600;">${esc(label)}</span>
+        <span style="font-family:Consolas,monospace; color:${col};">${esc(fmtBytes(used))} / ${esc(fmtBytes(limit))} <span style="color:var(--muted);">(${pct.toFixed(pct < 1 ? 2 : 1)}%)</span></span>
+      </div>
+      <div style="height:6px; background:#07090d; border:1px solid #1c2433; border-radius:4px; overflow:hidden;">
+        <div style="height:100%; width:${w.toFixed(2)}%; background:${col}; border-radius:3px;"></div>
+      </div>
+      ${note ? `<div class="sub" style="margin:0; font-size:10.5px;">${esc(note)}</div>` : ''}
+    </div>`;
+  };
+
+  const footprintHtml = `
+    <div style="background:#090c12; border:1px solid #1e2738; border-left:2px solid var(--gold); border-radius:6px; padding:11px 13px; margin-bottom:4px; display:flex; flex-direction:column; gap:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+        <strong style="font-size:11px; text-transform:uppercase; letter-spacing:0.8px; color:var(--gold-bright);">Storage &amp; Footprint Estimates</strong>
+        <span class="sub" style="font-family:Consolas,monospace; margin:0;">Free-tier watchdogs</span>
+      </div>
+      ${meterRow('Supabase JSON Payload (Est.)', dbPayloadBytes, 500 * 1048576, `Raw JSON only (actual DB adds small Postgres index overhead).${prevSnapCnt ? ` · ${prevSnapCnt} self-update snapshot(s) awaiting dismiss.` : ''}`)}
+      ${meterRow('Browser localStorage (This Device)', lsBytes, 5 * 1048576, 'Offline caches, drafts, speaker presets & session tokens.')}
+      ${meterRow('Admin Poll Egress (4h/day × 30d)', estEgressMoBytes, 5 * 1073741824, `~${fmtBytes(pollBytes)} every 45s while an Admin tab is open & visible.`)}
+      ${pageBytes > 0 ? meterRow('Page Size (GitHub Pages)', pageBytes, 1024 * 1048576, 'Single HTML file footprint vs 1 GB published site limit.') : ''}
+      <div style="display:flex; flex-wrap:wrap; gap:6px 12px; padding-top:6px; border-top:1px solid #18202f; font-family:Consolas,monospace; font-size:10.5px; color:var(--muted);">
+        ${tableSizes.map(([nm, sz]) => `<span>${esc(nm)}: <strong style="color:#cbd5e1;">${esc(fmtBytes(sz))}</strong></span>`).join('')}
+      </div>
+    </div>
+  `;
+
+  box.innerHTML = footprintHtml + rows.map(r => `
     <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 11px; background:#090c12; border:1px solid ${r.ok ? '#192a24' : '#5c1b26'}; border-left:2px solid ${r.ok ? 'var(--green)' : '#e11d48'}; border-radius:5px; font-size:12px;">
       <div style="min-width:0;">
         <span class="tag ${r.ok ? 'tag-active' : 'tag-inactive'}" style="margin-right:6px;">${r.ok ? 'PASS' : 'FAIL'}</span>
