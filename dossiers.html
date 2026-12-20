@@ -2892,7 +2892,7 @@
     </div>
 	<div id="bbcode-roster-links" class="hidden" style="background:#090c12; border:1px solid #1e2738; border-radius:6px; padding:10px 12px; margin-bottom:10px;">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-        <strong style="font-family:Consolas,monospace; font-size:11px; color:var(--gold);">MEMBER LINKS (BLANK = ##)</strong>
+        <strong style="font-family:Consolas,monospace; font-size:11px; color:var(--gold);">MEMBER LINKS (BLANK = NO LINK)</strong>
         <div style="display:flex; gap:8px; align-items:center;">
           <span id="rl-msg" style="font-size:11.5px; color:var(--muted);"></span>
           <button class="btn btn-sm" id="rl-save-btn" type="button" onclick="saveRosterLinks()">Save Links</button>
@@ -6108,13 +6108,15 @@ function buildRosterBBCode(archiveOnly = false) {
     const dept = d.department || '-';
     const st = d.charStatus || 'Active';
     const lnk = links[item.id] || {};
-    const acctUrl = lnk.acct || '##';
-    const dossierUrl = lnk.dossier || '##';
+    const idTxt = `[color=#737b82]${d.subjectId || 'NO-ID'}[/color]`;
+    const idCell = lnk.dossier ? `[url=${lnk.dossier}]${idTxt}[/url]` : idTxt;
+    const nameTxt = `[color=#878992][b]${d.name || 'Unnamed'}[/b][/color]`;
+    const nameCell = lnk.acct ? `[url=${lnk.acct}]${nameTxt}[/url]` : nameTxt;
     return `[tr]
   [td][color=transparent][size=2].[/size][/color]
-[font=Consolas][color=transparent]..[/color][size=9][color=#737b82]${d.subjectId || 'NO-ID'}[url=${dossierUrl}]*[/url][/color][/size][color=transparent]..[/color][/font]
+[font=Consolas][color=transparent]..[/color][size=9]${idCell}[/size][color=transparent]..[/color][/font]
 [color=transparent][size=2].[/size][/color][/td]
-  [td][font=Open Sans][color=transparent]..[/color][size=10][color=${deptColor(dept)}]»[/color] [color=#878992][b]${d.name || 'Unnamed'}[/b][url=${acctUrl}]*[/url][/color][/size][color=transparent]..[/color][/font][/td]
+  [td][font=Open Sans][color=transparent]..[/color][size=10][color=${deptColor(dept)}]»[/color] ${nameCell}[/size][color=transparent]..[/color][/font][/td]
   [td][font=Open Sans][color=transparent]..[/color][size=10][color=${deptColor(dept)}]${dept}[/color][/size][color=transparent]..[/color][/font][/td]
   [td][font=Open Sans][color=transparent]..[/color][size=10][color=#616470]${d.position || '-'}[/color][/size][color=transparent]..[/color][/font][/td]
   [td][font=Open Sans][color=transparent]..[/color][size=10][color=${stColor(st)}]${st}[/color][/size][color=transparent]..[/color][/font][/td]
@@ -6144,9 +6146,9 @@ ${hdrRightBot}[color=transparent]...[/color][/align][/float]
 [table=#282b47]
 [tr]
   [td][color=transparent][size=2].[/size][/color]
-[font=Open Sans][color=transparent]..[/color][size=10][color=#878992][color=#8b2332]»[/color] ID[/color][/size][color=transparent]..[/color][/font]
+[font=Open Sans][color=transparent]..[/color][size=10][color=#8b2332]»[/color] [color=#878992]ID[/color][/size][size=8][color=#616470] ↗ file[/color][/size][color=transparent]..[/color][/font]
 [color=transparent][size=2].[/size][/color][/td]
-  [td][font=Open Sans][color=transparent]..[/color][size=10][color=#878992][color=#8b2332]»[/color] Personnel[/color][/size][color=transparent]..[/color][/font][/td]
+  [td][font=Open Sans][color=transparent]..[/color][size=10][color=#8b2332]»[/color] [color=#878992]Personnel[/color][/size][size=8][color=#616470] ↗ profile[/color][/size][color=transparent]..[/color][/font][/td]
   [td][font=Open Sans][color=transparent]..[/color][size=10][color=#878992][color=#8b2332]»[/color] Division[/color][/size][color=transparent]..[/color][/font][/td]
   [td][font=Open Sans][color=transparent]..[/color][size=10][color=#878992][color=#8b2332]»[/color] Position[/color][/size][color=transparent]..[/color][/font][/td]
   [td][font=Open Sans][color=transparent]..[/color][size=10][color=#878992][color=#8b2332]»[/color] Status[/color][/size][color=transparent]..[/color][/font][/td]
@@ -6207,8 +6209,8 @@ function renderRosterLinksEditor() {
         <strong style="color:#f1f5f9;">${esc(d.name || 'Unnamed')}</strong>
         <span class="sub" style="display:inline;"> · ${esc(d.charStatus || 'Active')}</span>
       </div>
-      <input type="text" placeholder="Forum Account URL (blank = ##)" value="${esc(lnk.acct || '')}" oninput="updateRosterLinkInput('${esc(item.id)}','acct',this.value)" style="background:var(--bg); border:1px solid var(--border); color:#cbd5e1; padding:4px 8px; border-radius:4px; font-size:11.5px; font-family:Consolas,monospace;">
-      <input type="text" placeholder="Forum Dossier URL (blank = ##)" value="${esc(lnk.dossier || '')}" oninput="updateRosterLinkInput('${esc(item.id)}','dossier',this.value)" style="background:var(--bg); border:1px solid var(--border); color:var(--gold); padding:4px 8px; border-radius:4px; font-size:11.5px; font-family:Consolas,monospace;">
+      <input type="text" placeholder="Forum Account URL (optional)" value="${esc(lnk.acct || '')}" oninput="updateRosterLinkInput('${esc(item.id)}','acct',this.value)" style="background:var(--bg); border:1px solid var(--border); color:#cbd5e1; padding:4px 8px; border-radius:4px; font-size:11.5px; font-family:Consolas,monospace;">
+      <input type="text" placeholder="Forum Dossier URL (optional)" value="${esc(lnk.dossier || '')}" oninput="updateRosterLinkInput('${esc(item.id)}','dossier',this.value)" style="background:var(--bg); border:1px solid var(--border); color:var(--gold); padding:4px 8px; border-radius:4px; font-size:11.5px; font-family:Consolas,monospace;">
     </div>`;
   }).join('') || `<div class="sub">${_rosterArchiveOnly ? 'No archived personnel (MIA / Retired / KIA).' : 'No active personnel found.'}</div>`;
 }
