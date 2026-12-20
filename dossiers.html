@@ -1196,6 +1196,114 @@
   .sch-char-pick-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; background: #090d13; border: 1px solid #1c2434; border-radius: 6px; cursor: pointer; transition: border-color 0.12s, background 0.12s; }
   .sch-char-pick-row:hover { border-color: var(--gold); background: #121824; }
   .sch-rail-sep { font-family: Consolas, monospace; font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); padding: 6px 4px 2px; border-top: 1px solid #18202f; margin-top: 4px; }
+
+  /* Faction Forum Hub */
+  @keyframes frmFadeSlide {
+    from { opacity: 0; transform: translateY(5px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes frmEmblemPulse {
+    0%, 100% { filter: drop-shadow(0 0 8px rgba(200, 30, 51, 0.35)); }
+    50%      { filter: drop-shadow(0 0 15px rgba(197, 179, 88, 0.42)); }
+  }
+  .frm-crumb-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--panel); border: 1px solid #1e2738; border-radius: 8px;
+    padding: 8px 13px; margin-bottom: 12px;
+    animation: frmFadeSlide 0.18s ease both;
+  }
+  .frm-crumbs { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 12.5px; }
+  .frm-crumb-link { background: none; border: none; padding: 0; color: var(--gold); font: inherit; font-weight: 600; cursor: pointer; }
+  .frm-crumb-link:hover { color: var(--gold-bright); text-decoration: underline; }
+  .frm-crumb-sep { color: #475569; font-family: Consolas, monospace; }
+  .frm-crumb-cur { color: #f8fafc; font-weight: 700; }
+
+  .frm-hero {
+    position: relative; overflow: hidden;
+    background: linear-gradient(135deg, #111622 0%, #0a0e15 65%, #160c12 100%);
+    border: 1px solid #222c3e; border-left: 2px solid var(--crimson-bright);
+    border-radius: 10px; padding: 16px 20px; margin-bottom: 16px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 18px;
+    box-shadow: 0 8px 26px rgba(0,0,0,0.45);
+  }
+  .frm-hero::after {
+    content: ''; position: absolute; right: -40px; top: -40px; width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(200,30,51,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .frm-hero-left { display: flex; align-items: center; gap: 15px; min-width: 0; flex: 1; position: relative; z-index: 1; }
+  .frm-emblem-wrap {
+    width: 56px; height: 56px; flex-shrink: 0; border-radius: 9px;
+    background: radial-gradient(circle at 50% 45%, #1b2230 0%, #080b10 100%);
+    border: 1px solid #2c384e; padding: 6px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 4px 14px rgba(0,0,0,0.5);
+  }
+  .frm-emblem-wrap img { width: 100%; height: 100%; object-fit: contain; animation: frmEmblemPulse 5.5s ease-in-out infinite; }
+  .frm-hero-title { margin: 0; font-size: 18px; font-weight: 700; color: #f8fafc; letter-spacing: 0.4px; }
+  .frm-hero-sub { font-size: 12px; color: #8b9bb4; margin-top: 2px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .frm-hero-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; position: relative; z-index: 1; }
+
+.frm-sub-row { cursor: pointer; }
+  .frm-sub-row::before { background: var(--frm-acc, var(--gold)); opacity: 0.72; }
+  .frm-sub-row.acc-crimson { --frm-acc: var(--crimson-bright); }
+  .frm-sub-row.acc-gold    { --frm-acc: var(--gold); }
+  .frm-sub-row.acc-steel   { --frm-acc: #60a5fa; }
+  .frm-sub-row.acc-green   { --frm-acc: var(--green); }
+  .frm-sub-icon {
+    width: 30px; height: 30px; border-radius: 6px; flex-shrink: 0;
+    background: #090d14; border: 1px solid #222d40; padding: 4px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .frm-sub-icon img { width: 100%; height: 100%; object-fit: contain; opacity: 0.92; }
+  .frm-sub-cnt { font-family: Consolas, monospace; font-size: 11px; color: #94a3b8; white-space: nowrap; }
+  .frm-go { color: var(--gold); font-weight: 700; transition: transform 0.15s ease, color 0.14s; display: inline-flex; align-items: center; gap: 3px; }
+  .frm-sub-card:hover .frm-go, .frm-row:hover .frm-go { color: var(--gold-bright); transform: translateX(2px); }
+
+  .frm-board { background: var(--panel); border: 1px solid #1e2738; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.34); margin-bottom: 14px; }
+  .frm-board-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 10px 15px; background: #0b0f17; border-bottom: 1px solid #1b2434;
+  }
+  .frm-board-head strong { font-size: 11px; text-transform: uppercase; letter-spacing: 0.9px; color: #e2e8f0; display: inline-flex; align-items: center; gap: 8px; }
+  .frm-row {
+    position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 11px 15px; border-bottom: 1px solid #161e2c; text-decoration: none; color: inherit;
+    transition: background 0.14s ease, padding-left 0.14s ease;
+    animation: frmFadeSlide 0.22s ease both;
+  }
+  .frm-row:last-child { border-bottom: none; }
+  .frm-row::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
+    background: var(--gold); opacity: 0; transition: opacity 0.14s ease;
+  }
+  .frm-row.is-pin::before { background: var(--crimson-bright); opacity: 0.7; }
+  .frm-row:hover { background: #131924; padding-left: 18px; }
+  .frm-row:hover::before { opacity: 1; }
+  .frm-row-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+  .frm-row-badge {
+    width: 28px; height: 28px; border-radius: 6px; flex-shrink: 0;
+    background: #090d14; border: 1px solid #222d40;
+    display: flex; align-items: center; justify-content: center;
+    font-family: Consolas, monospace; font-size: 12px; color: #64748b;
+  }
+  .frm-row.is-pin .frm-row-badge { border-color: rgba(197,179,88,0.42); color: var(--gold-bright); background: rgba(197,179,88,0.08); }
+  .frm-row-title-line { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  .frm-row-title { font-size: 13.5px; font-weight: 700; color: #f1f5f9; transition: color 0.14s; }
+  .frm-row:hover .frm-row-title { color: var(--gold-bright); }
+  .frm-row-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .frm-row-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; flex-wrap: wrap; }
+  .frm-copy-btn {
+    opacity: 0; background: #0a0e14; border: 1px solid #243044; color: #94a3b8;
+    border-radius: 4px; padding: 3px 8px; font-family: Consolas, monospace; font-size: 10.5px;
+    cursor: pointer; transition: opacity 0.14s, border-color 0.14s, color 0.14s;
+  }
+  .frm-row:hover .frm-copy-btn { opacity: 1; }
+  .frm-copy-btn:hover { border-color: var(--gold); color: var(--gold-bright); }
+  @media (hover: none) { .frm-copy-btn { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .frm-emblem-wrap img, .frm-sub-card, .frm-row, .frm-crumb-bar { animation: none; }
+  }
 </style>
 </head>
 <body>
@@ -1294,10 +1402,10 @@
           </div>
         </div>
 
-        <!-- PILLAR 2: OPERATIONS -->
-        <div class="nav-dd" data-group="Operations">
+        <!-- PILLAR 2: FLEET & OPS -->
+        <div class="nav-dd" data-group="FleetOps">
           <button type="button" class="nav-dd-btn">
-            <span>Operations</span>
+            <span>Fleet &amp; Ops</span>
             <span class="nav-dd-sub"></span>
             <span class="nav-dd-caret">▾</span>
           </button>
@@ -1306,11 +1414,7 @@
               <span class="nav-dd-it-title">Dispatch Board</span>
               <span class="nav-dd-it-sub">Curated corporate trade routes</span>
             </button>
-            <button type="button" class="nav-dd-item" data-tab="archives" data-short="Archives">
-              <span class="nav-dd-it-title">Comms Archive</span>
-              <span class="nav-dd-it-sub">Internal &amp; outgoing transmissions</span>
-            </button>
-			<button type="button" class="nav-dd-item" data-tab="fleet" data-short="Fleet">
+            <button type="button" class="nav-dd-item" data-tab="fleet" data-short="Fleet">
               <span class="nav-dd-it-title">Fleet Registry</span>
               <span class="nav-dd-it-sub">Corp &amp; personnel vessels</span>
             </button>
@@ -1318,38 +1422,17 @@
               <span class="nav-dd-it-title">Ops Scheduler</span>
               <span class="nav-dd-it-sub">Availability &amp; best op times</span>
             </button>
-          </div>
-        </div>
-
-        <!-- PILLAR 3: SECURITY -->
-        <div class="nav-dd" data-group="Security">
-          <button type="button" class="nav-dd-btn">
-            <span>Security</span>
-            <span class="nav-dd-sub"></span>
-            <span class="nav-dd-caret">▾</span>
-          </button>
-          <div class="nav-menu">
-            <button type="button" class="nav-dd-item" data-tab="intel" data-short="Intel">
-              <span class="nav-dd-it-title">Security Intel</span>
-              <span class="nav-dd-it-sub">Sector advisories &amp; BOLO list</span>
+            <button type="button" class="nav-dd-item" data-tab="archives" data-short="Archives">
+              <span class="nav-dd-it-title">Comms Archive</span>
+              <span class="nav-dd-it-sub">Internal &amp; outgoing transmissions</span>
             </button>
           </div>
         </div>
 
-        <!-- PILLAR 4: TOOLS -->
-        <div class="nav-dd" data-group="Tools">
-          <button type="button" class="nav-dd-btn">
-            <span>Tools</span>
-            <span class="nav-dd-sub"></span>
-            <span class="nav-dd-caret">▾</span>
-          </button>
-          <div class="nav-menu">
-            <button type="button" class="nav-dd-item" data-tab="dsace" data-short="DSAce">
-              <span class="nav-dd-it-title">DSAce Formatter</span>
-              <span class="nav-dd-it-sub">Stylize logs into forum BBCode</span>
-            </button>
-          </div>
-        </div>
+        <!-- DIRECT TABS -->
+        <button type="button" class="tab" data-tab="intel">Security Intel</button>
+        <button type="button" class="tab" data-tab="forum">Faction Forum</button>
+        <button type="button" class="tab" data-tab="dsace">DSAce</button>
 
         <!-- HIDDEN ADMIN PANEL (UNCHANGED) -->
         <button class="tab hidden" data-tab="admin" id="tab-btn-admin">Admin Panel</button>
@@ -1777,6 +1860,42 @@
       </div>
     </div>
 	
+    <!-- TAB 4G: FACTION FORUM HUB -->
+    <div id="panel-forum" class="hidden">
+      <div id="frm-crumb-bar" class="frm-crumb-bar hidden"></div>
+
+      <div class="frm-hero">
+        <div class="frm-hero-left">
+          <div class="frm-emblem-wrap">
+            <img src="https://i.imgur.com/nVQIztp.png" alt="GSC">
+          </div>
+          <div style="min-width:0;">
+            <div id="frm-eyebrow" style="font-family:Consolas,monospace; font-size:10px; color:var(--gold); letter-spacing:0.9px;">GATEWAY SHIPPING COMPANY</div>
+            <h2 id="frm-title" class="frm-hero-title">GSC| — Faction Forum &amp; Links</h2>
+            <div class="frm-hero-sub" id="frm-stats"></div>
+          </div>
+        </div>
+        <div class="frm-hero-right">
+          <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-frm-edit-sub" onclick="editCurrentSubforum()">Edit Subforum</button>
+          <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-frm-add-sub" onclick="openForumItemModal('subforum')">+ Add Subforum</button>
+          <button type="button" class="btn btn-sm hidden" id="btn-frm-add-thr" onclick="openForumItemModal('thread')">+ Add Thread</button>
+        </div>
+      </div>
+
+      <div class="search-row" style="margin-bottom:14px;">
+        <input type="text" id="frm-q" placeholder="Search subforums, threads, tags, or descriptions..." oninput="renderForumPortal()">
+        <select id="frm-filter" onchange="renderForumPortal()">
+          <option value="ALL">Show All</option>
+          <option value="subforum">Subforums Only</option>
+          <option value="pinned">Pinned Sources Only</option>
+          <option value="normal">Other Sources Only</option>
+        </select>
+        <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-frm-reset" onclick="resetForumDefaults()">Reset Defaults</button>
+      </div>
+
+      <div id="frm-content"></div>
+    </div>
+
     <div id="panel-dsace" class="hidden">
       <!-- TOP STUDIO BAR -->
       <div class="dsa-head">
@@ -2599,6 +2718,50 @@
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
       <button class="btn" id="spm-save-btn" onclick="saveSchPoll()">Save Poll</button>
       <span id="spm-err" style="font-size:12px; color:#ff8093;"></span>
+    </div>
+  </div>
+</div>
+
+<!-- FACTION FORUM: ADMIN ADD / EDIT MODAL -->
+<div id="forum-item-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('forum-item-modal')">
+  <div class="modal-card" style="max-width:560px; padding:18px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid #18202f;">
+      <strong id="fim-title" style="color:var(--gold-bright); font-size:13.5px; letter-spacing:0.7px;">ADD FORUM LINK</strong>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('forum-item-modal')">Cancel (Esc)</button>
+    </div>
+    <div class="fgrid" style="margin-bottom:12px;">
+      <div class="field"><label>Entry Type</label>
+        <select id="fim-kind" onchange="toggleForumModalFields()">
+          <option value="subforum">Subforum (Opens Internal Board)</option>
+          <option value="thread">Thread / Source Link</option>
+        </select>
+      </div>
+      <div class="field" id="fim-board-wrap"><label>Forum Board</label>
+        <select id="fim-board"></select>
+      </div>
+      <div class="field" id="fim-pin-wrap"><label>Placement</label>
+        <select id="fim-pinned">
+          <option value="1">Pinned Sources</option>
+          <option value="0">Other Sources</option>
+        </select>
+      </div>
+      <div class="field" id="fim-acc-wrap"><label>Card Accent</label>
+        <select id="fim-accent">
+          <option value="gold">Gold</option>
+          <option value="crimson">Crimson</option>
+          <option value="steel">Steel Blue</option>
+          <option value="green">Emerald</option>
+        </select>
+      </div>
+      <div class="field" style="grid-column:1/-1;"><label>Title *</label><input type="text" id="fim-name" placeholder="e.g. Archive, or GSC| - Kensington Uplink"></div>
+      <div class="field" style="grid-column:1/-1;"><label id="fim-url-lbl">Forum Thread URL</label><input type="url" id="fim-url" placeholder="https://discoverygc.com/forums/..."></div>
+      <div class="field"><label>Badge / Prefix (Optional)</label><input type="text" id="fim-tag" maxlength="18" placeholder="e.g. ARCHIVE, HQ, PRESS"></div>
+      <div class="field"><label>Author / Source Label (Optional)</label><input type="text" id="fim-author" placeholder="e.g. Gateway Shipping"></div>
+      <div class="field" style="grid-column:1/-1;"><label>Short Description (Optional)</label><input type="text" id="fim-desc" placeholder="One-line summary shown under the title..."></div>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <button type="button" class="btn" id="fim-save-btn" onclick="saveForumItem()">Save</button>
+      <span id="fim-err" style="font-size:12px; color:#ff8093;"></span>
     </div>
   </div>
 </div>
@@ -4642,7 +4805,7 @@ window.resetForm = function() {
   renderMsgRows();
 };
 
-const PUBLIC_TABS = ['dir', 'submit', 'careers', 'archives', 'dispatch', 'intel', 'fleet', 'schedule', 'dsace'];
+const PUBLIC_TABS = ['dir', 'submit', 'careers', 'archives', 'dispatch', 'intel', 'fleet', 'schedule', 'forum', 'dsace'];
 let _pendingRoute = null;
 
 function setUrlHashSafe(hashStr) {
@@ -4663,9 +4826,11 @@ function switchTab(name, updateHash = true) {
     const sub = dd.querySelector('.nav-dd-sub');
     if (sub) sub.textContent = match ? `· ${match.dataset.short}` : '';
   });
-  ['dir', 'submit', 'careers', 'archives', 'dispatch', 'intel', 'fleet', 'schedule', 'dsace', 'admin'].forEach(p => document.getElementById('panel-' + p).classList.toggle('hidden', p !== name));
+  ['dir', 'submit', 'careers', 'archives', 'dispatch', 'intel', 'fleet', 'schedule', 'forum', 'dsace', 'admin'].forEach(p => document.getElementById('panel-' + p).classList.toggle('hidden', p !== name));
   if (updateHash && PUBLIC_TABS.includes(name)) {
-    const suffix = (name === 'schedule' && _schBoard && _schBoard !== 'weekly') ? `/${_schBoard}` : '';
+    const suffix = (name === 'schedule' && _schBoard && _schBoard !== 'weekly')
+      ? `/${_schBoard}`
+      : ((name === 'forum' && _frmCurBoard && _frmCurBoard !== 'root') ? `/${_frmCurBoard}` : '');
     setUrlHashSafe(`#${name}${suffix}`);
   }
 }
@@ -4701,6 +4866,7 @@ function renderAll() {
   renderSecurityIntel();
   renderFleetRegistry();
   renderScheduler();
+  renderForumPortal();
   renderAdmin();
   syncFormLocks();
   updateAdminAlertTitle();
@@ -4754,7 +4920,7 @@ document.getElementById('dir-status').addEventListener('change', renderDirectory
 document.getElementById('f-portrait').addEventListener('input', e => { document.getElementById('f-portrait-prev').src = imgOrDefault(e.target.value); });
 document.getElementById('panel-submit').addEventListener('input', saveFormDraft);
 document.getElementById('panel-submit').addEventListener('change', saveFormDraft);
-window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('reader-modal'); closeModal('vol-ops-modal'); closeModal('bbcode-modal'); closeModal('cal-modal'); closeModal('career-cell-modal'); closeModal('career-cfg-modal'); closeModal('dispatch-cat-modal'); closeModal('dispatch-route-modal'); closeModal('dispatch-recalc-modal'); closeModal('intel-pilot-modal'); closeModal('intel-sector-modal'); closeModal('passkey-modal'); closeModal('dsa-diff-modal'); closeModal('fleet-modal'); closeModal('diag-modal'); closeModal('admin-task-modal'); closeModal('sch-char-modal'); closeModal('sch-poll-modal'); } });
+window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('reader-modal'); closeModal('vol-ops-modal'); closeModal('bbcode-modal'); closeModal('cal-modal'); closeModal('career-cell-modal'); closeModal('career-cfg-modal'); closeModal('dispatch-cat-modal'); closeModal('dispatch-route-modal'); closeModal('dispatch-recalc-modal'); closeModal('intel-pilot-modal'); closeModal('intel-sector-modal'); closeModal('passkey-modal'); closeModal('dsa-diff-modal'); closeModal('fleet-modal'); closeModal('diag-modal'); closeModal('admin-task-modal'); closeModal('sch-char-modal'); closeModal('sch-poll-modal'); closeModal('forum-item-modal'); } });   
 
 // ---------- CAREERS TRACKER ENGINE ----------
 const DEFAULT_CAREER_NAMES = {
@@ -4805,6 +4971,7 @@ function cloneCareerNames(src) {
   }
   out.aux = normAux(src?.aux);
   out.rosterLinks = normRosterLinks(src?.rosterLinks);
+  if (src?.forumPortal) out.forumPortal = normForumPortal(src.forumPortal);
   return out;
 }
 
@@ -8376,6 +8543,9 @@ function applyRouteTarget(tab, sub = '') {
       loadDraftFromCurrentSelection();
       renderScheduler();
     }
+  } else if (tab === 'forum') {
+    _frmCurBoard = (sub && getForumPortal().subforums.some(s => s.id === sub)) ? sub : 'root';
+    renderForumPortal();
   } else if (tab === 'dir' && sub) {
     if (state.dossiers.some(x => x.id === sub && x.status === 'approved')) openReader(sub);
   }
@@ -9517,6 +9687,441 @@ window.addEventListener('keydown', e => {
     undoSch();
   }
 });
+
+// ---------- FACTION FORUM PORTAL ENGINE (ADMIN-EDITABLE, MEMBER READ-ONLY) ----------
+const DEFAULT_FORUM_PORTAL = {
+  subforums: [],
+  threads: [
+    { id: 'ft_gsc_main',  boardId: 'root', title: 'GSC| - Gateway Shipping Company', url: '', tag: 'HQ',       author: 'Gateway Shipping', desc: 'Main corporate faction thread & overview',       pinned: true },
+    { id: 'ft_uplink',    boardId: 'root', title: 'GSC| - Kensington Uplink',         url: '', tag: 'UPLINK',   author: 'Gateway Shipping', desc: 'Communications relay & public dispatches',       pinned: true },
+    { id: 'ft_recruit',   boardId: 'root', title: 'GSC| - Recruitment Office',        url: '', tag: 'RECRUIT',  author: 'Gateway Shipping', desc: 'Enlistment information & apprentice intake',     pinned: true },
+    { id: 'ft_personnel', boardId: 'root', title: 'GSC| - Personnel Files',           url: '', tag: 'FILES',    author: 'Gateway Shipping', desc: 'Public personnel dossiers & service records',    pinned: false },
+    { id: 'ft_missions',  boardId: 'root', title: 'GSC| - Mission Board',             url: '', tag: 'MISSIONS', author: 'Gateway Shipping', desc: 'Corporate contracts & auxiliary operations',     pinned: false },
+    { id: 'ft_feedback',  boardId: 'root', title: 'GSC| - Feedback',                  url: '', tag: 'COMMS',    author: 'Gateway Shipping', desc: 'Client inquiries & operational feedback thread', pinned: false },
+    { id: 'ft_press',     boardId: 'root', title: 'KP - Kensington Press',            url: '', tag: 'PRESS',    author: 'Kensington Press', desc: 'News dispatches, bulletins & public releases',   pinned: false }
+  ]
+};
+let _frmCurBoard = 'root'; // 'root' or subforum.id
+let _frmEdit = null;       // { kind: 'subforum'|'thread', id }
+
+function normForumPortal(fp) {
+  const mkSub = arr => (Array.isArray(arr) ? arr : []).map(x => ({
+    id: String(x?.id || ('fs_' + Math.random().toString(36).slice(2, 8))),
+    title: String(x?.title || ''),
+    url: String(x?.url || ''),
+    tag: String(x?.tag || ''),
+    author: String(x?.author || ''),
+    desc: String(x?.desc || ''),
+    accent: ['gold', 'crimson', 'steel', 'green'].includes(x?.accent) ? x.accent : 'gold'
+  }));
+  const mkThr = arr => (Array.isArray(arr) ? arr : []).map(x => ({
+    id: String(x?.id || ('ft_' + Math.random().toString(36).slice(2, 8))),
+    boardId: String(x?.boardId || 'root'),
+    title: String(x?.title || ''),
+    url: String(x?.url || ''),
+    tag: String(x?.tag || ''),
+    author: String(x?.author || ''),
+    desc: String(x?.desc || ''),
+    pinned: !!x?.pinned
+  }));
+  if (!fp || typeof fp !== 'object') {
+    return { subforums: [], threads: mkThr(DEFAULT_FORUM_PORTAL.threads) };
+  }
+  return {
+    subforums: mkSub(fp.subforums),
+    threads: Array.isArray(fp.threads) ? mkThr(fp.threads) : mkThr(DEFAULT_FORUM_PORTAL.threads)
+  };
+}
+
+function getForumPortal() {
+  return normForumPortal(careerNames.forumPortal);
+}
+
+window.openForumBoard = function(boardId = 'root') {
+  const fp = getForumPortal();
+  _frmCurBoard = (boardId !== 'root' && fp.subforums.some(s => s.id === boardId)) ? boardId : 'root';
+  document.getElementById('frm-q').value = '';
+  document.getElementById('frm-filter').value = 'ALL';
+  renderForumPortal();
+  if (!document.getElementById('panel-forum').classList.contains('hidden')) {
+    setUrlHashSafe(_frmCurBoard === 'root' ? '#forum' : `#forum/${_frmCurBoard}`);
+  }
+};
+
+window.editCurrentSubforum = function() {
+  if (!state.isAdmin || _frmCurBoard === 'root') return;
+  openForumItemModal('subforum', _frmCurBoard);
+};
+
+window.renderForumPortal = function() {
+  const wrap = document.getElementById('frm-content');
+  if (!wrap) return;
+
+  const fp = getForumPortal();
+  const curSub = _frmCurBoard !== 'root' ? fp.subforums.find(s => s.id === _frmCurBoard) : null;
+  if (_frmCurBoard !== 'root' && !curSub) _frmCurBoard = 'root';
+  const isRoot = !curSub;
+
+  document.getElementById('btn-frm-edit-sub')?.classList.toggle('hidden', !state.isAdmin || isRoot);
+  document.getElementById('btn-frm-add-sub')?.classList.toggle('hidden', !state.isAdmin || !isRoot);
+  document.getElementById('btn-frm-add-thr')?.classList.toggle('hidden', !state.isAdmin);
+  document.getElementById('btn-frm-reset')?.classList.toggle('hidden', !state.isAdmin || !isRoot);
+
+  const hasUrl = u => {
+    const s = String(u || '').trim();
+    return !!s && s !== '##';
+  };
+
+  // Breadcrumb bar up top when inside a Subforum
+  const crumbBar = document.getElementById('frm-crumb-bar');
+  if (isRoot) {
+    crumbBar.classList.add('hidden');
+    crumbBar.innerHTML = '';
+  } else {
+    crumbBar.classList.remove('hidden');
+    crumbBar.innerHTML = `
+      <div class="frm-crumbs">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="openForumBoard('root')">← Back to Main Forum</button>
+        <button type="button" class="frm-crumb-link" onclick="openForumBoard('root')">GSC| Forum</button>
+        <span class="frm-crumb-sep">›</span>
+        <span class="frm-crumb-cur">${esc(curSub.title)}</span>
+        ${curSub.tag ? `<span class="tag" style="margin:0;">${esc(curSub.tag)}</span>` : ''}
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        ${hasUrl(curSub.url) ? `<a href="${esc(safeHref(curSub.url))}" target="_blank" rel="noopener noreferrer" class="arc-open-link">External Subforum ↗</a>` : ''}
+      </div>
+    `;
+  }
+
+  // Hero Header (adapts cleanly for Main Forum vs Subforum)
+  const eyebrowEl = document.getElementById('frm-eyebrow');
+  const titleEl = document.getElementById('frm-title');
+  const boardThreads = fp.threads.filter(x => (x.boardId || 'root') === _frmCurBoard);
+  const boardPinnedAll = boardThreads.filter(x => x.pinned);
+  const boardNormalAll = boardThreads.filter(x => !x.pinned);
+
+  if (isRoot) {
+    eyebrowEl.textContent = 'GATEWAY SHIPPING COMPANY';
+    titleEl.textContent = 'GSC| — Faction Forum & Links';
+    document.getElementById('frm-stats').innerHTML = `
+      <span>${fp.subforums.length} Subforum${fp.subforums.length === 1 ? '' : 's'}</span>
+      <span>·</span>
+      <span><strong style="color:var(--gold-bright);">${boardPinnedAll.length}</strong> Pinned</span>
+      <span>·</span>
+      <span><strong style="color:#e2e8f0;">${boardNormalAll.length}</strong> Threads</span>
+      <span>·</span>
+      <span style="color:var(--muted);">Read-Only Faction Index</span>
+    `;
+  } else {
+    eyebrowEl.textContent = `SUBFORUM // ${(curSub.tag || curSub.title).toUpperCase()}`;
+    titleEl.textContent = curSub.title;
+    document.getElementById('frm-stats').innerHTML = `
+      ${curSub.desc ? `<span>${esc(curSub.desc)}</span><span>·</span>` : ''}
+      <span><strong style="color:var(--gold-bright);">${boardPinnedAll.length}</strong> Pinned</span>
+      <span>·</span>
+      <span><strong style="color:#e2e8f0;">${boardNormalAll.length}</strong> Threads</span>
+    `;
+  }
+
+  const filtSel = document.getElementById('frm-filter');
+  const subOpt = [...filtSel.options].find(o => o.value === 'subforum');
+  if (subOpt) subOpt.hidden = !isRoot;
+  if (!isRoot && filtSel.value === 'subforum') filtSel.value = 'ALL';
+
+  const q = (document.getElementById('frm-q')?.value || '').trim().toLowerCase();
+  const filt = filtSel.value || 'ALL';
+  const matches = item => !q || `${item.title} ${item.tag} ${item.author} ${item.desc} ${item.url}`.toLowerCase().includes(q);
+
+  const subs = isRoot ? fp.subforums.filter(matches) : [];
+  const pinned = boardPinnedAll.filter(matches);
+  const normal = boardNormalAll.filter(matches);
+
+  const renderRow = (item, idx) => {
+    const ok = hasUrl(item.url);
+    const hrefAttr = ok ? `href="${esc(safeHref(item.url))}" target="_blank" rel="noopener noreferrer"` : `href="#" onclick="event.preventDefault();${state.isAdmin ? ` openForumItemModal('thread','${esc(item.id)}')` : ''}"`;
+    const pinIcon = item.pinned ? '★' : '›';
+    return `<a ${hrefAttr} class="frm-row ${item.pinned ? 'is-pin' : ''}" style="animation-delay:${Math.min(idx * 25, 220)}ms;">
+      <div class="frm-row-left">
+        <div class="frm-row-badge">${pinIcon}</div>
+        <div style="min-width:0; flex:1;">
+          <div class="frm-row-title-line">
+            <span class="frm-row-title">${esc(item.title)}</span>
+            ${item.tag ? `<span class="tag ${item.pinned ? 'tag-gold' : ''}" style="margin:0;">${esc(item.tag)}</span>` : ''}
+            ${!ok ? '<span class="tag tag-pending" style="margin:0;">NO LINK</span>' : ''}
+          </div>
+          ${(item.desc || item.author) ? `<div class="frm-row-sub">
+            ${item.desc ? `<span>${esc(item.desc)}</span>` : ''}
+            ${item.desc && item.author ? '<span>·</span>' : ''}
+            ${item.author ? `<span>Source: <strong style="color:#94a3b8;">${esc(item.author)}</strong></span>` : ''}
+          </div>` : ''}
+        </div>
+      </div>
+      <div class="frm-row-right">
+        ${ok ? `<button type="button" class="frm-copy-btn" onclick="event.preventDefault(); event.stopPropagation(); copyForumLink('${esc(item.id)}', 'thread', this)">Copy</button>` : ''}
+        <span class="frm-go" style="font-family:Consolas,monospace; font-size:11px;">${ok ? 'Open ↗' : (state.isAdmin ? 'Set Link ✎' : 'Pending')}</span>
+        ${state.isAdmin ? `
+          <button type="button" class="db-ico-btn" title="Move up" onclick="event.preventDefault(); event.stopPropagation(); moveForumItem('thread','${esc(item.id)}',-1)">↑</button>
+          <button type="button" class="db-ico-btn" title="Move down" onclick="event.preventDefault(); event.stopPropagation(); moveForumItem('thread','${esc(item.id)}',1)">↓</button>
+          <button type="button" class="db-ico-btn" title="${item.pinned ? 'Unpin' : 'Pin'}" onclick="event.preventDefault(); event.stopPropagation(); toggleForumPin('${esc(item.id)}')">${item.pinned ? 'Unpin' : 'Pin'}</button>
+          <button type="button" class="db-ico-btn" title="Edit" onclick="event.preventDefault(); event.stopPropagation(); openForumItemModal('thread','${esc(item.id)}')">✎</button>
+          <button type="button" class="db-ico-btn" style="color:#ff94a4;" title="Delete" onclick="event.preventDefault(); event.stopPropagation(); deleteForumItem('thread','${esc(item.id)}')">×</button>
+        ` : ''}
+      </div>
+    </a>`;
+  };
+
+  let html = '';
+
+  // 1. Subforums (only on Main Forum view)
+  const showSubs = isRoot && (filt === 'ALL' || filt === 'subforum') && (subs.length > 0 || (state.isAdmin && !q));
+  if (showSubs) {
+    html += `
+      <div class="frm-board">
+        <div class="frm-board-head">
+          <strong><span class="arc-sec-code">SUB</span> Subforums</strong>
+          <span class="arc-cnt">${subs.length} BOARD${subs.length === 1 ? '' : 'S'}</span>
+        </div>
+        ${subs.length ? subs.map((s, idx) => {
+          const subThreads = fp.threads.filter(t => (t.boardId || 'root') === s.id);
+          const subPinCnt = subThreads.filter(t => t.pinned).length;
+          const extOk = hasUrl(s.url);
+          return `<div class="frm-row frm-sub-row acc-${esc(s.accent || 'gold')}" style="animation-delay:${Math.min(idx * 25, 220)}ms;" onclick="openForumBoard('${esc(s.id)}')">
+            <div class="frm-row-left">
+              <div class="frm-sub-icon"><img src="https://i.imgur.com/nVQIztp.png" alt=""></div>
+              <div style="min-width:0; flex:1;">
+                <div class="frm-row-title-line">
+                  <span class="frm-row-title">${esc(s.title)}</span>
+                  ${s.tag ? `<span class="tag" style="margin:0;">${esc(s.tag)}</span>` : ''}
+                  ${subPinCnt ? `<span class="tag tag-gold" style="margin:0;">${subPinCnt} Pinned</span>` : ''}
+                </div>
+                ${(s.desc || s.author) ? `<div class="frm-row-sub">
+                  ${s.desc ? `<span>${esc(s.desc)}</span>` : ''}
+                  ${s.desc && s.author ? '<span>·</span>' : ''}
+                  ${s.author ? `<span>Lead: <strong style="color:#94a3b8;">${esc(s.author)}</strong></span>` : ''}
+                </div>` : ''}
+              </div>
+            </div>
+            <div class="frm-row-right">
+              <span class="frm-sub-cnt">${subThreads.length} Thread${subThreads.length === 1 ? '' : 's'}</span>
+              ${extOk ? `<a href="${esc(safeHref(s.url))}" target="_blank" rel="noopener noreferrer" class="arc-open-link" onclick="event.stopPropagation()" title="Open linked forum board">External ↗</a>` : ''}
+              <span class="frm-go" style="font-family:Consolas,monospace; font-size:11px;">Open →</span>
+              ${state.isAdmin ? `<div style="display:flex; gap:2px; align-items:center;" onclick="event.stopPropagation()">
+                <button type="button" class="db-ico-btn" title="Move up" onclick="moveForumItem('subforum','${esc(s.id)}',-1)">↑</button>
+                <button type="button" class="db-ico-btn" title="Move down" onclick="moveForumItem('subforum','${esc(s.id)}',1)">↓</button>
+                <button type="button" class="db-ico-btn" title="Edit" onclick="openForumItemModal('subforum','${esc(s.id)}')">✎</button>
+                <button type="button" class="db-ico-btn" style="color:#ff94a4;" title="Delete" onclick="deleteForumItem('subforum','${esc(s.id)}')">×</button>
+              </div>` : ''}
+            </div>
+          </div>`;
+        }).join('') : `<div class="empty-state" style="border:none; padding:20px;">No subforums added yet. Click <strong>+ Add Subforum</strong> (e.g. Archive, Operations) to create top-level boards.</div>`}
+      </div>
+    `;
+  }
+
+  // 2. Pinned Sources
+  if (filt === 'ALL' || filt === 'pinned') {
+    html += `
+      <div class="frm-board">
+        <div class="frm-board-head">
+          <strong><span class="arc-sec-code">PIN</span> Pinned Sources</strong>
+          <span class="arc-cnt">${pinned.length} THREAD${pinned.length === 1 ? '' : 'S'}</span>
+        </div>
+        ${pinned.length ? pinned.map((t, i) => renderRow(t, i)).join('') : '<div class="empty-state" style="border:none; padding:22px;">No pinned threads in this board yet.</div>'}
+      </div>
+    `;
+  }
+
+  // 3. Other Sources
+  if (filt === 'ALL' || filt === 'normal') {
+    html += `
+      <div class="frm-board">
+        <div class="frm-board-head">
+          <strong><span class="arc-sec-code" style="color:#cbd5e1; background:rgba(148,163,184,0.08); border-color:rgba(148,163,184,0.28);">SRC</span> Other Sources</strong>
+          <span class="arc-cnt">${normal.length} THREAD${normal.length === 1 ? '' : 'S'}</span>
+        </div>
+        ${normal.length ? normal.map((t, i) => renderRow(t, i)).join('') : '<div class="empty-state" style="border:none; padding:22px;">No other threads in this board yet.</div>'}
+      </div>
+    `;
+  }
+
+  wrap.innerHTML = html || '<div class="empty-state">Nothing matches your search.</div>';
+};
+
+window.copyForumLink = function(id, kind, btn) {
+  const fp = getForumPortal();
+  const list = kind === 'subforum' ? fp.subforums : fp.threads;
+  const item = list.find(x => x.id === id);
+  if (!item?.url) return;
+  navigator.clipboard?.writeText(safeHref(item.url)).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(() => { btn.textContent = orig; }, 1200);
+  });
+};
+
+window.toggleForumModalFields = function() {
+  const isSub = document.getElementById('fim-kind').value === 'subforum';
+  document.getElementById('fim-board-wrap').classList.toggle('hidden', isSub);
+  document.getElementById('fim-pin-wrap').classList.toggle('hidden', isSub);
+  document.getElementById('fim-acc-wrap').classList.toggle('hidden', !isSub);
+  document.getElementById('fim-url-lbl').textContent = isSub ? 'External Subforum URL (Optional)' : 'Forum Thread URL';
+};
+
+window.openForumItemModal = function(kind = 'thread', id = null) {
+  if (!state.isAdmin) return;
+  const fp = getForumPortal();
+  const list = kind === 'subforum' ? fp.subforums : fp.threads;
+  const item = id ? list.find(x => x.id === id) : null;
+  _frmEdit = item ? { kind, id } : null;
+
+  const boardSel = document.getElementById('fim-board');
+  boardSel.innerHTML = '<option value="root">Main Forum (Root)</option>' +
+    fp.subforums.map(s => `<option value="${esc(s.id)}">${esc(s.title)}</option>`).join('');
+  const targetBoard = item?.boardId || _frmCurBoard || 'root';
+  boardSel.value = [...boardSel.options].some(o => o.value === targetBoard) ? targetBoard : 'root';
+
+  document.getElementById('fim-title').textContent = item
+    ? `EDIT ${kind === 'subforum' ? 'SUBFORUM' : 'THREAD'}: ${item.title}`
+    : (kind === 'subforum' ? 'ADD SUBFORUM BOARD' : 'ADD FORUM THREAD LINK');
+  document.getElementById('fim-kind').value = kind;
+  document.getElementById('fim-kind').disabled = !!item;
+  document.getElementById('fim-pinned').value = item ? (item.pinned ? '1' : '0') : '0';
+  document.getElementById('fim-accent').value = item?.accent || 'gold';
+  document.getElementById('fim-name').value = item?.title || '';
+  document.getElementById('fim-url').value = item?.url || '';
+  document.getElementById('fim-tag').value = item?.tag || '';
+  document.getElementById('fim-author').value = item?.author || (kind === 'thread' && !item ? 'Gateway Shipping' : '');
+  document.getElementById('fim-desc').value = item?.desc || '';
+  document.getElementById('fim-err').textContent = '';
+  toggleForumModalFields();
+  document.getElementById('forum-item-modal').classList.remove('hidden');
+  setTimeout(() => document.getElementById('fim-name')?.focus(), 20);
+};
+
+window.saveForumItem = async function() {
+  if (!state.isAdmin) return;
+  const kind = document.getElementById('fim-kind').value;
+  const title = document.getElementById('fim-name').value.trim();
+  const errEl = document.getElementById('fim-err');
+  if (!title) { errEl.textContent = 'Title is required.'; return; }
+
+  const entry = {
+    id: _frmEdit?.id || ((kind === 'subforum' ? 'fs_' : 'ft_') + Date.now()),
+    title,
+    url: document.getElementById('fim-url').value.trim(),
+    tag: document.getElementById('fim-tag').value.trim(),
+    author: document.getElementById('fim-author').value.trim(),
+    desc: document.getElementById('fim-desc').value.trim()
+  };
+  if (kind === 'subforum') {
+    entry.accent = document.getElementById('fim-accent').value;
+  } else {
+    entry.boardId = document.getElementById('fim-board').value || 'root';
+    entry.pinned = document.getElementById('fim-pinned').value === '1';
+  }
+
+  const btn = document.getElementById('fim-save-btn');
+  btn.disabled = true; errEl.textContent = '';
+  try {
+    await mutateCareerConfig(latest => {
+      const fp = normForumPortal(latest.forumPortal);
+      const arr = kind === 'subforum' ? fp.subforums : fp.threads;
+      if (_frmEdit) {
+        const idx = arr.findIndex(x => x.id === _frmEdit.id);
+        if (idx >= 0) arr[idx] = entry; else arr.push(entry);
+      } else {
+        arr.push(entry);
+      }
+      latest.forumPortal = fp;
+    });
+    closeModal('forum-item-modal');
+    renderForumPortal();
+  } catch (e) {
+    errEl.textContent = e.message;
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+window.moveForumItem = async function(kind, id, delta) {
+  if (!state.isAdmin) return;
+  try {
+    await mutateCareerConfig(latest => {
+      const fp = normForumPortal(latest.forumPortal);
+      if (kind === 'subforum') {
+        const i = fp.subforums.findIndex(x => x.id === id);
+        const to = i + delta;
+        if (i >= 0 && to >= 0 && to < fp.subforums.length) {
+          [fp.subforums[i], fp.subforums[to]] = [fp.subforums[to], fp.subforums[i]];
+        }
+      } else {
+        const cur = fp.threads.find(x => x.id === id);
+        if (!cur) return;
+        const bId = cur.boardId || 'root';
+        const group = fp.threads.filter(x => (x.boardId || 'root') === bId && x.pinned === cur.pinned);
+        const gi = group.findIndex(x => x.id === id);
+        const gto = gi + delta;
+        if (gi >= 0 && gto >= 0 && gto < group.length) {
+          const iA = fp.threads.indexOf(group[gi]);
+          const iB = fp.threads.indexOf(group[gto]);
+          [fp.threads[iA], fp.threads[iB]] = [fp.threads[iB], fp.threads[iA]];
+        }
+      }
+      latest.forumPortal = fp;
+    });
+    renderForumPortal();
+  } catch (e) { alert('Reorder failed: ' + e.message); }
+};
+
+window.toggleForumPin = async function(id) {
+  if (!state.isAdmin) return;
+  try {
+    await mutateCareerConfig(latest => {
+      const fp = normForumPortal(latest.forumPortal);
+      const t = fp.threads.find(x => x.id === id);
+      if (t) t.pinned = !t.pinned;
+      latest.forumPortal = fp;
+    });
+    renderForumPortal();
+  } catch (e) { alert('Update failed: ' + e.message); }
+};
+
+window.deleteForumItem = async function(kind, id) {
+  if (!state.isAdmin) return;
+  const fpCur = getForumPortal();
+  if (kind === 'subforum') {
+    const sub = fpCur.subforums.find(s => s.id === id);
+    const childCnt = fpCur.threads.filter(t => (t.boardId || 'root') === id).length;
+    if (!confirm(`Remove subforum "${sub?.title || id}"${childCnt ? ` and its ${childCnt} thread(s)` : ''}?`)) return;
+  } else {
+    if (!confirm('Remove this thread from Faction Forum?')) return;
+  }
+  try {
+    await mutateCareerConfig(latest => {
+      const fp = normForumPortal(latest.forumPortal);
+      if (kind === 'subforum') {
+        fp.subforums = fp.subforums.filter(x => x.id !== id);
+        fp.threads = fp.threads.filter(x => (x.boardId || 'root') !== id);
+      } else {
+        fp.threads = fp.threads.filter(x => x.id !== id);
+      }
+      latest.forumPortal = fp;
+    });
+    if (kind === 'subforum' && _frmCurBoard === id) _frmCurBoard = 'root';
+    renderForumPortal();
+  } catch (e) { alert('Delete failed: ' + e.message); }
+};
+
+window.resetForumDefaults = async function() {
+  if (!state.isAdmin || !confirm('Restore default Gateway forum links? This will overwrite custom forum edits.')) return;
+  try {
+    await mutateCareerConfig(latest => {
+      latest.forumPortal = normForumPortal(DEFAULT_FORUM_PORTAL);
+    });
+    _frmCurBoard = 'root';
+    renderForumPortal();
+  } catch (e) { alert('Reset failed: ' + e.message); }
+};
 
 window.addEventListener('DOMContentLoaded', async () => {
   renderMsgRows();
