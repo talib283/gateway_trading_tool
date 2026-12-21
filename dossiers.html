@@ -11393,12 +11393,12 @@ function renderTemplates() {
   });
 
   const savedId = sel.value || localStorage.getItem(TPL_LAST_CHAR_KEY) || '';
-  sel.innerHTML = approved.map(p => `<option value="${esc(p.id)}">${esc(p.data.name)} — ${esc(p.data.position || '-')} (${esc(p.data.department || 'Logistics')})</option>`).join('') +
+  sel.innerHTML = '<option value="">— Choose your character —</option>' +
+    approved.map(p => `<option value="${esc(p.id)}">${esc(p.data.name)} — ${esc(p.data.position || '-')} (${esc(p.data.department || 'Logistics')})</option>`).join('') +
     '<option value="__CUSTOM__">Custom / Unlisted Character</option>';
 
   if (savedId === '__CUSTOM__' || approved.some(p => p.id === savedId)) sel.value = savedId;
-  else if (approved.length) sel.value = approved[0].id;
-  else sel.value = '__CUSTOM__';
+  else sel.value = '';
 
   renderTemplateFootnotes();
   syncTemplateLocks();
@@ -11424,9 +11424,10 @@ window.toggleTemplateSaveBar = function(forceOpen) {
 window.onTemplateCharChange = function() {
   const selVal = document.getElementById('tpl-char').value;
   if (selVal) localStorage.setItem(TPL_LAST_CHAR_KEY, selVal);
+  else localStorage.removeItem(TPL_LAST_CHAR_KEY);
   const isCustom = selVal === '__CUSTOM__';
   document.getElementById('tpl-custom-char').classList.toggle('hidden', !isCustom);
-  const item = !isCustom ? state.dossiers.find(x => x.id === selVal) : null;
+  const item = (selVal && !isCustom) ? state.dossiers.find(x => x.id === selVal) : null;
 
   const toggleBtn = document.getElementById('tpl-btn-toggle-save');
   const pkInp = document.getElementById('tpl-img-passkey');
