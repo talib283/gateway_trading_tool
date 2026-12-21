@@ -7280,12 +7280,19 @@ window.moveDispatchRoute = async function(id, delta) {
   if (!state.isAdmin) return;
   try {
     await mutateDispatchBoard(b => {
-      const idx = b.routes.findIndex(r => r.id === id);
-      const to = idx + delta;
-      if (idx >= 0 && to >= 0 && to < b.routes.length) {
-        [b.routes[idx], b.routes[to]] = [b.routes[to], b.routes[idx]];
+      const scope = _dbActiveCat === 'ALL'
+        ? b.routes
+        : b.routes.filter(r => r.catId === _dbActiveCat);
+      const gi = scope.findIndex(r => r.id === id);
+      const gto = gi + delta;
+      if (gi >= 0 && gto >= 0 && gto < scope.length) {
+        const iA = b.routes.indexOf(scope[gi]);
+        const iB = b.routes.indexOf(scope[gto]);
+        [b.routes[iA], b.routes[iB]] = [b.routes[iB], b.routes[iA]];
       }
     });
+    const sortEl = document.getElementById('db-sort');
+    if (sortEl && sortEl.value !== 'curated') sortEl.value = 'curated';
     renderDispatchBoard();
   } catch (e) { alert(e.message); }
 };
