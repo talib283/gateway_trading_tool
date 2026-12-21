@@ -191,6 +191,144 @@
   .btn:disabled { opacity: 0.42; cursor: not-allowed; }
 
   .topbar { position: relative; z-index: 900; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-left: auto; }
+
+  /* Global Advisory / Notification Pill */
+  @keyframes noticeBeacon {
+    0%   { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.72); }
+    70%  { box-shadow: 0 0 0 7px rgba(225, 29, 72, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+  }
+  @keyframes noticeBorderGlow {
+    0%, 100% { border-color: rgba(200, 30, 51, 0.42); box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 0 rgba(200,30,51,0); }
+    50%      { border-color: rgba(225, 29, 72, 0.78); box-shadow: 0 2px 14px rgba(0,0,0,0.5), 0 0 14px rgba(200,30,51,0.18); }
+  }
+  @keyframes noticeSheen {
+    0%, 55% { transform: translateX(-140%); }
+    100%    { transform: translateX(170%); }
+  }
+  .notice-pill {
+    position: relative; overflow: hidden;
+    display: inline-flex; align-items: center; gap: 7px;
+    background: linear-gradient(180deg, #131924 0%, #0b0f17 100%);
+    border: 1px solid #263246; border-radius: 6px;
+    padding: 5px 10px 5px 9px; cursor: pointer;
+    color: #94a3b8; font-size: 12px; font-weight: 600; font-family: inherit;
+    transition: transform 0.14s ease, border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+  .notice-pill:hover { transform: translateY(-1px); border-color: #3c4e6b; color: #f8fafc; background: linear-gradient(180deg, #1a2232 0%, #101622 100%); }
+  .notice-beacon { width: 6px; height: 6px; border-radius: 50%; background: #475569; flex-shrink: 0; }
+  @keyframes noticeBellRing {
+    0%   { transform: rotate(0deg); }
+    8%   { transform: rotate(16deg); }
+    16%  { transform: rotate(-15deg); }
+    24%  { transform: rotate(12deg); }
+    32%  { transform: rotate(-10deg); }
+    40%  { transform: rotate(6deg); }
+    48%  { transform: rotate(-3deg); }
+    56%, 100% { transform: rotate(0deg); }
+  }
+  @keyframes noticeBellIdle {
+    0%, 72%, 100% { transform: rotate(0deg); }
+    80% { transform: rotate(6deg); }
+    88% { transform: rotate(-5deg); }
+    94% { transform: rotate(2deg); }
+  }
+  .notice-ico { display: block; width: 13.5px; height: 13.5px; flex-shrink: 0; opacity: 0.85; transform-origin: 50% 10%; will-change: transform; }
+  .notice-cnt {
+    font-family: Consolas, monospace; font-size: 10.5px; font-weight: 700;
+    min-width: 18px; height: 17px; padding: 0 5px; border-radius: 4px;
+    background: #080b10; border: 1px solid #243044; color: #cbd5e1;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+
+  .notice-pill.is-active {
+    color: #e2e8f0;
+    background: linear-gradient(180deg, #18131c 0%, #0e1017 100%);
+    border-color: rgba(200, 30, 51, 0.45);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.45);
+  }
+  .notice-pill.is-active .notice-beacon {
+    background: #e11d48;
+    animation: noticeBeacon 3.2s ease-out infinite;
+  }
+  .notice-pill.is-active .notice-ico { color: #fda4af; opacity: 0.95; animation: noticeBellIdle 5s ease-in-out infinite; }
+  .notice-pill.is-active .notice-cnt {
+    background: rgba(200, 30, 51, 0.20);
+    border-color: rgba(225, 29, 72, 0.48);
+    color: #ffe4e6;
+  }
+  .notice-pill.is-active::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(110deg, transparent 32%, rgba(255, 255, 255, 0.055) 50%, transparent 68%);
+    animation: noticeSheen 7.5s ease-in-out infinite;
+  }
+
+  .notice-pill.has-unread {
+    color: #f8fafc;
+    background: linear-gradient(180deg, #21151e 0%, #101119 100%);
+    animation: noticeBorderGlow 2.8s ease-in-out infinite;
+  }
+  .notice-pill.has-unread .notice-beacon {
+    background: #fb7185;
+    animation: noticeBeacon 2s ease-out infinite;
+  }
+  .notice-pill.has-unread .notice-ico {
+    color: #fda4af; opacity: 1;
+    animation: noticeBellRing 2.2s ease-in-out infinite;
+  }
+  .notice-pill.has-unread .notice-cnt {
+    background: rgba(200, 30, 51, 0.28);
+    border-color: rgba(225, 29, 72, 0.62);
+    color: #ffe4e6;
+  }
+  .notice-pill.has-unread::after {
+    animation: noticeSheen 5s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .notice-pill.is-active .notice-beacon, .notice-pill.is-active .notice-ico, .notice-pill.is-active::after,
+    .notice-pill.has-unread, .notice-pill.has-unread .notice-beacon, .notice-pill.has-unread .notice-ico, .notice-pill.has-unread::after { animation: none; }
+  }
+
+  /* Notification Feed Rows */
+  .not-feed { padding: 0 !important; gap: 0 !important; }
+  .not-item {
+    position: relative; display: flex; gap: 12px; align-items: flex-start;
+    padding: 15px 20px; border-bottom: 1px solid #161e2c;
+    background: transparent; transition: background 0.14s ease; flex-shrink: 0;
+  }
+  .not-item:last-child { border-bottom: none; }
+  .not-item:hover { background: rgba(255,255,255,0.022); }
+  .not-item.is-unread { background: rgba(148, 163, 184, 0.035); }
+  .not-item.is-unread::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: #e11d48; opacity: 0.75; }
+  .not-item.is-unread.lv-advisory::before { background: var(--gold); }
+  .not-item.is-unread.lv-info::before { background: #60a5fa; }
+  .not-item.is-disabled { opacity: 0.48; }
+
+  .not-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; background: #60a5fa; }
+  .not-item.lv-advisory .not-dot { background: var(--gold); }
+  .not-item.lv-urgent .not-dot   { background: #e11d48; box-shadow: 0 0 8px rgba(225,29,72,0.55); }
+
+  .not-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .not-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .not-title { font-size: 13.5px; font-weight: 600; color: #f1f5f9; line-height: 1.35; word-break: break-word; }
+  .not-date { font-family: Consolas, monospace; font-size: 10.5px; color: #64748b; white-space: nowrap; flex-shrink: 0; }
+  .not-body { font-size: 12.5px; color: #9fb0c6; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+  .not-body a { color: #cbd5e1; text-decoration: underline; }
+  .not-body a:hover { color: #fff; }
+  .not-meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 4px; font-size: 11px; color: #64748b; min-height: 18px; }
+  .not-meta-l { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .not-new-txt { font-family: Consolas, monospace; font-size: 9.5px; font-weight: 700; color: #fda4af; letter-spacing: 0.4px; }
+  .not-sev-txt { font-family: Consolas, monospace; font-size: 9.5px; letter-spacing: 0.4px; text-transform: uppercase; }
+  .not-item.lv-urgent .not-sev-txt   { color: #f87171; }
+  .not-item.lv-advisory .not-sev-txt { color: #d4be59; }
+  .not-item.lv-info .not-sev-txt     { color: #7aa7e0; }
+  .not-actions { display: flex; gap: 4px; align-items: center; opacity: 0; transition: opacity 0.14s ease; }
+  .not-item:hover .not-actions { opacity: 1; }
+  @media (hover: none) { .not-actions { opacity: 1; } }
+  .not-act-btn { background: none; border: 1px solid transparent; color: #64748b; font-size: 11px; padding: 1px 6px; border-radius: 4px; cursor: pointer; font-family: inherit; transition: color 0.12s, border-color 0.12s, background 0.12s; }
+  .not-act-btn:hover { color: #f8fafc; border-color: #2b384e; background: #141a24; }
+  .not-act-btn.del:hover { color: #fda4af; border-color: #5c1b26; background: #260d12; }
   .nav-dd:hover, .nav-dd.open { z-index: 960; }
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
   .tab { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 7px; background: var(--panel); border: 1px solid var(--border); color: var(--muted); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 12.5px; transition: all 0.15s; }
@@ -1547,7 +1685,15 @@
         <!-- HIDDEN ADMIN PANEL (UNCHANGED) -->
         <button class="tab hidden" data-tab="admin" id="tab-btn-admin">Admin Panel</button>
       </div>
-      <div id="topStats" style="color:var(--muted); font-size:12px;"></div>
+      <div class="topbar-right">
+        <div id="topStats" style="color:var(--muted); font-size:12px;"></div>
+        <button type="button" id="notice-pill-btn" class="notice-pill hidden" onclick="openNoticesModal()" title="Corporate Advisories &amp; Notifications">
+          <span class="notice-beacon"></span>
+          <svg class="notice-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="notice-lbl">Advisories</span>
+          <span class="notice-cnt" id="notice-cnt">0</span>
+        </button>
+      </div>
     </div>
 
     <!-- TAB 1: PERSONNEL DIRECTORY -->
@@ -2357,6 +2503,7 @@
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="btn btn-secondary btn-sm" onclick="fetchDossiers().then(() => loadAdminTasks().then(renderAll))">Refresh</button>
+            <button class="btn btn-secondary btn-sm" onclick="openNoticesModal(true)">Advisories (<span id="adm-not-cnt">0</span>)</button>
             <button class="btn btn-secondary btn-sm" onclick="openDiagModal()">System Check</button>
             <button class="btn btn-sm" onclick="openRosterBBCodeModal()">Roster BBCode</button>
             <button class="btn btn-secondary btn-sm" onclick="exportDossiersJson()">Full Backup JSON</button>
@@ -3121,6 +3268,75 @@
   </div>
 </div>
 
+<!-- CORPORATE ADVISORIES / NOTIFICATIONS MODAL -->
+<div id="notices-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('notices-modal')">
+  <div class="vol-modal-card" style="max-width:600px;">
+    <div class="vol-head">
+      <div class="vol-head-title" style="letter-spacing:0.5px; text-transform:none; font-size:14px;">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#94a3b8;"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>Advisories</span>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button class="btn btn-sm hidden" type="button" id="btn-not-add" onclick="openNoticeEditor()">+ Issue Advisory</button>
+        <button class="btn btn-secondary btn-sm" type="button" onclick="closeModal('notices-modal')">Close (Esc)</button>
+      </div>
+    </div>
+
+    <!-- LIST VIEW -->
+    <div id="not-list-view" style="display:flex; flex-direction:column; flex:1; min-height:0;">
+      <div class="vol-bar">
+        <span id="not-sub-bar" class="sub" style="margin:0;">Official corporate broadcasts — active until cleared by Command.</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <select id="not-adm-filter" class="hidden" onchange="renderNoticesModal()" style="background:#080b10; border:1px solid #1f293a; color:#cbd5e1; padding:4px 8px; border-radius:4px; font-size:11.5px;">
+            <option value="ACTIVE">Active Only</option>
+            <option value="ALL">All (Incl. Disabled)</option>
+          </select>
+          <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-not-mark-read" onclick="markAllNoticesRead()">Mark All Read</button>
+        </div>
+      </div>
+      <div id="not-scroll" class="vol-scroll not-feed"></div>
+    </div>
+
+    <!-- ADMIN ISSUE / EDIT VIEW -->
+    <div id="not-edit-view" class="hidden" style="display:flex; flex-direction:column; flex:1; min-height:0;">
+      <div class="vol-bar">
+        <strong id="not-ed-hdr" style="font-family:Consolas,monospace; font-size:11.5px; color:var(--gold-bright);">ISSUE CORPORATE ADVISORY</strong>
+        <button class="btn btn-secondary btn-sm" type="button" onclick="showNoticeListView()">← Back to Notices</button>
+      </div>
+      <div class="vol-scroll">
+        <div class="fgrid">
+          <div class="field" style="grid-column:1/-1;"><label>Headline / Title *</label><input type="text" id="ned-title" placeholder="e.g. Tau-23 Convoy Escort Required or Fleet Maintenance"></div>
+          <div class="field"><label>Severity Level</label>
+            <select id="ned-level">
+              <option value="info">General / Info (Steel)</option>
+              <option value="advisory" selected>Advisory / Caution (Gold)</option>
+              <option value="urgent">Urgent / Alert (Crimson)</option>
+            </select>
+          </div>
+          <div class="field"><label>Category Tag</label>
+            <input type="text" id="ned-tag" list="ned-tag-list" placeholder="CORPORATE" value="CORPORATE">
+            <datalist id="ned-tag-list">
+              <option value="CORPORATE"><option value="OPERATIONS"><option value="SECURITY"><option value="FLEET"><option value="SYSTEM">
+            </datalist>
+          </div>
+          <div class="field"><label>Issued By</label><input type="text" id="ned-author" placeholder="e.g. Command"></div>
+          <div class="field"><label>Priority</label>
+            <select id="ned-pinned">
+              <option value="0">Standard</option>
+              <option value="1">Pinned Top</option>
+            </select>
+          </div>
+          <div class="field" style="grid-column:1/-1;"><label>Message *</label><textarea id="ned-body" style="min-height:130px;" placeholder="Write the advisory details here. Links (https://...) are automatically clickable..."></textarea></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:10px;">
+          <button class="btn" id="ned-save-btn" type="button" onclick="saveNotice()">Publish Advisory</button>
+          <span id="ned-err" style="font-size:12px; color:#ff8093;"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ADMIN RP TEMPLATE CONFIG MODAL -->
 <div id="tpl-cfg-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('tpl-cfg-modal')">
   <div class="modal-card" style="max-width:740px; max-height:90vh;">
@@ -3285,6 +3501,10 @@ const closeModal = id => {
   if (id === 'bbcode-modal') {
     document.getElementById('bbcode-roster-links')?.classList.add('hidden');
     document.getElementById('bbcode-forum-banner')?.classList.add('hidden');
+  }
+  if (id === 'notices-modal') {
+    if (_noticesOpenedFromPill) markAllNoticesRead();
+    _noticesOpenedFromPill = false;
   }
 };
 const imgOrDefault = url => (url && url.trim()) ? url.trim() : DEFAULT_PORTRAIT;
@@ -3471,6 +3691,7 @@ window.logoutAll = function(reason = '') {
   document.getElementById('btn-gate-adm')?.classList.add('hidden');
   toggleGateAdmin(false);
   sessionStorage.removeItem(ADMIN_SESS_KEY);
+  sessionStorage.removeItem(TPL_PASS_CACHE_KEY);
   localStorage.removeItem(ADMIN_SESS_KEY);
   localStorage.removeItem(MEMBER_SESS_KEY);
   state.authToken = '';
@@ -5284,6 +5505,7 @@ function renderAll() {
   renderScheduler();
   renderForumPortal();
   renderTemplates();
+  renderNoticePill();
   renderAdmin();
   syncFormLocks();
   updateAdminAlertTitle();
@@ -5317,6 +5539,16 @@ async function pollAdminAlerts() {
       }
     } catch (_) {}
   }
+  try {
+    const prevNotices = JSON.stringify(careerNames.notices || []);
+    await loadCareerConfig();
+    if (JSON.stringify(careerNames.notices || []) !== prevNotices) {
+      renderNoticePill();
+      if (!document.getElementById('notices-modal')?.classList.contains('hidden')) {
+        renderNoticesModal();
+      }
+    }
+  } catch (_) {}
   await refreshAttentionIndicator();
 }
 setInterval(pollAdminAlerts, 90000);
@@ -5344,7 +5576,7 @@ document.getElementById('dir-status').addEventListener('change', renderDirectory
 document.getElementById('f-portrait').addEventListener('input', e => { document.getElementById('f-portrait-prev').src = imgOrDefault(e.target.value); });
 document.getElementById('panel-submit').addEventListener('input', saveFormDraft);
 document.getElementById('panel-submit').addEventListener('change', saveFormDraft);
-window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('reader-modal'); closeModal('vol-ops-modal'); closeModal('bbcode-modal'); closeModal('cal-modal'); closeModal('career-cell-modal'); closeModal('career-cfg-modal'); closeModal('dispatch-cat-modal'); closeModal('dispatch-route-modal'); closeModal('dispatch-recalc-modal'); closeModal('intel-pilot-modal'); closeModal('intel-sector-modal'); closeModal('passkey-modal'); closeModal('dsa-diff-modal'); closeModal('fleet-modal'); closeModal('diag-modal'); closeModal('admin-task-modal'); closeModal('sch-char-modal'); closeModal('sch-poll-modal'); closeModal('forum-item-modal'); closeModal('tpl-cfg-modal'); } });   
+window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('reader-modal'); closeModal('vol-ops-modal'); closeModal('bbcode-modal'); closeModal('cal-modal'); closeModal('career-cell-modal'); closeModal('career-cfg-modal'); closeModal('dispatch-cat-modal'); closeModal('dispatch-route-modal'); closeModal('dispatch-recalc-modal'); closeModal('intel-pilot-modal'); closeModal('intel-sector-modal'); closeModal('passkey-modal'); closeModal('dsa-diff-modal'); closeModal('fleet-modal'); closeModal('diag-modal'); closeModal('admin-task-modal'); closeModal('sch-char-modal'); closeModal('sch-poll-modal'); closeModal('forum-item-modal'); closeModal('tpl-cfg-modal'); closeModal('notices-modal'); } });   
 
 // ---------- CAREERS TRACKER ENGINE ----------
 const DEFAULT_CAREER_NAMES = {
@@ -5397,6 +5629,7 @@ function cloneCareerNames(src) {
   out.rosterLinks = normRosterLinks(src?.rosterLinks);
   if (src?.forumPortal) out.forumPortal = normForumPortal(src.forumPortal);
   if (src?.tplConfig) out.tplConfig = normTplConfig(src.tplConfig);
+  out.notices = normNotices(src?.notices);
   return out;
 }
 
@@ -11547,9 +11780,14 @@ function renderTemplates() {
   if (savedId === '__CUSTOM__' || approved.some(p => p.id === savedId)) sel.value = savedId;
   else sel.value = '';
 
+  const prevImg = document.getElementById('tpl-img-url')?.value.trim() || '';
   renderTemplateFootnotes();
   syncTemplateLocks();
   onTemplateCharChange();
+  if (prevImg && savedId && sel.value === savedId) {
+    document.getElementById('tpl-img-url').value = prevImg;
+    onTemplateCustomImgInput();
+  }
 }
 
 window.toggleTemplateSaveBar = function(forceOpen) {
@@ -12037,6 +12275,238 @@ window.saveTplCfg = async function() {
   } finally {
     btn.disabled = false;
   }
+};
+
+// ---------- CORPORATE ADVISORIES / NOTIFICATIONS ENGINE ----------
+const SEEN_NOTICES_KEY = 'GatewaySeenNotices_v1';
+let _notEditId = null;
+let _noticesOpenedFromPill = false;
+
+function normNotices(arr) {
+  return (Array.isArray(arr) ? arr : []).map(x => ({
+    id: String(x?.id || ('nt_' + Math.random().toString(36).slice(2, 8))),
+    title: String(x?.title || ''),
+    body: String(x?.body || ''),
+    level: ['info', 'advisory', 'urgent'].includes(x?.level) ? x.level : 'advisory',
+    tag: String(x?.tag || 'CORPORATE'),
+    author: String(x?.author || 'Command'),
+    dateAS: String(x?.dateAS || ''),
+    pinned: !!x?.pinned,
+    active: x?.active !== false,
+    updatedAt: String(x?.updatedAt || x?.createdAt || '')
+  }));
+}
+
+function getSeenNoticesMap() {
+  try { return JSON.parse(localStorage.getItem(SEEN_NOTICES_KEY) || '{}'); } catch (_) { return {}; }
+}
+
+function isNoticeUnread(n, seenMap = getSeenNoticesMap()) {
+  if (!n?.active) return false;
+  return seenMap[n.id] !== (n.updatedAt || '1');
+}
+
+function getSortedNotices(includeDisabled = false) {
+  const list = normNotices(careerNames.notices).filter(n => includeDisabled || n.active);
+  const LV_ORD = { urgent: 0, advisory: 1, info: 2 };
+  return list.sort((a, b) =>
+    (a.active === b.active ? 0 : (a.active ? -1 : 1)) ||
+    (a.pinned === b.pinned ? 0 : (a.pinned ? -1 : 1)) ||
+    (LV_ORD[a.level] ?? 9) - (LV_ORD[b.level] ?? 9) ||
+    String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''))
+  );
+}
+
+function renderNoticePill() {
+  const btn = document.getElementById('notice-pill-btn');
+  const cntEl = document.getElementById('notice-cnt');
+  const admCnt = document.getElementById('adm-not-cnt');
+  if (!btn || !cntEl) return;
+
+  const active = getSortedNotices(false);
+  const seen = getSeenNoticesMap();
+  const unreadCnt = active.filter(n => isNoticeUnread(n, seen)).length;
+
+  if (admCnt) admCnt.textContent = active.length;
+  btn.classList.toggle('hidden', !state.authToken || (!state.isAdmin && active.length === 0));
+  btn.classList.toggle('is-active', active.length > 0);
+  btn.classList.toggle('has-unread', unreadCnt > 0);
+  cntEl.textContent = active.length;
+  btn.title = unreadCnt > 0
+    ? `${unreadCnt} new corporate advisor${unreadCnt === 1 ? 'y' : 'ies'} (${active.length} active)`
+    : `${active.length} active corporate advisor${active.length === 1 ? 'y' : 'ies'}`;
+}
+
+window.markAllNoticesRead = function() {
+  const active = getSortedNotices(false);
+  const seen = getSeenNoticesMap();
+  for (const n of active) seen[n.id] = n.updatedAt || '1';
+  try { localStorage.setItem(SEEN_NOTICES_KEY, JSON.stringify(seen)); } catch (_) {}
+  renderNoticePill();
+  if (!document.getElementById('notices-modal')?.classList.contains('hidden')) {
+    renderNoticesModal();
+  }
+};
+
+window.openNoticesModal = function(fromAdminPanel = false) {
+  _noticesOpenedFromPill = !fromAdminPanel;
+  showNoticeListView();
+  renderNoticesModal();
+  document.getElementById('notices-modal').classList.remove('hidden');
+  if (fromAdminPanel && state.isAdmin && getSortedNotices(true).length === 0) {
+    openNoticeEditor();
+  }
+};
+
+window.showNoticeListView = function() {
+  document.getElementById('not-list-view').classList.remove('hidden');
+  document.getElementById('not-edit-view').classList.add('hidden');
+  document.getElementById('btn-not-add')?.classList.toggle('hidden', !state.isAdmin);
+};
+
+function renderNoticesModal() {
+  const listEl = document.getElementById('not-scroll');
+  if (!listEl) return;
+  const admFilterEl = document.getElementById('not-adm-filter');
+  admFilterEl?.classList.toggle('hidden', !state.isAdmin);
+  document.getElementById('btn-not-add')?.classList.toggle('hidden', !state.isAdmin);
+
+  const showAll = state.isAdmin && admFilterEl?.value === 'ALL';
+  const list = getSortedNotices(showAll);
+  const seen = getSeenNoticesMap();
+  const hasUnread = list.some(n => isNoticeUnread(n, seen));
+  document.getElementById('btn-not-mark-read')?.classList.toggle('hidden', !hasUnread);
+
+  if (!list.length) {
+    listEl.innerHTML = `<div class="empty-state" style="padding:32px 18px;">No active corporate advisories right now.${state.isAdmin ? '<div style="margin-top:8px;"><button class="btn btn-sm" type="button" onclick="openNoticeEditor()">+ Issue First Advisory</button></div>' : ''}</div>`;
+    return;
+  }
+
+  const linkify = txt => esc(txt).replace(/https?:\/\/[^\s<>"']+/gi, u => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
+
+  listEl.innerHTML = list.map(n => {
+    const unread = isNoticeUnread(n, seen);
+    const metaParts = [
+      n.level === 'urgent' ? `<span class="not-sev-txt">Urgent</span>` : (n.level === 'advisory' ? `<span class="not-sev-txt">Advisory</span>` : ''),
+      n.tag ? esc(n.tag) : '',
+      n.author ? esc(n.author) : '',
+      n.pinned ? 'Pinned' : '',
+      !n.active ? 'Disabled' : ''
+    ].filter(Boolean).join(' · ');
+
+    return `<div class="not-item lv-${esc(n.level)} ${unread ? 'is-unread' : ''} ${n.active ? '' : 'is-disabled'}">
+      <span class="not-dot"></span>
+      <div class="not-main">
+        <div class="not-top">
+          <div class="not-title">${esc(n.title)} ${unread ? '<span class="not-new-txt">· NEW</span>' : ''}</div>
+          ${n.dateAS ? `<span class="not-date">${esc(n.dateAS.replace(/\s*AS\.?$/i, ''))}</span>` : ''}
+        </div>
+        <div class="not-body">${linkify(n.body)}</div>
+        <div class="not-meta">
+          <div class="not-meta-l">${metaParts}</div>
+          ${state.isAdmin ? `<div class="not-actions">
+            <button type="button" class="not-act-btn" onclick="toggleNoticeActive('${esc(n.id)}')">${n.active ? 'Disable' : 'Enable'}</button>
+            <button type="button" class="not-act-btn" onclick="openNoticeEditor('${esc(n.id)}')">Edit</button>
+            <button type="button" class="not-act-btn del" onclick="deleteNotice('${esc(n.id)}')">×</button>
+          </div>` : ''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+window.openNoticeEditor = function(id = null) {
+  if (!state.isAdmin) return;
+  const item = id ? normNotices(careerNames.notices).find(x => x.id === id) : null;
+  _notEditId = item ? item.id : null;
+
+  document.getElementById('not-ed-hdr').textContent = item ? `EDIT ADVISORY: ${item.title}` : 'ISSUE CORPORATE ADVISORY';
+  document.getElementById('ned-title').value = item?.title || '';
+  document.getElementById('ned-level').value = item?.level || 'advisory';
+  document.getElementById('ned-tag').value = item?.tag || 'CORPORATE';
+  document.getElementById('ned-author').value = item?.author || 'Command';
+  document.getElementById('ned-pinned').value = item?.pinned ? '1' : '0';
+  document.getElementById('ned-body').value = item?.body || '';
+  document.getElementById('ned-err').textContent = '';
+  document.getElementById('ned-save-btn').textContent = item ? 'Save Changes' : 'Publish Advisory';
+
+  document.getElementById('btn-not-add')?.classList.add('hidden');
+  document.getElementById('not-list-view').classList.add('hidden');
+  document.getElementById('not-edit-view').classList.remove('hidden');
+  setTimeout(() => document.getElementById('ned-title')?.focus(), 20);
+};
+
+window.saveNotice = async function() {
+  if (!state.isAdmin) return;
+  const title = document.getElementById('ned-title').value.trim();
+  const body = document.getElementById('ned-body').value.trim();
+  const errEl = document.getElementById('ned-err');
+  if (!title || !body) { errEl.textContent = 'Headline and Message are required.'; return; }
+
+  const prev = _notEditId ? normNotices(careerNames.notices).find(x => x.id === _notEditId) : null;
+  const entry = {
+    id: _notEditId || ('nt_' + Date.now()),
+    title,
+    body,
+    level: document.getElementById('ned-level').value,
+    tag: document.getElementById('ned-tag').value.trim().toUpperCase() || 'CORPORATE',
+    author: document.getElementById('ned-author').value.trim() || 'Command',
+    dateAS: todaySiriusStr(),
+    pinned: document.getElementById('ned-pinned').value === '1',
+    active: prev ? prev.active : true,
+    updatedAt: new Date().toISOString()
+  };
+
+  const btn = document.getElementById('ned-save-btn');
+  btn.disabled = true; errEl.textContent = '';
+  try {
+    await mutateCareerConfig(latest => {
+      const list = normNotices(latest.notices);
+      if (_notEditId) {
+        const idx = list.findIndex(x => x.id === _notEditId);
+        if (idx >= 0) list[idx] = entry;
+        else list.unshift(entry);
+      } else {
+        list.unshift(entry);
+      }
+      latest.notices = list;
+    });
+    showNoticeListView();
+    renderNoticesModal();
+    renderNoticePill();
+  } catch (e) {
+    errEl.textContent = e.message;
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+window.toggleNoticeActive = async function(id) {
+  if (!state.isAdmin) return;
+  try {
+    await mutateCareerConfig(latest => {
+      const list = normNotices(latest.notices);
+      const item = list.find(x => x.id === id);
+      if (item) {
+        item.active = !item.active;
+        item.updatedAt = new Date().toISOString();
+      }
+      latest.notices = list;
+    });
+    renderNoticesModal();
+    renderNoticePill();
+  } catch (e) { alert('Update failed: ' + e.message); }
+};
+
+window.deleteNotice = async function(id) {
+  if (!state.isAdmin || !confirm('Delete this advisory permanently?')) return;
+  try {
+    await mutateCareerConfig(latest => {
+      latest.notices = normNotices(latest.notices).filter(x => x.id !== id);
+    });
+    renderNoticesModal();
+    renderNoticePill();
+  } catch (e) { alert('Delete failed: ' + e.message); }
 };
 
 window.addEventListener('DOMContentLoaded', async () => {
