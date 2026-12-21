@@ -243,47 +243,42 @@
   }
 
   .notice-pill.is-active {
-    color: #e2e8f0;
-    background: linear-gradient(180deg, #18131c 0%, #0e1017 100%);
-    border-color: rgba(200, 30, 51, 0.45);
-    box-shadow: 0 2px 10px rgba(0,0,0,0.45);
+    color: #cbd5e1;
+    background: linear-gradient(180deg, #131924 0%, #0b0f17 100%);
+    border-color: #2a374d;
   }
   .notice-pill.is-active .notice-beacon {
-    background: #e11d48;
-    animation: noticeBeacon 3.2s ease-out infinite;
+    background: #968d6e;
   }
-  .notice-pill.is-active .notice-ico { color: #fda4af; opacity: 0.95; animation: noticeBellIdle 5s ease-in-out infinite; }
+  .notice-pill.is-active .notice-ico { color: #94a3b8; opacity: 0.85; }
   .notice-pill.is-active .notice-cnt {
-    background: rgba(200, 30, 51, 0.20);
-    border-color: rgba(225, 29, 72, 0.48);
-    color: #ffe4e6;
-  }
-  .notice-pill.is-active::after {
-    content: ''; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(110deg, transparent 32%, rgba(255, 255, 255, 0.055) 50%, transparent 68%);
-    animation: noticeSheen 7.5s ease-in-out infinite;
+    background: #080b10;
+    border-color: #28354a;
+    color: #cbd5e1;
   }
 
   .notice-pill.has-unread {
     color: #f8fafc;
-    background: linear-gradient(180deg, #21151e 0%, #101119 100%);
-    animation: noticeBorderGlow 2.8s ease-in-out infinite;
+    background: linear-gradient(180deg, #24131d 0%, #110f17 100%);
+    animation: noticeBorderGlow 2.4s ease-in-out infinite;
   }
   .notice-pill.has-unread .notice-beacon {
     background: #fb7185;
-    animation: noticeBeacon 2s ease-out infinite;
+    animation: noticeBeacon 1.8s ease-out infinite;
   }
   .notice-pill.has-unread .notice-ico {
     color: #fda4af; opacity: 1;
     animation: noticeBellRing 2.2s ease-in-out infinite;
   }
   .notice-pill.has-unread .notice-cnt {
-    background: rgba(200, 30, 51, 0.28);
-    border-color: rgba(225, 29, 72, 0.62);
+    background: rgba(200, 30, 51, 0.34);
+    border-color: rgba(225, 29, 72, 0.72);
     color: #ffe4e6;
   }
   .notice-pill.has-unread::after {
-    animation: noticeSheen 5s ease-in-out infinite;
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(110deg, transparent 32%, rgba(255, 255, 255, 0.065) 50%, transparent 68%);
+    animation: noticeSheen 4.5s ease-in-out infinite;
   }
   @media (prefers-reduced-motion: reduce) {
     .notice-pill.is-active .notice-beacon, .notice-pill.is-active .notice-ico, .notice-pill.is-active::after,
@@ -12331,7 +12326,7 @@ function renderNoticePill() {
   btn.classList.toggle('hidden', !state.authToken || (!state.isAdmin && active.length === 0));
   btn.classList.toggle('is-active', active.length > 0);
   btn.classList.toggle('has-unread', unreadCnt > 0);
-  cntEl.textContent = active.length;
+  cntEl.textContent = unreadCnt > 0 ? `${unreadCnt} NEW` : active.length;
   btn.title = unreadCnt > 0
     ? `${unreadCnt} new corporate advisor${unreadCnt === 1 ? 'y' : 'ies'} (${active.length} active)`
     : `${active.length} active corporate advisor${active.length === 1 ? 'y' : 'ies'}`;
