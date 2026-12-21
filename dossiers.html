@@ -1022,7 +1022,7 @@
   .tpl-save-drawer input { background: #0c1017; border: 1px solid #1f293a; color: #f1f5f9; padding: 6px 9px; border-radius: 5px; font-size: 12px; }
   .tpl-save-drawer input:focus { outline: none; border-color: #3b4d6b; }
 
-  .tpl-subj-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 10px 12px; }
+  .tpl-subj-grid { display: grid; grid-template-columns: minmax(150px, 0.95fr) 1.35fr; gap: 10px 12px; }
   @media (max-width: 560px) { .tpl-subj-grid { grid-template-columns: 1fr; } }
 
   .tpl-stage { position: sticky; top: 78px; background: #0c1017; border: 1px solid #1e2738; border-radius: 10px; overflow: hidden; box-shadow: 0 8px 28px rgba(0,0,0,0.44); display: flex; flex-direction: column; }
@@ -2193,7 +2193,10 @@
           <div class="tpl-sec">
             <div class="form-sec-hdr">
               <strong><span class="form-sec-num">01</span> TEMPLATE &amp; SENDER</strong>
-              <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 9px; font-size:11px;" onclick="resetTemplatesForm()">Reset Text</button>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-tpl-cfg" style="padding:3px 9px; font-size:11px;" onclick="openTplCfgModal()">Configure</button>
+                <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 9px; font-size:11px;" onclick="resetTemplatesForm()">Reset Text</button>
+              </div>
             </div>
 
             <div class="tpl-type-seg">
@@ -2276,19 +2279,16 @@
 
             <div id="tpl-int-fields" class="tpl-subj-grid">
               <div class="field">
-                <label>Subject Prefix</label>
-                <input type="text" id="tpl-subj-prefix" list="tpl-prefix-list" value="Mission/Dispatch/Something Else" oninput="renderTemplatesOutput()">
-                <datalist id="tpl-prefix-list">
-                  <option value="Mission/Dispatch/Something Else">
-                  <option value="Mission">
-                  <option value="Dispatch">
-                  <option value="Report">
-                  <option value="Memorandum">
-                </datalist>
+                <label>Subject Type</label>
+                <select id="tpl-subj-prefix" onchange="onTplSubjPrefixChange()"></select>
               </div>
               <div class="field">
                 <label>Title</label>
                 <input type="text" id="tpl-subj-title" placeholder="Title Here" oninput="renderTemplatesOutput()">
+              </div>
+              <div class="field hidden" id="tpl-subj-custom-wrap" style="grid-column:1/-1;">
+                <label>Custom Subject Prefix</label>
+                <input type="text" id="tpl-subj-custom" placeholder="e.g. Salvage Report, Trade Pact, Priority Alert..." oninput="renderTemplatesOutput()">
               </div>
             </div>
 
@@ -3117,6 +3117,79 @@
         <button type="button" class="btn btn-secondary" onclick="toggleAdminTaskModalEdit(false)">Cancel</button>
       </div>
       <span id="atm-err" style="font-size:12px; color:#ff8093;"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN RP TEMPLATE CONFIG MODAL -->
+<div id="tpl-cfg-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('tpl-cfg-modal')">
+  <div class="modal-card" style="max-width:740px; max-height:90vh;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
+      <div>
+        <strong style="color:var(--gold-bright); font-size:14px;">CONFIGURE RP TEMPLATE DEFAULTS</strong>
+        <span class="sub" style="margin:0; display:block;">Synced globally via Supabase for all members</span>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('tpl-cfg-modal')">Close (Esc)</button>
+    </div>
+
+    <div class="modal-scroll" style="display:flex; flex-direction:column; gap:14px;">
+      <div>
+        <div class="cfg-section-title" style="margin-top:0;">BBCode Palette Colors</div>
+        <div class="fgrid" style="grid-template-columns:repeat(auto-fit,minmax(195px,1fr)); gap:8px;">
+          <div class="field"><label>Body Text</label><div style="display:flex; gap:6px; align-items:center;"><input type="color" id="tcfg-p-text" oninput="document.getElementById('tcfg-text').value=this.value" style="width:36px; height:34px; padding:2px; cursor:pointer;"><input type="text" id="tcfg-text" oninput="if(/^#[0-9a-f]{6}$/i.test(this.value)) document.getElementById('tcfg-p-text').value=this.value" style="font-family:Consolas,monospace;"></div></div>
+          <div class="field"><label>Sender / Meta Values</label><div style="display:flex; gap:6px; align-items:center;"><input type="color" id="tcfg-p-val" oninput="document.getElementById('tcfg-val').value=this.value" style="width:36px; height:34px; padding:2px; cursor:pointer;"><input type="text" id="tcfg-val" oninput="if(/^#[0-9a-f]{6}$/i.test(this.value)) document.getElementById('tcfg-p-val').value=this.value" style="font-family:Consolas,monospace;"></div></div>
+          <div class="field"><label>Crimson Headings</label><div style="display:flex; gap:6px; align-items:center;"><input type="color" id="tcfg-p-crimson" oninput="document.getElementById('tcfg-crimson').value=this.value" style="width:36px; height:34px; padding:2px; cursor:pointer;"><input type="text" id="tcfg-crimson" oninput="if(/^#[0-9a-f]{6}$/i.test(this.value)) document.getElementById('tcfg-p-crimson').value=this.value" style="font-family:Consolas,monospace;"></div></div>
+          <div class="field"><label>Gold Accents (» / [1])</label><div style="display:flex; gap:6px; align-items:center;"><input type="color" id="tcfg-p-gold" oninput="document.getElementById('tcfg-gold').value=this.value" style="width:36px; height:34px; padding:2px; cursor:pointer;"><input type="text" id="tcfg-gold" oninput="if(/^#[0-9a-f]{6}$/i.test(this.value)) document.getElementById('tcfg-p-gold').value=this.value" style="font-family:Consolas,monospace;"></div></div>
+          <div class="field"><label>Main Dividers</label><div style="display:flex; gap:6px; align-items:center;"><input type="color" id="tcfg-p-lmain" oninput="document.getElementById('tcfg-lmain').value=this.value" style="width:36px; height:34px; padding:2px; cursor:pointer;"><input type="text" id="tcfg-lmain" oninput="if(/^#[0-9a-f]{6}$/i.test(this.value)) document.getElementById('tcfg-p-lmain').value=this.value" style="font-family:Consolas,monospace;"></div></div>
+          <div class="field"><label>Portrait Divider</label><div style="display:flex; gap:6px; align-items:center;"><input type="color" id="tcfg-p-lsub" oninput="document.getElementById('tcfg-lsub').value=this.value" style="width:36px; height:34px; padding:2px; cursor:pointer;"><input type="text" id="tcfg-lsub" oninput="if(/^#[0-9a-f]{6}$/i.test(this.value)) document.getElementById('tcfg-p-lsub').value=this.value" style="font-family:Consolas,monospace;"></div></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="cfg-section-title">Internal Subject Line (» Prefix: Title)</div>
+        <div class="fgrid" style="grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:8px; margin-bottom:8px;">
+          <div class="field"><label>Font Size (BBCode)</label><input type="number" id="tcfg-subjsize" min="8" max="20" style="font-family:Consolas,monospace;"></div>
+          <div class="field"><label>Arrow (»)</label><div style="display:flex; gap:6px; align-items:center;"><input type="color" id="tcfg-p-sarr" oninput="document.getElementById('tcfg-sarr').value=this.value" style="width:36px; height:34px; padding:2px; cursor:pointer;"><input type="text" id="tcfg-sarr" oninput="if(/^#[0-9a-f]{6}$/i.test(this.value)) document.getElementById('tcfg-p-sarr').value=this.value" style="font-family:Consolas,monospace;"></div></div>
+          <div class="field"><label>Prefix (Dispatch:)</label><div style="display:flex; gap:6px; align-items:center;"><input type="color" id="tcfg-p-spfx" oninput="document.getElementById('tcfg-spfx').value=this.value" style="width:36px; height:34px; padding:2px; cursor:pointer;"><input type="text" id="tcfg-spfx" oninput="if(/^#[0-9a-f]{6}$/i.test(this.value)) document.getElementById('tcfg-p-spfx').value=this.value" style="font-family:Consolas,monospace;"></div></div>
+          <div class="field"><label>Title Text</label><div style="display:flex; gap:6px; align-items:center;"><input type="color" id="tcfg-p-sttl" oninput="document.getElementById('tcfg-sttl').value=this.value" style="width:36px; height:34px; padding:2px; cursor:pointer;"><input type="text" id="tcfg-sttl" oninput="if(/^#[0-9a-f]{6}$/i.test(this.value)) document.getElementById('tcfg-p-sttl').value=this.value" style="font-family:Consolas,monospace;"></div></div>
+        </div>
+        <div class="field"><label>Subject Type Dropdown Options (comma-separated)</label><input type="text" id="tcfg-prefixes"></div>
+      </div>
+
+      <div>
+        <div class="cfg-section-title">Seals, Default Portrait &amp; Department Crests</div>
+        <div class="fgrid" style="gap:8px 12px;">
+          <div class="field"><label>GSC Seal Imgur URL</label><input type="url" id="tcfg-seal"></div>
+          <div class="field"><label>Default Character Image URL</label><input type="url" id="tcfg-defimg"></div>
+          <div class="field"><label>Executive Crest URL</label><input type="url" id="tcfg-ex-crest"></div>
+          <div class="field"><label>Executive Signature Line</label><input type="text" id="tcfg-ex-line"></div>
+          <div class="field"><label>Logistics Crest URL</label><input type="url" id="tcfg-lg-crest"></div>
+          <div class="field"><label>Logistics Signature Line</label><input type="text" id="tcfg-lg-line"></div>
+          <div class="field"><label>Security Crest URL</label><input type="url" id="tcfg-sc-crest"></div>
+          <div class="field"><label>Security Signature Line</label><input type="text" id="tcfg-sc-line"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="cfg-section-title">Default Channels, Relays &amp; Text</div>
+        <div class="fgrid" style="gap:8px 12px;">
+          <div class="field"><label>Internal Relay</label><input type="text" id="tcfg-int-relay"></div>
+          <div class="field"><label>Internal Channel</label><input type="text" id="tcfg-int-ch"></div>
+          <div class="field"><label>Internal Default Recipient</label><input type="text" id="tcfg-int-rec"></div>
+          <div class="field"><label>External Relay</label><input type="text" id="tcfg-ext-relay"></div>
+          <div class="field"><label>External Channel</label><input type="text" id="tcfg-ext-ch"></div>
+          <div class="field"><label>External Default Greeting</label><input type="text" id="tcfg-ext-greet"></div>
+          <div class="field" style="grid-column:1/-1;"><label>Default Placeholder Body Text</label><textarea id="tcfg-defbody" style="min-height:80px;"></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:12px; padding-top:10px; border-top:1px solid #18202f;">
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn" id="btn-save-tcfg" onclick="saveTplCfg()">Save Defaults</button>
+        <button type="button" class="btn btn-secondary" onclick="resetTplCfgInputs()">Reset to Defaults</button>
+      </div>
+      <span id="tcfg-msg" style="font-size:12px; color:var(--muted);"></span>
     </div>
   </div>
 </div>
@@ -5271,7 +5344,7 @@ document.getElementById('dir-status').addEventListener('change', renderDirectory
 document.getElementById('f-portrait').addEventListener('input', e => { document.getElementById('f-portrait-prev').src = imgOrDefault(e.target.value); });
 document.getElementById('panel-submit').addEventListener('input', saveFormDraft);
 document.getElementById('panel-submit').addEventListener('change', saveFormDraft);
-window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('reader-modal'); closeModal('vol-ops-modal'); closeModal('bbcode-modal'); closeModal('cal-modal'); closeModal('career-cell-modal'); closeModal('career-cfg-modal'); closeModal('dispatch-cat-modal'); closeModal('dispatch-route-modal'); closeModal('dispatch-recalc-modal'); closeModal('intel-pilot-modal'); closeModal('intel-sector-modal'); closeModal('passkey-modal'); closeModal('dsa-diff-modal'); closeModal('fleet-modal'); closeModal('diag-modal'); closeModal('admin-task-modal'); closeModal('sch-char-modal'); closeModal('sch-poll-modal'); closeModal('forum-item-modal'); } });   
+window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('reader-modal'); closeModal('vol-ops-modal'); closeModal('bbcode-modal'); closeModal('cal-modal'); closeModal('career-cell-modal'); closeModal('career-cfg-modal'); closeModal('dispatch-cat-modal'); closeModal('dispatch-route-modal'); closeModal('dispatch-recalc-modal'); closeModal('intel-pilot-modal'); closeModal('intel-sector-modal'); closeModal('passkey-modal'); closeModal('dsa-diff-modal'); closeModal('fleet-modal'); closeModal('diag-modal'); closeModal('admin-task-modal'); closeModal('sch-char-modal'); closeModal('sch-poll-modal'); closeModal('forum-item-modal'); closeModal('tpl-cfg-modal'); } });   
 
 // ---------- CAREERS TRACKER ENGINE ----------
 const DEFAULT_CAREER_NAMES = {
@@ -5323,6 +5396,7 @@ function cloneCareerNames(src) {
   out.aux = normAux(src?.aux);
   out.rosterLinks = normRosterLinks(src?.rosterLinks);
   if (src?.forumPortal) out.forumPortal = normForumPortal(src.forumPortal);
+  if (src?.tplConfig) out.tplConfig = normTplConfig(src.tplConfig);
   return out;
 }
 
@@ -11205,13 +11279,47 @@ window.openForumBBCodeModal = function() {
 // ---------- RP TEMPLATES STUDIO ENGINE ----------
 const TPL_LAST_CHAR_KEY = 'GatewayTplLastChar_v1';
 const TPL_PASS_CACHE_KEY = 'GatewayTplPass_v1';
-const TPL_GSC_SEAL = 'https://i.imgur.com/raIem3F.png';
-const TPL_LOREM = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.';
-const TPL_DEPT_META = {
-  Executive: { line: '1st Department, Gateway Shipping (GSC)', crest: 'https://i.imgur.com/xFLCo6f.png' },
-  Logistics: { line: '2nd Department, Gateway Shipping (GSC)', crest: 'https://i.imgur.com/KSm9B4n.png' },
-  Security:  { line: '3rd Department, Gateway Shipping (GSC)', crest: 'https://i.imgur.com/IfAl4mL.png' }
+const DEFAULT_TPL_CONFIG = {
+  colText: '#616470',
+  colVal: '#737b82',
+  colCrimson: '#8f2434',
+  colGold: '#968d6e',
+  colLineMain: '#2b3036',
+  colLineSub: '#292929',
+  subjSize: '11',
+  colSubjArr: '#968d6e',
+  colSubjPfx: '#737b82',
+  colSubjTitle: '#616470',
+  subjPrefixes: 'Dispatch, Mission Report, Convoy Log, Cargo Manifest, Escort Report, Security Incident, Reconnaissance, Memorandum, Directive, Status Update',
+  sealUrl: 'https://i.imgur.com/raIem3F.png',
+  defaultImgUrl: 'https://i.imgur.com/oO04c9P.png',
+  execCrest: 'https://i.imgur.com/xFLCo6f.png',
+  execLine: '1st Department, Gateway Shipping (GSC)',
+  logCrest: 'https://i.imgur.com/KSm9B4n.png',
+  logLine: '2nd Department, Gateway Shipping (GSC)',
+  secCrest: 'https://i.imgur.com/IfAl4mL.png',
+  secLine: '3rd Department, Gateway Shipping (GSC)',
+  intRelay: 'Kensington Net',
+  intChannel: 'Secure Internal',
+  intRecipient: 'Kensington Uplink',
+  extRelay: 'Kensington Relay',
+  extChannel: 'Secure Outbound',
+  extGreeting: 'Greetings',
+  defaultBody: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.'
 };
+
+function normTplConfig(src) {
+  const out = {};
+  for (const [k, def] of Object.entries(DEFAULT_TPL_CONFIG)) {
+    const v = String(src?.[k] ?? '').trim();
+    out[k] = v || def;
+  }
+  return out;
+}
+
+function getTplConfig() {
+  return normTplConfig(careerNames.tplConfig);
+}
 
 let _tplType = 'internal';
 let _tplView = 'preview';
@@ -11259,10 +11367,11 @@ function getCharRpImages(item) {
     const lbl = (typeof x === 'object' && x?.label) ? x.label : `Image ${idx + 1}`;
     pushImg(u, lbl, idx);
   });
-  if (d.portraitUrl && d.portraitUrl.trim() && d.portraitUrl.trim() !== DEFAULT_PORTRAIT) {
+  const defImg = getTplConfig().defaultImgUrl;
+  if (d.portraitUrl && d.portraitUrl.trim() && d.portraitUrl.trim() !== DEFAULT_PORTRAIT && d.portraitUrl.trim() !== defImg) {
     pushImg(d.portraitUrl, 'Badge Photo', -1);
   }
-  pushImg(DEFAULT_PORTRAIT, 'Default', -1);
+  pushImg(defImg, 'Default', -1);
   return list;
 }
 
@@ -11282,11 +11391,12 @@ function setTplPassCache(charId, rawKey) {
 function syncTemplateLocks() {
   const ch = document.getElementById('tpl-channel');
   if (!ch) return;
+  const cfg = getTplConfig();
   ch.readOnly = !state.isAdmin;
   ch.style.cursor = state.isAdmin ? '' : 'not-allowed';
   ch.style.opacity = state.isAdmin ? '1' : '0.75';
   if (!state.isAdmin || !ch.value.trim()) {
-    ch.value = _tplType === 'internal' ? 'Secure Internal' : 'Secure Outbound';
+    ch.value = _tplType === 'internal' ? cfg.intChannel : cfg.extChannel;
   }
 }
 
@@ -11297,6 +11407,7 @@ window.setTemplateToday = function() {
 
 window.setTemplateType = function(type) {
   _tplType = type;
+  const cfg = getTplConfig();
   document.getElementById('tpl-btn-int').classList.toggle('active', type === 'internal');
   document.getElementById('tpl-btn-ext').classList.toggle('active', type === 'external');
   document.getElementById('tpl-int-fields').classList.toggle('hidden', type !== 'internal');
@@ -11305,13 +11416,13 @@ window.setTemplateType = function(type) {
   const ch = document.getElementById('tpl-channel');
   const rec = document.getElementById('tpl-recipient');
   if (type === 'internal') {
-    if (!state.isAdmin || !ch.value.trim() || ch.value === 'Secure Outbound') ch.value = 'Secure Internal';
-    if (!rec.value.trim()) rec.value = 'Kensington Uplink';
-    rec.placeholder = 'Kensington Uplink';
+    if (!state.isAdmin || !ch.value.trim() || ch.value === cfg.extChannel || ch.value === 'Secure Outbound') ch.value = cfg.intChannel;
+    if (!rec.value.trim()) rec.value = cfg.intRecipient;
+    rec.placeholder = cfg.intRecipient;
     document.getElementById('tpl-rec-lbl').textContent = 'Recipient';
   } else {
-    if (!state.isAdmin || !ch.value.trim() || ch.value === 'Secure Internal') ch.value = 'Secure Outbound';
-    if (rec.value === 'Kensington Uplink') rec.value = '';
+    if (!state.isAdmin || !ch.value.trim() || ch.value === cfg.intChannel || ch.value === 'Secure Internal') ch.value = cfg.extChannel;
+    if (rec.value === cfg.intRecipient || rec.value === 'Kensington Uplink') rec.value = '';
     rec.placeholder = 'RecipientHere (e.g. Independent Miners Guild)';
     document.getElementById('tpl-rec-lbl').textContent = 'External Recipient *';
   }
@@ -11328,15 +11439,18 @@ window.setTemplateView = function(view) {
 };
 
 window.resetTemplatesForm = function() {
+  const cfg = getTplConfig();
   setTemplateToday();
-  document.getElementById('tpl-subj-prefix').value = 'Mission/Dispatch/Something Else';
+  populateTplPrefixSelect(true);
+  document.getElementById('tpl-subj-custom').value = '';
+  document.getElementById('tpl-subj-custom-wrap')?.classList.add('hidden');
   document.getElementById('tpl-subj-title').value = '';
-  document.getElementById('tpl-greeting').value = 'Greetings';
+  document.getElementById('tpl-greeting').value = cfg.extGreeting;
   document.getElementById('tpl-body').value = '';
   _tplFootnotes = [];
   renderTemplateFootnotes();
-  document.getElementById('tpl-channel').value = _tplType === 'internal' ? 'Secure Internal' : 'Secure Outbound';
-  document.getElementById('tpl-recipient').value = _tplType === 'internal' ? 'Kensington Uplink' : '';
+  document.getElementById('tpl-channel').value = _tplType === 'internal' ? cfg.intChannel : cfg.extChannel;
+  document.getElementById('tpl-recipient').value = _tplType === 'internal' ? cfg.intRecipient : '';
   syncTemplateLocks();
   renderTemplatesOutput();
 };
@@ -11368,7 +11482,7 @@ window.removeTemplateFootnote = function(idx) {
 
 window.insertTemplateRef = function(num = 1) {
   const ta = document.getElementById('tpl-body');
-  const tag = `[sup][color=#968d6e]${num}[/color][/sup]`;
+  const tag = `[sup][color=${getTplConfig().colGold}]${num}[/color][/sup]`;
   const s = ta.selectionStart ?? ta.value.length;
   const e = ta.selectionEnd ?? ta.value.length;
   ta.value = ta.value.slice(0, s) + tag + ta.value.slice(e);
@@ -11377,11 +11491,37 @@ window.insertTemplateRef = function(num = 1) {
   renderTemplatesOutput();
 };
 
+function populateTplPrefixSelect(forceFirst = false) {
+  const sel = document.getElementById('tpl-subj-prefix');
+  if (!sel) return;
+  const prev = forceFirst ? '' : sel.value;
+  const opts = getTplConfig().subjPrefixes.split(',').map(s => s.trim()).filter(Boolean);
+  const list = opts.length ? opts : ['Dispatch'];
+  sel.innerHTML = list.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('') +
+    '<option value="__CUSTOM__">Custom...</option>';
+  if (prev === '__CUSTOM__' || list.includes(prev)) sel.value = prev;
+  else sel.value = list[0];
+  document.getElementById('tpl-subj-custom-wrap')?.classList.toggle('hidden', sel.value !== '__CUSTOM__');
+}
+
+window.onTplSubjPrefixChange = function() {
+  const isCust = document.getElementById('tpl-subj-prefix').value === '__CUSTOM__';
+  document.getElementById('tpl-subj-custom-wrap')?.classList.toggle('hidden', !isCust);
+  if (isCust) setTimeout(() => document.getElementById('tpl-subj-custom')?.focus(), 20);
+  renderTemplatesOutput();
+};
+
 function renderTemplates() {
   const sel = document.getElementById('tpl-char');
   if (!sel) return;
+  document.getElementById('btn-tpl-cfg')?.classList.toggle('hidden', !state.isAdmin);
+  const cfg = getTplConfig();
+  populateTplPrefixSelect(false);
   if (!_tplDateInit) {
     document.getElementById('tpl-date').value = todaySiriusShort();
+    document.getElementById('tpl-channel').value = _tplType === 'internal' ? cfg.intChannel : cfg.extChannel;
+    document.getElementById('tpl-recipient').value = _tplType === 'internal' ? cfg.intRecipient : '';
+    document.getElementById('tpl-greeting').value = cfg.extGreeting;
     _tplDateInit = true;
   }
 
@@ -11459,7 +11599,7 @@ window.onTemplateCharChange = function() {
   }
 
   const imgs = getCharRpImages(item);
-  document.getElementById('tpl-img-url').value = imgs[0]?.url || DEFAULT_PORTRAIT;
+  document.getElementById('tpl-img-url').value = imgs[0]?.url || getTplConfig().defaultImgUrl;
   renderTemplateGallery(item);
   renderTemplatesOutput();
 };
@@ -11613,6 +11753,7 @@ window.deleteTemplateImage = async function(idx) {
 };
 
 function getTemplateData() {
+  const cfg = getTplConfig();
   const selVal = document.getElementById('tpl-char').value;
   let name = 'Firstname Lastname', rank = 'Rank', dept = 'Logistics';
   if (selVal === '__CUSTOM__') {
@@ -11627,10 +11768,17 @@ function getTemplateData() {
       dept = item.data.department || 'Logistics';
     }
   }
-  const dMeta = TPL_DEPT_META[dept] || TPL_DEPT_META.Logistics;
+  const deptMap = {
+    Executive: { line: cfg.execLine, crest: cfg.execCrest },
+    Logistics: { line: cfg.logLine,  crest: cfg.logCrest },
+    Security:  { line: cfg.secLine,  crest: cfg.secCrest }
+  };
+  const dMeta = deptMap[dept] || deptMap.Logistics;
   const isInt = _tplType === 'internal';
-  const defaultCh = isInt ? 'Secure Internal' : 'Secure Outbound';
+  const defaultCh = isInt ? cfg.intChannel : cfg.extChannel;
+  const imgRaw = document.getElementById('tpl-img-url').value.trim();
   return {
+    cfg,
     type: _tplType,
     name,
     rankLine: rank ? `${rank} ${name}` : name,
@@ -11638,57 +11786,64 @@ function getTemplateData() {
     deptLine: dMeta.line,
     deptCrest: dMeta.crest,
     date: document.getElementById('tpl-date').value.trim() || todaySiriusShort(),
-    relay: isInt ? 'Kensington Net' : 'Kensington Relay',
-    recipient: document.getElementById('tpl-recipient').value.trim() || (isInt ? 'Kensington Uplink' : 'RecipientHere'),
+    relay: isInt ? cfg.intRelay : cfg.extRelay,
+    recipient: document.getElementById('tpl-recipient').value.trim() || (isInt ? cfg.intRecipient : 'RecipientHere'),
     channel: state.isAdmin ? (document.getElementById('tpl-channel').value.trim() || defaultCh) : defaultCh,
-    imgUrl: imgOrDefault(document.getElementById('tpl-img-url').value),
-    subjPrefix: document.getElementById('tpl-subj-prefix').value.trim() || 'Mission/Dispatch/Something Else',
+    imgUrl: imgRaw || cfg.defaultImgUrl,
+    subjPrefix: (document.getElementById('tpl-subj-prefix').value === '__CUSTOM__'
+      ? document.getElementById('tpl-subj-custom').value.trim()
+      : document.getElementById('tpl-subj-prefix').value.trim()) || 'Dispatch',
     subjTitle: document.getElementById('tpl-subj-title').value.trim() || 'Title Here',
-    greeting: document.getElementById('tpl-greeting').value.trim() || 'Greetings',
-    body: document.getElementById('tpl-body').value.trim() || TPL_LOREM,
+    greeting: document.getElementById('tpl-greeting').value.trim() || cfg.extGreeting,
+    body: document.getElementById('tpl-body').value.trim() || cfg.defaultBody,
     footnotes: _tplFootnotes.map(f => ({ url: (f.url || '').trim() || '##' }))
   };
 }
 
 function buildTemplateBBCode(t) {
+  const c = t.cfg;
+  const sSize = Math.min(20, Math.max(8, parseInt(c.subjSize, 10) || 11));
+  const titleBB = c.colSubjTitle.toLowerCase() !== c.colText.toLowerCase()
+    ? `[color=${c.colSubjTitle}]${t.subjTitle}[/color]`
+    : t.subjTitle;
   const bodySection = t.type === 'internal'
-    ? `[size=11][color=#968d6e]»[/color] [color=#737b82]${t.subjPrefix}:[/color] ${t.subjTitle}[/size]\n\n[indent]\n${t.body}\n[/indent]`
+    ? `[size=${sSize}][color=${c.colSubjArr}]»[/color] [color=${c.colSubjPfx}]${t.subjPrefix}:[/color] ${titleBB}[/size]\n\n[indent]\n${t.body}\n[/indent]`
     : `${t.greeting},\n\n[indent]\n${t.body}\n[/indent]`;
 
   const footnoteBB = t.footnotes.length
-    ? t.footnotes.map((f, i) => `[url=${f.url}][color=#968d6e][${i + 1}][/color][/url]`).join(', ')
-    : `[url=##][color=#968d6e][N/A][/color][/url]`;
+    ? t.footnotes.map((f, i) => `[url=${f.url}][color=${c.colGold}][${i + 1}][/color][/url]`).join(', ')
+    : `[url=##][color=${c.colGold}][N/A][/color][/url]`;
 
-  return `[pi amount=15][align=justify][font=Open Sans][color=#616470][color=#59666e][/color][color=#6B778E][/color][color=#8F8A76][/color][b][/b]
+  return `[pi amount=15][align=justify][font=Open Sans][color=${c.colText}][color=#59666e][/color][color=#6B778E][/color][color=#8F8A76][/color][b][/b]
 [size=2][color=transparent].[/color][/size]
-[hrc]#2b3036[/hrc]
-[float=right][img=46x44]${TPL_GSC_SEAL}[/img][/float]
+[hrc]${c.colLineMain}[/hrc]
+[float=right][img=46x44]${c.sealUrl}[/img][/float]
 [float=right][size=2][color=transparent].[/color][/size]
 [size=9][align=right]${t.date}
 ${t.relay}[/align][/size][/float]
-[float=left][align=left][size=13][font=Montserrat][color=#8f2434][color=#968d6e]»[/color] [b]Sender[/b][/color][/font][/size]
-[color=transparent]....[/color][size=10][color=#737b82]${t.name}[/color][/size]
+[float=left][align=left][size=13][font=Montserrat][color=${c.colCrimson}][color=${c.colGold}]»[/color] [b]Sender[/b][/color][/font][/size]
+[color=transparent]....[/color][size=10][color=${c.colVal}]${t.name}[/color][/size]
 [/align][/float]
-[float=left][align=left][size=13][font=Montserrat][color=#8f2434][color=#968d6e]»[/color] [b]Recipient[/b][/color][/font][/size]
-[color=transparent]....[/color][size=10][color=#737b82]${t.recipient}[/color][/size]
+[float=left][align=left][size=13][font=Montserrat][color=${c.colCrimson}][color=${c.colGold}]»[/color] [b]Recipient[/b][/color][/font][/size]
+[color=transparent]....[/color][size=10][color=${c.colVal}]${t.recipient}[/color][/size]
 [/align][/float]
-[float=left][align=left][size=13][font=Montserrat][color=#8f2434][color=#968d6e]»[/color] [b]Channel[/b][/color][/font][/size]
-[color=transparent]....[/color][size=10][color=#737b82]${t.channel}[/color][/size]
+[float=left][align=left][size=13][font=Montserrat][color=${c.colCrimson}][color=${c.colGold}]»[/color] [b]Channel[/b][/color][/font][/size]
+[color=transparent]....[/color][size=10][color=${c.colVal}]${t.channel}[/color][/size]
 [/align][/float]
 
 
 
 [size=2][color=transparent].[/color][/size]
-[hrc]#2b3036[/hrc]
+[hrc]${c.colLineMain}[/hrc]
 
 [align=center][img=272x277]${t.imgUrl}[/img][/align]
 
-[hrc]#292929[/hrc]
+[hrc]${c.colLineSub}[/hrc]
 
 [indent]
 ${bodySection}
 [float=right][size=10][color=transparent].[/color][/size]
-[img=63x60]${TPL_GSC_SEAL}[/img][/float]
+[img=63x60]${c.sealUrl}[/img][/float]
 
 [float=left][img=50x60]${t.deptCrest}[/img][/float]
 [float=left][color=transparent][size=4].[/size][/color]
@@ -11699,16 +11854,16 @@ ${t.deptLine}[/size][/align][/float][/indent]
 
 
 [size=5][color=transparent].[/color][/size]
-[hrc]#2b3036[/hrc]
+[hrc]${c.colLineMain}[/hrc]
 [align=right]${footnoteBB}[color=transparent] --[/color] [/align]
-[hrc]#2b3036[/hrc]
+[hrc]${c.colLineMain}[/hrc]
 
 [/color][/font][/align][/pi]`;
 }
 
-function previewFormatBB(str) {
+function previewFormatBB(str, goldCol = '#968d6e') {
   return esc(str)
-    .replace(/\[sup\]\[color=#968d6e\](.*?)\[\/color\]\[\/sup\]/gi, '<sup style="color:#968d6e;">$1</sup>')
+    .replace(/\[sup\]\[color=[^\]]+\](.*?)\[\/color\]\[\/sup\]/gi, `<sup style="color:${esc(goldCol)};">$1</sup>`)
     .replace(/\[b\]([\s\S]*?)\[\/b\]/gi, '<strong>$1</strong>')
     .replace(/\[i\]([\s\S]*?)\[\/i\]/gi, '<em>$1</em>')
     .replace(/\[u\]([\s\S]*?)\[\/u\]/gi, '<u>$1</u>');
@@ -11716,53 +11871,55 @@ function previewFormatBB(str) {
 
 window.renderTemplatesOutput = function() {
   const t = getTemplateData();
+  const c = t.cfg;
   const bb = buildTemplateBBCode(t);
   document.getElementById('tpl-view-bbcode').textContent = bb;
   document.getElementById('tpl-char-badge').textContent = `${t.dept.toUpperCase()} · ${t.type.toUpperCase()}`;
 
+  const subjPx = Math.min(20, Math.max(8, parseInt(c.subjSize, 10) || 11)) + 2;
   const bodyHtml = t.type === 'internal'
-    ? `<div class="tpl-pi-subj"><span style="color:#968d6e;">»</span> <span style="color:#737b82;">${esc(t.subjPrefix)}:</span> ${esc(t.subjTitle)}</div>
-       <div class="tpl-pi-text">${previewFormatBB(t.body)}</div>`
-    : `<div class="tpl-pi-subj">${esc(t.greeting)},</div>
-       <div class="tpl-pi-text">${previewFormatBB(t.body)}</div>`;
+    ? `<div class="tpl-pi-subj" style="font-size:${subjPx}px; color:${esc(c.colSubjTitle)};"><span style="color:${esc(c.colSubjArr)};">»</span> <span style="color:${esc(c.colSubjPfx)};">${esc(t.subjPrefix)}:</span> ${esc(t.subjTitle)}</div>
+       <div class="tpl-pi-text" style="color:${esc(c.colText)};">${previewFormatBB(t.body, c.colGold)}</div>`
+    : `<div class="tpl-pi-subj" style="color:${esc(c.colText)};">${esc(t.greeting)},</div>
+       <div class="tpl-pi-text" style="color:${esc(c.colText)};">${previewFormatBB(t.body, c.colGold)}</div>`;
 
   const footnoteHtml = t.footnotes.length
     ? t.footnotes.map((f, i) => f.url !== '##'
-        ? `<a href="${esc(safeHref(f.url))}" target="_blank" rel="noopener noreferrer">[${i + 1}]</a>`
-        : `<a href="#" onclick="event.preventDefault()">[${i + 1}]</a>`
+        ? `<a href="${esc(safeHref(f.url))}" target="_blank" rel="noopener noreferrer" style="color:${esc(c.colGold)};">[${i + 1}]</a>`
+        : `<a href="#" onclick="event.preventDefault()" style="color:${esc(c.colGold)};">[${i + 1}]</a>`
       ).join(', ')
-    : `<a href="#" onclick="event.preventDefault()">[N/A]</a>`;
+    : `<a href="#" onclick="event.preventDefault()" style="color:${esc(c.colGold)};">[N/A]</a>`;
 
   document.getElementById('tpl-view-preview').innerHTML = `
-    <div class="tpl-pi-preview">
-      <hr class="tpl-pi-hr">
+    <div class="tpl-pi-preview" style="color:${esc(c.colText)};">
+      <hr class="tpl-pi-hr" style="background:${esc(c.colLineMain)};">
       <div class="tpl-pi-head">
         <div class="tpl-pi-meta">
-          <div><div class="tpl-pi-k"><span>»</span>Sender</div><div class="tpl-pi-v">${esc(t.name)}</div></div>
-          <div><div class="tpl-pi-k"><span>»</span>Recipient</div><div class="tpl-pi-v">${esc(t.recipient)}</div></div>
-          <div><div class="tpl-pi-k"><span>»</span>Channel</div><div class="tpl-pi-v">${esc(t.channel)}</div></div>
+          <div><div class="tpl-pi-k" style="color:${esc(c.colCrimson)};"><span style="color:${esc(c.colGold)};">»</span>Sender</div><div class="tpl-pi-v" style="color:${esc(c.colVal)};">${esc(t.name)}</div></div>
+          <div><div class="tpl-pi-k" style="color:${esc(c.colCrimson)};"><span style="color:${esc(c.colGold)};">»</span>Recipient</div><div class="tpl-pi-v" style="color:${esc(c.colVal)};">${esc(t.recipient)}</div></div>
+          <div><div class="tpl-pi-k" style="color:${esc(c.colCrimson)};"><span style="color:${esc(c.colGold)};">»</span>Channel</div><div class="tpl-pi-v" style="color:${esc(c.colVal)};">${esc(t.channel)}</div></div>
         </div>
-        <div class="tpl-pi-r">
+        <div class="tpl-pi-r" style="color:${esc(c.colText)};">
           <div>${esc(t.date)}<br>${esc(t.relay)}</div>
-          <img src="${TPL_GSC_SEAL}" width="46" height="44" alt="">
+          <img src="${esc(c.sealUrl)}" width="46" height="44" alt="">
         </div>
       </div>
-      <hr class="tpl-pi-hr">
-      <img class="tpl-pi-portrait" src="${esc(t.imgUrl)}" alt="" onerror="this.src='${DEFAULT_PORTRAIT}'">
-      <hr class="tpl-pi-hr" style="background:#292929;">
+      <hr class="tpl-pi-hr" style="background:${esc(c.colLineMain)};">
+      <img class="tpl-pi-portrait" src="${esc(t.imgUrl)}" alt="" onerror="this.src='${esc(c.defaultImgUrl)}'">
+      <hr class="tpl-pi-hr" style="background:${esc(c.colLineSub)};">
       <div class="tpl-pi-body">
         ${bodyHtml}
         <div class="tpl-pi-sig">
-          <div class="tpl-pi-sig-l">
-            <img src="${t.deptCrest}" width="50" height="60" alt="" style="object-fit:contain;">
+          <div class="tpl-pi-sig-l" style="color:${esc(c.colText)};">
+            <img src="${esc(t.deptCrest)}" width="50" height="60" alt="" style="object-fit:contain;">
             <div>${esc(t.rankLine)}<br>${esc(t.deptLine)}</div>
           </div>
-          <img src="${TPL_GSC_SEAL}" width="63" height="60" alt="">
+          <img src="${esc(c.sealUrl)}" width="63" height="60" alt="">
         </div>
       </div>
-      <hr class="tpl-pi-hr">
-      <div class="tpl-pi-foot">${footnoteHtml}</div>
-      <hr class="tpl-pi-hr">
+      <hr class="tpl-pi-hr" style="background:${esc(c.colLineMain)};">
+      <div class="tpl-pi-foot" style="color:${esc(c.colText)};">${footnoteHtml}</div>
+      <hr class="tpl-pi-hr" style="background:${esc(c.colLineMain)};">
     </div>
   `;
 };
@@ -11775,6 +11932,104 @@ window.copyTemplateBBCode = function(btn) {
     btn.textContent = 'Copied!';
     setTimeout(() => { btn.textContent = orig; }, 1400);
   });
+};
+
+function fillTplCfgInputs(cfg) {
+  const setCol = (id, val) => {
+    document.getElementById(id).value = val;
+    if (/^#[0-9a-f]{6}$/i.test(val)) document.getElementById(id.replace('tcfg-', 'tcfg-p-')).value = val;
+  };
+  setCol('tcfg-text', cfg.colText);
+  setCol('tcfg-val', cfg.colVal);
+  setCol('tcfg-crimson', cfg.colCrimson);
+  setCol('tcfg-gold', cfg.colGold);
+  setCol('tcfg-lmain', cfg.colLineMain);
+  setCol('tcfg-lsub', cfg.colLineSub);
+  setCol('tcfg-sarr', cfg.colSubjArr);
+  setCol('tcfg-spfx', cfg.colSubjPfx);
+  setCol('tcfg-sttl', cfg.colSubjTitle);
+  document.getElementById('tcfg-subjsize').value = cfg.subjSize;
+  document.getElementById('tcfg-prefixes').value = cfg.subjPrefixes;
+
+  document.getElementById('tcfg-seal').value = cfg.sealUrl;
+  document.getElementById('tcfg-defimg').value = cfg.defaultImgUrl;
+  document.getElementById('tcfg-ex-crest').value = cfg.execCrest;
+  document.getElementById('tcfg-ex-line').value = cfg.execLine;
+  document.getElementById('tcfg-lg-crest').value = cfg.logCrest;
+  document.getElementById('tcfg-lg-line').value = cfg.logLine;
+  document.getElementById('tcfg-sc-crest').value = cfg.secCrest;
+  document.getElementById('tcfg-sc-line').value = cfg.secLine;
+  document.getElementById('tcfg-int-relay').value = cfg.intRelay;
+  document.getElementById('tcfg-int-ch').value = cfg.intChannel;
+  document.getElementById('tcfg-int-rec').value = cfg.intRecipient;
+  document.getElementById('tcfg-ext-relay').value = cfg.extRelay;
+  document.getElementById('tcfg-ext-ch').value = cfg.extChannel;
+  document.getElementById('tcfg-ext-greet').value = cfg.extGreeting;
+  document.getElementById('tcfg-defbody').value = cfg.defaultBody;
+}
+
+window.openTplCfgModal = function() {
+  if (!state.isAdmin) return;
+  fillTplCfgInputs(getTplConfig());
+  document.getElementById('tcfg-msg').textContent = '';
+  document.getElementById('tpl-cfg-modal').classList.remove('hidden');
+};
+
+window.resetTplCfgInputs = function() {
+  fillTplCfgInputs(DEFAULT_TPL_CONFIG);
+  const msgEl = document.getElementById('tcfg-msg');
+  msgEl.style.color = 'var(--amber)';
+  msgEl.textContent = 'Default values loaded — click "Save Defaults" to commit.';
+};
+
+window.saveTplCfg = async function() {
+  if (!state.isAdmin) return;
+  const next = normTplConfig({
+    colText: document.getElementById('tcfg-text').value,
+    colVal: document.getElementById('tcfg-val').value,
+    colCrimson: document.getElementById('tcfg-crimson').value,
+    colGold: document.getElementById('tcfg-gold').value,
+    colLineMain: document.getElementById('tcfg-lmain').value,
+    colLineSub: document.getElementById('tcfg-lsub').value,
+    subjSize: document.getElementById('tcfg-subjsize').value,
+    colSubjArr: document.getElementById('tcfg-sarr').value,
+    colSubjPfx: document.getElementById('tcfg-spfx').value,
+    colSubjTitle: document.getElementById('tcfg-sttl').value,
+    subjPrefixes: document.getElementById('tcfg-prefixes').value,
+    sealUrl: document.getElementById('tcfg-seal').value,
+    defaultImgUrl: document.getElementById('tcfg-defimg').value,
+    execCrest: document.getElementById('tcfg-ex-crest').value,
+    execLine: document.getElementById('tcfg-ex-line').value,
+    logCrest: document.getElementById('tcfg-lg-crest').value,
+    logLine: document.getElementById('tcfg-lg-line').value,
+    secCrest: document.getElementById('tcfg-sc-crest').value,
+    secLine: document.getElementById('tcfg-sc-line').value,
+    intRelay: document.getElementById('tcfg-int-relay').value,
+    intChannel: document.getElementById('tcfg-int-ch').value,
+    intRecipient: document.getElementById('tcfg-int-rec').value,
+    extRelay: document.getElementById('tcfg-ext-relay').value,
+    extChannel: document.getElementById('tcfg-ext-ch').value,
+    extGreeting: document.getElementById('tcfg-ext-greet').value,
+    defaultBody: document.getElementById('tcfg-defbody').value
+  });
+
+  const btn = document.getElementById('btn-save-tcfg');
+  const msgEl = document.getElementById('tcfg-msg');
+  btn.disabled = true;
+  try {
+    await mutateCareerConfig(latest => {
+      latest.tplConfig = next;
+    });
+    _tplDateInit = false;
+    renderTemplates();
+    msgEl.style.color = 'var(--green-bright)';
+    msgEl.textContent = 'Saved globally for everyone!';
+  } catch (e) {
+    msgEl.style.color = '#ff8093';
+    msgEl.textContent = e.message;
+  } finally {
+    btn.disabled = false;
+  }
 };
 
 window.addEventListener('DOMContentLoaded', async () => {
