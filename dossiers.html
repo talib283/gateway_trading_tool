@@ -581,7 +581,7 @@
   .car-dot { display: inline-block; width: 11px; height: 11px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
 
   .car-board { display: flex; flex-direction: column; gap: 8px; overflow-x: auto; }
-  .car-head, .car-row { display: grid; grid-template-columns: 120px minmax(140px, 1fr) 107px 142px 44px 142px 254px 65px; gap: 12px; align-items: center; min-width: 1100px; }
+  .car-head, .car-row { display: grid; grid-template-columns: 152px minmax(140px, 1fr) 107px 142px 44px 142px 254px 65px; gap: 12px; align-items: center; min-width: 1132px; }
 
   /* Flat Left-Aligned Column Headers (Matches Header Nav Accent) */
   .car-head { padding: 6px 16px 4px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.9px; color: #7e8fa8; font-weight: 700; }
@@ -600,7 +600,7 @@
   .car-row { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 10px 16px; box-shadow: 0 3px 12px rgba(0,0,0,0.28); transition: border-color 0.14s ease; }
   .car-row:hover { border-color: #364359; }
   .car-rank { text-align: right; line-height: 1.25; padding-right: 12px; height: 42px; display: flex; flex-direction: column; justify-content: center; border-right: 1px solid #1e2738; }
-  .car-rank-pos { font-weight: 700; font-style: italic; font-size: 13px; color: var(--gold-bright); }
+  .car-rank-pos { font-weight: 700; font-style: italic; font-size: 13px; color: var(--gold-bright); display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; white-space: nowrap; }
   .car-rank-dept { font-size: 10.5px; color: var(--muted); }
   .car-who-name { font-weight: 700; font-size: 14.5px; color: #f8fafc; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 10px; }
   .car-who-name:hover { color: var(--gold-bright); }
@@ -2048,6 +2048,13 @@
                 <div class="field">
                   <label>Corporate Affiliation</label>
                   <input type="text" id="f-affiliation" value="Gateway (GSC)">
+                </div>
+                <div class="field hidden" id="f-founder-wrap" style="grid-column: 1 / -1;">
+                  <label>Special Designation (Admin Only)</label>
+                  <label style="display:flex; align-items:center; gap:8px; background:#080b10; border:1px solid #1f293a; border-radius:6px; padding:8px 11px; cursor:pointer; text-transform:none; color:#f1f5f9; font-size:13px; margin:0; font-weight:500;">
+                    <input type="checkbox" id="f-founder" style="width:auto; accent-color:var(--gold);">
+                    <span>☆ Company Founder (Special Star Icon)</span>
+                  </label>
                 </div>
                 <div class="field" style="grid-column: 1 / -1;">
                   <label>Portrait Imgur URL (Optional)</label>
@@ -4373,6 +4380,7 @@ window.copyNewPasskeyField = function() {
 };
 
 function setLockedFields(locked) {
+  document.getElementById('f-founder-wrap')?.classList.toggle('hidden', !state.isAdmin);
   const deptSel = document.getElementById('f-department');
   const execOpt = [...deptSel.options].find(o => o.value === 'Executive');
   if (execOpt) { execOpt.hidden = false; execOpt.disabled = false; }
@@ -4482,6 +4490,24 @@ window.saveAdminPasskeyReset = async function() {
 };
 
 // ---------- RENDERING ----------
+function rankIconsHtml(d) {
+  const pos = String(d?.position || '').trim().toLowerCase();
+  const founderSvg = d?.isFounder
+    ? `<svg class="rank-ico rank-ico-founder" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><title>Company Founder</title><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`
+    : '';
+  let rankSvg = '';
+  if (pos === 'director' || pos === 'deputy director' || pos === 'executive') {
+    rankSvg = `<svg class="rank-ico" viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><title>Executive Board</title><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/><path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z" opacity="0.88"/></svg>`;
+  } else if (pos === 'coordinator') {
+    rankSvg = `<svg class="rank-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><title>Coordinator</title><path d="M6 17l6-5 6 5"/><path d="M6 11l6-5 6 5"/></svg>`;
+  } else if (pos === 'officer') {
+    rankSvg = `<svg class="rank-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><title>Officer</title><path d="M6 14l6-5 6 5"/></svg>`;
+  } else if (pos === 'apprentice') {
+    rankSvg = `<svg class="rank-ico" viewBox="0 0 24 24" width="10" height="10" fill="currentColor" style="opacity:0.85;"><title>Apprentice</title><polygon points="12 3 21 12 12 21 3 12"/></svg>`;
+  }
+  return (founderSvg || rankSvg) ? `<span class="rank-icos">${founderSvg}${rankSvg}</span>` : '';
+}
+
 function statusBadge(st) {
   const s = (st || 'Active').toLowerCase();
   const cls = s === 'active' ? 'tag-active' : (s === 'retired' ? 'tag-pending' : 'tag-inactive');
@@ -4543,7 +4569,7 @@ function renderDirectory() {
           <div class="dcard-name">${esc(d.name)}</div>
           <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center;">
             ${statusBadge(d.charStatus)}
-            <span class="tag" style="background:#171f2e; color:#e2e8f0; border:1px solid #29364d;">${esc(d.position || '-')}</span>
+            <span class="tag" style="background:#171f2e; color:#e2e8f0; border:1px solid #29364d; display:inline-flex; align-items:center; gap:4px;">${rankIconsHtml(d)}${esc(d.position || '-')}</span>
             ${deptBadge(d.department)}
           </div>
         </div>
@@ -4712,7 +4738,7 @@ window.openReader = function(id) {
             <h2 class="dossier-title-name">${esc(d.name)}</h2>
             <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
               ${statusBadge(d.charStatus)}
-              <span class="tag" style="background:#171f2e; color:#e2e8f0; border:1px solid #29364d;">${esc(d.position || '-')}</span>
+            <span class="tag" style="background:#171f2e; color:#e2e8f0; border:1px solid #29364d; display:inline-flex; align-items:center; gap:4px;">${rankIconsHtml(d)}${esc(d.position || '-')}</span>
               ${deptBadge(d.department)}
               <span class="tag" style="background:transparent; border:1px solid #222c3d; color:var(--muted);">${esc(d.affiliation || 'Gateway (GSC)')}</span>
             </div>
@@ -5168,6 +5194,7 @@ window.approveDossier = async function(id) {
       const parent = await fetchDossierRowById(item.parent_id);
       if (!parent) throw new Error('Parent dossier no longer exists.');
       cleanData.career = parent.data?.career || null;
+      cleanData.isFounder = !!parent.data?.isFounder;
       cleanData.hasPasskey = !!(pendingHash || parent.data?.hasPasskey);
       cleanData.selfUpdateUnseen = false;
       await updateDossier(parent.id, { data: cleanData });
@@ -5480,6 +5507,8 @@ function populateFormFields(d) {
   document.getElementById('f-name').value = d.name || '';
   document.getElementById('f-subject-id').value = d.subjectId || '';
   document.getElementById('f-status').value = d.charStatus || 'Active';
+  const fndEl = document.getElementById('f-founder');
+  if (fndEl) fndEl.checked = !!d.isFounder;
   document.getElementById('f-dob').value = d.dob || '';
   document.getElementById('f-nationality').value = d.nationality || '';
   document.getElementById('f-eye').value = d.eyeColor || '';
@@ -5508,6 +5537,7 @@ function readFormData() {
   return {
     career: existingItem?.data?.career || null,
     hasPasskey: !!existingItem?.data?.hasPasskey,
+    isFounder: state.isAdmin ? !!document.getElementById('f-founder')?.checked : !!existingItem?.data?.isFounder,
     enrollment: document.getElementById('f-enrollment').value.trim(),
     department: document.getElementById('f-department').value,
     position: document.getElementById('f-position').value,
@@ -5702,6 +5732,8 @@ window.resetForm = function() {
   document.getElementById('f-portrait-prev').src = DEFAULT_PORTRAIT;
   document.getElementById('f-status').value = 'Active';
   document.getElementById('f-affiliation').value = 'Gateway (GSC)';
+  const fndEl = document.getElementById('f-founder');
+  if (fndEl) fndEl.checked = false;
   syncFormLocks();
   document.getElementById('f-passkey-box').classList.remove('hidden');
   document.getElementById('f-passkey').value = '';
@@ -6036,7 +6068,7 @@ const auxData = normAux(careerNames.aux);
 
     return `<div class="car-row">
       <div class="car-rank">
-        <div class="car-rank-pos" style="color:${posCol};">${esc(d.position || '-')}</div>
+        <div class="car-rank-pos" style="color:${posCol};">${rankIconsHtml(d)}${esc(d.position || '-')}</div>
         <div class="car-rank-dept" style="color:${deptCol};">${esc(d.department || '-')}</div>
       </div>
 
