@@ -4398,6 +4398,9 @@ function setLockedFields(locked) {
 }
 
 function syncFormLocks() {
+  document.getElementById('f-founder-wrap')?.classList.toggle('hidden', !state.isAdmin);
+  const fndEl = document.getElementById('f-founder');
+  if (fndEl) fndEl.disabled = !state.isAdmin;
   if (state.isAdmin) { setLockedFields(false); return; }
   if (state.updateTargetId) { setLockedFields(true); return; }
   const deptSel = document.getElementById('f-department');
